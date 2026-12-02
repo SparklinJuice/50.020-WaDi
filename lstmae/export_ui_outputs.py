@@ -140,7 +140,7 @@ def main(argv: list[str] | None = None) -> dict:
     score_spec = threshold_info.get("score", {"method": "mean_mse"})
     size = int(threshold_info["window_size"])
     scaler = joblib.load(exp.scaler_path)
-    config = json.loads((root / "wadi_feature_config.json").read_text())
+    config = json.loads((root / "data_exploration" / "wadi_feature_config.json").read_text())
     discrete = set(config.get("discrete", []))
     meta = {f: decode_tag(f, discrete) for f in features}
 
@@ -202,8 +202,8 @@ def main(argv: list[str] | None = None) -> dict:
     pd.DataFrame(ts).to_parquet(out / "timeseries.parquet", index=False)
 
     # ---- alerts.json
-    catalogue = pd.read_csv(root / "wadi_attack_catalogue.csv")
-    desc_path = root / "wadi_attack_descriptions.csv"
+    catalogue = pd.read_csv(root / "data_exploration" / "wadi_attack_catalogue.csv")
+    desc_path = root / "data_exploration" / "wadi_attack_descriptions.csv"
     descriptions = (
         pd.read_csv(desc_path).set_index("attack").to_dict("index") if desc_path.exists() else {}
     )

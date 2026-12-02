@@ -27,10 +27,10 @@ def test_merge_alerts_bridges_short_gaps_only():
 
 def test_ui_export_separates_ground_truth_from_llm_context(trained_root):
     ui.main(["--experiment", "lstm_ae_unsupervised", "--root", str(trained_root)])
-    out = trained_root / "artifacts" / "lstm_ae_unsupervised" / "ui"
+    out = trained_root / "lstmae" / "artifacts" / "lstm_ae_unsupervised" / "ui"
     alerts = json.loads((out / "alerts.json").read_text())
     ts = pd.read_parquet(out / "timeseries.parquet")
-    features = json.loads((trained_root / "artifacts" / "lstm_ae_unsupervised" / "feature_names.json").read_text())
+    features = json.loads((trained_root / "lstmae" / "artifacts" / "lstm_ae_unsupervised" / "feature_names.json").read_text())
     assert all(f"actual__{f}" in ts and f"expected__{f}" in ts for f in features)
     assert ts["timestamp"].is_monotonic_increasing
     for alert in alerts:

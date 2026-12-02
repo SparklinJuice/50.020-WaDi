@@ -40,8 +40,8 @@ def test_make_windows_does_not_cross_segment_ids():
 
 
 def test_make_windows_never_reads_across_split_gap():
-    root = Path(__file__).resolve().parents[1]
-    processed = root / "data" / "processed"
+    root = Path(__file__).resolve().parents[2]
+    processed = root / "lstmae" / "data" / "processed"
     if not (processed / "train.parquet").exists():
         pytest.skip("Raw WaDi CSVs are not present")
     train = pd.read_parquet(processed / "train.parquet")
@@ -92,9 +92,9 @@ def test_synthetic_split_scaler_and_outputs(tmp_path, monkeypatch):
 
 
 def test_expected_artifacts_exist_when_pipeline_has_been_run():
-    root = Path(__file__).resolve().parents[1]
-    processed = root / "data" / "processed"
-    artifacts = root / "artifacts"
+    root = Path(__file__).resolve().parents[2]
+    processed = root / "lstmae" / "data" / "processed"
+    artifacts = root / "lstmae" / "artifacts"
     if not (processed / "train.parquet").exists():
         pytest.skip("Raw WaDi CSVs are not present, so pipeline outputs cannot be generated")
 
@@ -119,14 +119,14 @@ def test_expected_artifacts_exist_when_pipeline_has_been_run():
 
 
 def test_no_exploding_features_after_scaling():
-    root = Path(__file__).resolve().parents[1]
-    processed = root / "data" / "processed"
+    root = Path(__file__).resolve().parents[2]
+    processed = root / "lstmae" / "data" / "processed"
     if not (processed / "train.parquet").exists():
         pytest.skip("Pipeline outputs not generated")
-    names = json.loads((root / "artifacts" / "feature_names.json").read_text())
+    names = json.loads((root / "lstmae" / "artifacts" / "feature_names.json").read_text())
     assert "3_AIT_001_PV" not in names
     assert "2B_AIT_002_PV" not in names
-    config = json.loads((root / "wadi_feature_config.json").read_text())
+    config = json.loads((root / "data_exploration" / "wadi_feature_config.json").read_text())
     discrete = set(config["discrete"])
     cont = [c for c in names if c not in discrete]
     # Val is normal data: huge scaled values there are a pipeline defect.
@@ -146,8 +146,8 @@ def test_flattened_summary_shape():
 
 
 def test_catalogue_attack_count_is_reported_not_silently_reconciled():
-    root = Path(__file__).resolve().parents[1]
-    catalogue = pd.read_csv(root / "wadi_attack_catalogue.csv")
+    root = Path(__file__).resolve().parents[2]
+    catalogue = pd.read_csv(root / "data_exploration" / "wadi_attack_catalogue.csv")
     synthetic_test = pd.DataFrame({
         "timestamp": pd.date_range("2020-01-01", periods=6, freq="10s"),
         "label": np.array([0, 1, 1, 0, 1, 0], dtype=int),

@@ -13,7 +13,7 @@ import preprocess
 import train_lstm_autoencoder
 from models import lstm_autoencoder as lae
 
-REPO = Path(__file__).resolve().parents[1]
+REPO = Path(__file__).resolve().parents[2]
 LABEL_COLUMN = "Attack LABLE (1:No Attack, -1:Attack)"
 CONTINUOUS = ["1_AIT_001_PV", "1_FIT_001_PV", "2B_AIT_002_PV", "3_AIT_001_PV"]
 DISCRETE = ["1_P_001_STATUS"]
@@ -56,7 +56,7 @@ def _write_config(root: Path, **overrides) -> None:
         "pca_components_95": 2,
     }
     config.update(overrides)
-    (root / "wadi_feature_config.json").write_text(json.dumps(config))
+    (root / "data_exploration" / "wadi_feature_config.json").write_text(json.dumps(config))
 
 
 def _write_attack(root: Path, rng: np.random.Generator, labels: np.ndarray | None = None, shift: float = 0.0) -> None:
@@ -70,6 +70,7 @@ def _write_attack(root: Path, rng: np.random.Generator, labels: np.ndarray | Non
 
 def make_root(path: Path) -> Path:
     (path / "dataset").mkdir(parents=True)
+    (path / "data_exploration").mkdir()
     rng = np.random.default_rng(0)
     _sensor_frame(8000, rng).to_csv(path / "dataset" / "WADI_14days_new.csv", index=False)
     _write_attack(path, np.random.default_rng(1))
@@ -81,7 +82,7 @@ def make_root(path: Path) -> Path:
             "start": [str(anchor + pd.Timedelta(seconds=ATTACK_ROWS[0]))],
             "duration_min": [(ATTACK_ROWS[1] - ATTACK_ROWS[0]) / 60],
         }
-    ).to_csv(path / "wadi_attack_catalogue.csv", index=False)
+    ).to_csv(path / "data_exploration" / "wadi_attack_catalogue.csv", index=False)
     return path
 
 
@@ -275,14 +276,14 @@ def test_episode_split_by_timestamp_gap():
 
 
 def test_fourteen_catalogue_attacks_matched_on_real_labels():
-    test_path = REPO / "data" / "processed" / "test.parquet"
+    test_path = REPO / "lstmae" / "data" / "processed" / "test.parquet"
     if not test_path.exists():
         pytest.skip("processed test split not present")
     test = pd.read_parquet(test_path, columns=["timestamp", "label", "segment_id"])
     test["x"] = 0.0
     w = lae.build_windows(test, ["x"], 20, 1, "test")
     episodes = lae.evaluate_episodes(w.labels, np.zeros(len(w.labels), bool), w.ends)
-    catalogue = pd.read_csv(REPO / "wadi_attack_catalogue.csv")
+    catalogue = pd.read_csv(REPO / "data_exploration" / "wadi_attack_catalogue.csv")
     rows = lae.match_catalogue(episodes, catalogue, pd.DatetimeIndex(test["timestamp"]), 20)
     catalogue_rows = [r for r in rows if r["attack"] is not None]
     assert len(catalogue_rows) == len(catalogue) == 14
@@ -305,13 +306,13 @@ def test_unsupervised_mode_does_not_modify_default_outputs(synthetic_root, tmp_p
 
 
 def test_unsupervised_skips_test_derived_force_drop(synthetic_root):
-    default_dropped = json.loads((synthetic_root / "artifacts" / "dropped_after_split.json").read_text())
+    default_dropped = json.loads((synthetic_root / "lstmae" / "artifacts" / "dropped_after_split.json").read_text())
     unsup = _frozen_outputs(synthetic_root)
     assert "2B_AIT_002_PV" in default_dropped  # forced drop in default mode
     assert "2B_AIT_002_PV" in unsup["features"]
     assert "3_AIT_001_PV" in unsup["dropped"] and "3_AIT_001_PV" not in unsup["features"]
     assert "KS_attack" not in unsup["dropped"]["3_AIT_001_PV"]
-    assert not (synthetic_root / "artifacts" / "lstm_ae_unsupervised" / "rule_sensors.json").exists()
+    assert not (synthetic_root / "lstmae" / "artifacts" / "lstm_ae_unsupervised" / "rule_sensors.json").exists()
 
 
 @pytest.mark.parametrize("change", ["zero_labels", "perturb_values"])
@@ -341,21 +342,21 @@ def test_unsupervised_ignores_attack_derived_config_and_files(synthetic_root, tm
                   correlated_groups=123, pca_components_95="bad")
     for name in ("wadi_attack_catalogue.csv", "wadi_sensor_summary_v2.csv"):
         (root / name).unlink(missing_ok=True)
-    shutil.rmtree(root / "artifacts" / "lstm_ae_unsupervised")
+    shutil.rmtree(root / "lstmae" / "artifacts" / "lstm_ae_unsupervised")
     for name in ("rule_sensors.json", "dropped_after_split.json", "feature_names.json"):
-        (root / "artifacts" / name).unlink()
+        (root / "lstmae" / "artifacts" / name).unlink()
     preprocess.preprocess(root, mode="unsupervised")
     train_lstm_autoencoder.main(["--experiment", "lstm_ae_unsupervised", "--root", str(root), "--max-epochs", "1"])
     assert _frozen_outputs(root)["features"] == _frozen_outputs(synthetic_root)["features"]
 
 
 def test_real_test_derived_drops_absent_from_model1_features():
-    model1 = REPO / "artifacts" / "lstm_ae_unsupervised"
+    model1 = REPO / "lstmae" / "artifacts" / "lstm_ae_unsupervised"
     if not (model1 / "feature_names.json").exists():
         pytest.skip("run `python preprocess.py --mode unsupervised` first")
     features = json.loads((model1 / "feature_names.json").read_text())
     train_only = json.loads((model1 / "dropped_degenerate.json").read_text())
-    default_drops = json.loads((REPO / "artifacts" / "dropped_after_split.json").read_text())
+    default_drops = json.loads((REPO / "lstmae" / "artifacts" / "dropped_after_split.json").read_text())
     test_derived = [c for c in default_drops if c not in train_only]
     assert test_derived, "expected at least one test-derived drop in the default pipeline"
     assert all(c in features for c in test_derived)
@@ -381,7 +382,7 @@ def test_training_never_reads_test_split(synthetic_root, tmp_path):
 
 
 def test_threshold_comes_from_val_threshold_scores(trained_root):
-    out = trained_root / "artifacts" / "lstm_ae_unsupervised"
+    out = trained_root / "lstmae" / "artifacts" / "lstm_ae_unsupervised"
     info = json.loads((out / "threshold.json").read_text())
     val_scores = pd.read_csv(out / "val_scores.csv", parse_dates=["timestamp"])
     assert info["threshold"] == pytest.approx(np.percentile(val_scores["score"], 99))
@@ -392,7 +393,7 @@ def test_threshold_comes_from_val_threshold_scores(trained_root):
 
 
 def test_score_csvs_match_feature_list_finite_and_ordered(trained_root):
-    out = trained_root / "artifacts" / "lstm_ae_unsupervised"
+    out = trained_root / "lstmae" / "artifacts" / "lstm_ae_unsupervised"
     features = json.loads((out / "feature_names.json").read_text())
     for name in ("val_scores.csv", "test_scores.csv"):
         frame = pd.read_csv(out / name, parse_dates=["timestamp"])
@@ -403,7 +404,7 @@ def test_score_csvs_match_feature_list_finite_and_ordered(trained_root):
 
 
 def test_checkpoint_metadata_and_weight_restore(trained_root):
-    out = trained_root / "artifacts" / "lstm_ae_unsupervised"
+    out = trained_root / "lstmae" / "artifacts" / "lstm_ae_unsupervised"
     features = json.loads((out / "feature_names.json").read_text())
     checkpoint = lae.load_checkpoint(out / "checkpoint.pt", features, "lstm_ae_unsupervised")
     assert checkpoint["experiment"] == "lstm_ae_unsupervised"
@@ -417,7 +418,7 @@ def test_checkpoint_metadata_and_weight_restore(trained_root):
 
 
 def test_evaluation_reports_catalogue_and_episodes(trained_root):
-    report = json.loads((trained_root / "artifacts" / "lstm_ae_unsupervised" / "evaluation.json").read_text())
+    report = json.loads((trained_root / "lstmae" / "artifacts" / "lstm_ae_unsupervised" / "evaluation.json").read_text())
     assert report["freeze_verified"] and report["window_metrics"]["point_adjust"] is False
     assert report["catalogue"]["catalogue_attacks"] == 1
     assert report["catalogue"]["per_attack"][0]["matched_episodes"] == [1]
@@ -426,7 +427,7 @@ def test_evaluation_reports_catalogue_and_episodes(trained_root):
 def test_resume_invalidates_threshold_and_evaluation_rejects_stale(trained_root, tmp_path):
     root = tmp_path / "root"
     shutil.copytree(trained_root, root)
-    out = root / "artifacts" / "lstm_ae_unsupervised"
+    out = root / "lstmae" / "artifacts" / "lstm_ae_unsupervised"
     stale = (out / "threshold.json").read_text()
 
     # A checkpoint that no longer matches threshold.json must be rejected.
@@ -459,10 +460,10 @@ def test_attack_informed_experiment_uses_default_artifacts(synthetic_root, tmp_p
     root = tmp_path / "root"
     shutil.copytree(synthetic_root, root)
     info = train_lstm_autoencoder.main(["--experiment", "lstm_ae_attack_informed", "--root", str(root), "--max-epochs", "1"])
-    default_features = json.loads((root / "artifacts" / "feature_names.json").read_text())
+    default_features = json.loads((root / "lstmae" / "artifacts" / "feature_names.json").read_text())
     assert info["feature_count"] == len(default_features)
     assert "2B_AIT_002_PV" not in default_features
-    config = json.loads((root / "artifacts" / "lstm_ae_attack_informed" / "config.json").read_text())
+    config = json.loads((root / "lstmae" / "artifacts" / "lstm_ae_attack_informed" / "config.json").read_text())
     assert config["attack_informed"] is True and config["experiment"] == "lstm_ae_attack_informed"
 
 
@@ -496,14 +497,14 @@ def test_v2_experiments_share_data_but_not_artifacts(tmp_path):
 def test_v2_training_leaves_v1_untouched_and_score_recomputable(trained_root, tmp_path):
     root = tmp_path / "root"
     shutil.copytree(trained_root, root)
-    v1_dir = root / "artifacts" / "lstm_ae_unsupervised"
+    v1_dir = root / "lstmae" / "artifacts" / "lstm_ae_unsupervised"
     before = {p.name: p.read_bytes() for p in v1_dir.iterdir()}
     args = ["--experiment", "lstm_ae_unsupervised_v2", "--root", str(root), "--max-epochs", "2"]
     train_lstm_autoencoder.main(args)
     report = evaluate_lstm_autoencoder.main(args[:4])
     assert {p.name: p.read_bytes() for p in v1_dir.iterdir()} == before
 
-    out = root / "artifacts" / "lstm_ae_unsupervised_v2"
+    out = root / "lstmae" / "artifacts" / "lstm_ae_unsupervised_v2"
     info = json.loads((out / "threshold.json").read_text())
     assert info["score"]["method"] == "normalized_clipped_mean" and info["version"] == "v2"
     assert info["score"]["median_source"] == "val_early_stop"

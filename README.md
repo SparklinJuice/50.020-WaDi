@@ -32,3 +32,8 @@ For more information/download dataset : https://www.sutd.edu.sg/itrust/itrust-la
 > > File Name: [**WADI.A2_19 Nov 2019**]
 > 
 > Place 'WADI_14days_new.csv' and 'WADI_attackdataLABLE.csv' into 'dataset' folder. These two files have been .gitignore -d
+
+## Repository layout
+- `dataset/` – raw iTRUST CSVs (gitignored)
+- `data_exploration/` – `exploration.ipynb` (run from this folder) and its outputs: feature config, sensor summary, attack catalogue/descriptions
+- `lstmae/` – preprocessing, LSTM-AE model, train/evaluate/UI-export scripts, tests, specs, artifacts. Run from inside `lstmae/`, e.g. `python preprocess.py`, `python train_lstm_autoencoder.py`, `python -m pytest`

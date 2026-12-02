@@ -4,11 +4,11 @@
 
 - Raw normal file: `dataset/WADI_14days_new.csv`
 - Raw attack file: `dataset/WADI_attackdataLABLE.csv`
-- Feature config: `wadi_feature_config.json`
-- Processed outputs: `data/processed/train.parquet`, `val.parquet`, `test.parquet`
-- Scaler: `artifacts/scaler.joblib`
-- Ordered features: `artifacts/feature_names.json`
-- Explicit-rule sensors: `artifacts/rule_sensors.json`
+- Feature config: `data_exploration/wadi_feature_config.json`
+- Processed outputs: `lstmae/data/processed/train.parquet`, `val.parquet`, `test.parquet`
+- Scaler: `lstmae/artifacts/scaler.joblib`
+- Ordered features: `lstmae/artifacts/feature_names.json`
+- Explicit-rule sensors: `lstmae/artifacts/rule_sensors.json`
 
 ## Data layout
 
@@ -19,7 +19,7 @@ segment. Labels use `1` for attack and `0` for normal.
 
 The config currently declares 86 modelling features: 67 continuous plus 26 discrete
 entries overlap conceptually; after all-NaN, constant-normal, and monotonic-totaliser
-removal, `artifacts/feature_names.json` is the authoritative final column count.
+removal, `lstmae/artifacts/feature_names.json` is the authoritative final column count.
 
 ## Windows
 
@@ -51,16 +51,16 @@ timestamp,label,score,err_<feature1>,err_<feature2>,...
 After the chronological split, `preprocess.py` scans every feature on TRAIN statistics only.
 Continuous features with <= 5 unique train values or raw train std < 1e-4 are dropped, plus
 `3_AIT_001_PV` explicitly (near-constant in train, scaled values up to ~58,825 in val, flat in test,
-KS_attack 0.028). Dropped features and reasons are in `artifacts/dropped_after_split.json`.
-The final feature count is printed by `python preprocess.py` and stored in `artifacts/feature_names.json`
+KS_attack 0.028). Dropped features and reasons are in `lstmae/artifacts/dropped_after_split.json`.
+The final feature count is printed by `python preprocess.py` and stored in `lstmae/artifacts/feature_names.json`
 (expected 85 or fewer, was 86). Features with max |scaled| > 20 in val/test are printed for manual review.
 
 ## Normal-only outputs for Model 1 (`python preprocess.py --mode unsupervised`)
-Writes `data/processed/unsupervised/{train,val,test}.parquet` and
-`artifacts/lstm_ae_unsupervised/{scaler.joblib,feature_names.json,dropped_degenerate.json}`
+Writes `lstmae/data/processed/unsupervised/{train,val,test}.parquet` and
+`lstmae/artifacts/lstm_ae_unsupervised/{scaler.joblib,feature_names.json,dropped_degenerate.json}`
 without touching the default outputs above. Differences from the default mode:
 
-- reads only the structural keys of `wadi_feature_config.json` (`features`, `continuous`, `discrete`,
+- reads only the structural keys of `data_exploration/wadi_feature_config.json` (`features`, `continuous`, `discrete`,
   `totalisers_use_diff_or_drop`, `dropped_all_nan`, `dropped_constant_normal`), which
   `exploration.ipynb` derives from the normal file or tag names alone;
 - reads only the attack file's header until the feature list and scaler are frozen and written;

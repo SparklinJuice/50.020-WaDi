@@ -22,7 +22,7 @@ from torch import nn
 
 import preprocess
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 META_COLUMNS = ("timestamp", "label", "segment_id")
 STEP_SECONDS = 10
 
@@ -76,7 +76,7 @@ def get_experiment(name: str, root: Path | None = None) -> Experiment:
     return Experiment(
         name=name,
         processed_dir=processed_dir,
-        artifact_dir=root / "artifacts" / name,
+        artifact_dir=root / "lstmae" / "artifacts" / name,
         feature_names_path=prep_artifacts / "feature_names.json",
         scaler_path=prep_artifacts / "scaler.joblib",
         attack_informed=attack_informed,
