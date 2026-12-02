@@ -11,5 +11,6 @@ artifacts/**/*.joblib
 artifacts/**/*.pt
 artifacts/**/*.pt.tmp
 artifacts/lstm_ae_*/*.csv
+artifacts/iforest_*/*.csv
 .env
 artifacts/**/*.parquet
