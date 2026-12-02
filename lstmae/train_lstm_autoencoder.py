@@ -61,7 +61,7 @@ def rare_discrete_features(experiment: lae.Experiment, feature_names: list[str],
     Uses the structural `discrete` key (derived from tag suffixes) and the
     experiment's train-fitted scaler (StandardScaler.scale_ = raw train std).
     """
-    config = json.loads((root / "wadi_feature_config.json").read_text(encoding="utf-8"))
+    config = json.loads((root / "data_exploration" / "wadi_feature_config.json").read_text(encoding="utf-8"))
     discrete = set(config.get("discrete", []))
     scaler_path = experiment.scaler_path
     scaler = joblib.load(scaler_path)

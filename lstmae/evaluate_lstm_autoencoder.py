@@ -80,7 +80,7 @@ def main(argv: list[str] | None = None) -> dict:
 
     episodes = lae.evaluate_episodes(labels, predictions, windows.ends)
     delays = [e["detection_delay_s"] for e in episodes if e["detected"]]
-    catalogue = pd.read_csv(root / "wadi_attack_catalogue.csv")  # post-freeze reporting only
+    catalogue = pd.read_csv(root / "data_exploration" / "wadi_attack_catalogue.csv")  # post-freeze reporting only
     catalogue_rows = lae.match_catalogue(episodes, catalogue, pd.DatetimeIndex(test_df["timestamp"]), size)
 
     report = {

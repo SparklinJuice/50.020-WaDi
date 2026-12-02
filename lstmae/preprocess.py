@@ -359,11 +359,11 @@ STRUCTURAL_CONFIG_KEYS = (
 def output_paths(root: Path, mode: str = "default") -> tuple[Path, Path]:
     """Return (processed_dir, artifact_dir) for a preprocessing mode."""
     if mode == "default":
-        return root / "data" / "processed", root / "artifacts"
+        return root / "lstmae" / "data" / "processed", root / "lstmae" / "artifacts"
     if mode == "unsupervised":
         return (
-            root / "data" / "processed" / "unsupervised",
-            root / "artifacts" / UNSUPERVISED_EXPERIMENT,
+            root / "lstmae" / "data" / "processed" / "unsupervised",
+            root / "lstmae" / "artifacts" / UNSUPERVISED_EXPERIMENT,
         )
     raise ValueError(f"Unknown preprocessing mode {mode!r}; expected one of {PREPROCESS_MODES}")
 
@@ -562,7 +562,7 @@ def preprocess(root: Path | None = None, mode: str = "default") -> dict[str, pd.
     attack file's values or labels are loaded. Outputs go to
     data/processed/unsupervised/ and artifacts/lstm_ae_unsupervised/.
     """
-    root = (root or Path(__file__).resolve().parent).resolve()
+    root = (root or Path(__file__).resolve().parent.parent).resolve()
     processed_dir, artifact_dir = output_paths(root, mode)
     unsupervised = mode == "unsupervised"
     dataset_dir = root / "dataset"
@@ -585,7 +585,7 @@ def preprocess(root: Path | None = None, mode: str = "default") -> dict[str, pd.
     normal = rebuild_timestamp(normal, "normal")
     normal["label"] = np.int8(0)
 
-    with (root / "wadi_feature_config.json").open("r", encoding="utf-8") as handle:
+    with (root / "data_exploration" / "wadi_feature_config.json").open("r", encoding="utf-8") as handle:
         config = json.load(handle)
     selection = select_config_features(
         config, normal.columns, attack_columns, structural_only=unsupervised
@@ -663,7 +663,7 @@ def preprocess(root: Path | None = None, mode: str = "default") -> dict[str, pd.
             json.dumps(selection["rule_sensors"], indent=2), encoding="utf-8"
         )
 
-        catalogue = pd.read_csv(root / "wadi_attack_catalogue.csv")
+        catalogue = pd.read_csv(root / "data_exploration" / "wadi_attack_catalogue.csv")
         shortest_seconds = float(catalogue["duration_min"].min() * 60)
         shortest_windows = int(np.ceil(shortest_seconds / 10))
         print(
@@ -703,8 +703,8 @@ def preprocess(root: Path | None = None, mode: str = "default") -> dict[str, pd.
 
 
 def count_attack_catalogue_matches(test: pd.DataFrame, root: Path | None = None) -> dict[str, int]:
-    root = (root or Path(__file__).resolve().parent).resolve()
-    catalogue = pd.read_csv(root / "wadi_attack_catalogue.csv")
+    root = (root or Path(__file__).resolve().parent.parent).resolve()
+    catalogue = pd.read_csv(root / "data_exploration" / "wadi_attack_catalogue.csv")
     labels = test["label"].to_numpy(dtype=np.int8)
     raw_runs = int(np.sum((labels[1:] == 1) & (labels[:-1] == 0))) + int(labels[0] == 1) if len(labels) else 0
     return {"catalogue_attacks": len(catalogue), "test_attack_runs": raw_runs}
