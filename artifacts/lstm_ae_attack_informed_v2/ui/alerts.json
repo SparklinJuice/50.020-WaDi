@@ -1,0 +1,4253 @@
+[
+  {
+    "alert_id": 1,
+    "llm_context": {
+      "detector": "lstm_ae_attack_informed_v2",
+      "start_timestamp": "2017-10-10 03:44:40",
+      "end_timestamp": "2017-10-10 03:44:40",
+      "duration_s": 10.0,
+      "window_count": 1,
+      "alerted_window_count": 1,
+      "peak_timestamp": "2017-10-10 03:44:40",
+      "peak_score": 44.195918,
+      "peak_severity": 1.001629,
+      "mean_severity": 1.001629,
+      "top_sensors": [
+        {
+          "tag": "2_FQ_301_PV",
+          "stage": "2",
+          "instrument_name": "flow totaliser",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 2.508945,
+          "error_vs_normal_p99_peak": 2.508945,
+          "actual_at_peak": 0.06875,
+          "expected_at_peak": 0.097786,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            0.017249,
+            0.509884
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2_FIC_301_PV",
+          "stage": "2",
+          "instrument_name": "flow indicator controller",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 2.506976,
+          "error_vs_normal_p99_peak": 2.506976,
+          "actual_at_peak": 0.067105,
+          "expected_at_peak": 0.097211,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            0.017249,
+            0.511012
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2_PIC_003_PV",
+          "stage": "2",
+          "instrument_name": "pressure indicator controller",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 2.143158,
+          "error_vs_normal_p99_peak": 2.143158,
+          "actual_at_peak": 0.028505,
+          "expected_at_peak": 0.141264,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            0.014329,
+            1.703723
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2_PIT_003_PV",
+          "stage": "2",
+          "instrument_name": "pressure transmitter",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 2.134233,
+          "error_vs_normal_p99_peak": 2.134233,
+          "actual_at_peak": 0.028505,
+          "expected_at_peak": 0.139608,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            0.014327,
+            1.704067
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2_P_003_STATUS",
+          "stage": "2",
+          "instrument_name": "pump",
+          "signal_name": "state",
+          "kind": "discrete",
+          "error_vs_normal_p99_mean": 1.931002,
+          "error_vs_normal_p99_peak": 1.931002,
+          "actual_at_peak": 1.0,
+          "expected_at_peak": 1.0,
+          "actual_state": "OFF",
+          "expected_state": "OFF",
+          "training_states": [
+            "OFF",
+            "ON"
+          ],
+          "outside_typical_range": false
+        }
+      ],
+      "stage_summary": [
+        {
+          "stage": "2B",
+          "mean_error_vs_normal_p99": 0.531597,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2",
+          "mean_error_vs_normal_p99": 0.512749,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "plant",
+          "mean_error_vs_normal_p99": 0.322851,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2A",
+          "mean_error_vs_normal_p99": 0.30922,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "1",
+          "mean_error_vs_normal_p99": 0.196429,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "3",
+          "mean_error_vs_normal_p99": 0.158671,
+          "sensors_over_10x": 0
+        }
+      ],
+      "actuator_changes": [
+        {
+          "timestamp": "2017-10-10 03:41:40",
+          "tag": "2_MV_401_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 03:42:00",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-10 03:42:00",
+          "tag": "2_MV_003_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 03:42:10",
+          "tag": "2_MV_006_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 03:42:10",
+          "tag": "2_P_003_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-10 03:43:00",
+          "tag": "2_MV_006_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-10 03:43:00",
+          "tag": "2_P_003_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-10 03:44:30",
+          "tag": "2_MV_501_STATUS",
+          "from": "CLOSED",
+          "to": "MOVING"
+        },
+        {
+          "timestamp": "2017-10-10 03:44:40",
+          "tag": "2_MV_501_STATUS",
+          "from": "MOVING",
+          "to": "OPEN"
+        }
+      ],
+      "possible_sensor_fault": {
+        "flag": false,
+        "sensor": null,
+        "share_of_error": 0.326799,
+        "note": "heuristic: one sensor dominates the error while far outside its training range"
+      }
+    },
+    "ground_truth_overlay": {
+      "labelled_attack_window_fraction": 0.0,
+      "matched_attacks": []
+    }
+  },
+  {
+    "alert_id": 2,
+    "llm_context": {
+      "detector": "lstm_ae_attack_informed_v2",
+      "start_timestamp": "2017-10-10 08:04:50",
+      "end_timestamp": "2017-10-10 08:05:00",
+      "duration_s": 20.0,
+      "window_count": 2,
+      "alerted_window_count": 2,
+      "peak_timestamp": "2017-10-10 08:05:00",
+      "peak_score": 45.414909,
+      "peak_severity": 1.029256,
+      "mean_severity": 1.017368,
+      "top_sensors": [
+        {
+          "tag": "2_LS_601_AH",
+          "stage": "2",
+          "instrument_name": "level switch",
+          "signal_name": "high-level alarm",
+          "kind": "discrete",
+          "error_vs_normal_p99_mean": 13.257392,
+          "error_vs_normal_p99_peak": 11.780658,
+          "actual_at_peak": 1.0,
+          "expected_at_peak": 1.0,
+          "actual_state": "ALARM",
+          "expected_state": "ALARM",
+          "training_states": [
+            "NORMAL",
+            "ALARM"
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2_MV_601_STATUS",
+          "stage": "2",
+          "instrument_name": "motorised valve",
+          "signal_name": "state",
+          "kind": "discrete",
+          "error_vs_normal_p99_mean": 7.857688,
+          "error_vs_normal_p99_peak": 7.695408,
+          "actual_at_peak": 2.0,
+          "expected_at_peak": 1.0,
+          "actual_state": "OPEN",
+          "expected_state": "CLOSED",
+          "training_states": [
+            "MOVING",
+            "CLOSED",
+            "OPEN"
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "1_FIT_001_PV",
+          "stage": "1",
+          "instrument_name": "flow transmitter",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 2.780585,
+          "error_vs_normal_p99_peak": 2.547723,
+          "actual_at_peak": 0.00113,
+          "expected_at_peak": -0.099038,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            0.001014,
+            1.97114
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "1_MV_001_STATUS",
+          "stage": "1",
+          "instrument_name": "motorised valve",
+          "signal_name": "state",
+          "kind": "discrete",
+          "error_vs_normal_p99_mean": 2.754382,
+          "error_vs_normal_p99_peak": 2.519641,
+          "actual_at_peak": 1.0,
+          "expected_at_peak": 1.0,
+          "actual_state": "CLOSED",
+          "expected_state": "CLOSED",
+          "training_states": [
+            "MOVING",
+            "CLOSED",
+            "OPEN"
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "1_P_003_STATUS",
+          "stage": "1",
+          "instrument_name": "pump",
+          "signal_name": "state",
+          "kind": "discrete",
+          "error_vs_normal_p99_mean": 2.742196,
+          "error_vs_normal_p99_peak": 2.505356,
+          "actual_at_peak": 1.0,
+          "expected_at_peak": 1.0,
+          "actual_state": "OFF",
+          "expected_state": "OFF",
+          "training_states": [
+            "OFF",
+            "ON"
+          ],
+          "outside_typical_range": false
+        }
+      ],
+      "stage_summary": [
+        {
+          "stage": "1",
+          "mean_error_vs_normal_p99": 1.180173,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2",
+          "mean_error_vs_normal_p99": 0.697674,
+          "sensors_over_10x": 1
+        },
+        {
+          "stage": "2A",
+          "mean_error_vs_normal_p99": 0.654051,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "plant",
+          "mean_error_vs_normal_p99": 0.339112,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "3",
+          "mean_error_vs_normal_p99": 0.281589,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2B",
+          "mean_error_vs_normal_p99": 0.202674,
+          "sensors_over_10x": 0
+        }
+      ],
+      "actuator_changes": [
+        {
+          "timestamp": "2017-10-10 08:02:30",
+          "tag": "2_MV_201_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 08:02:40",
+          "tag": "2_MV_006_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-10 08:02:40",
+          "tag": "2_P_003_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-10 08:02:50",
+          "tag": "2_MV_601_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        }
+      ],
+      "possible_sensor_fault": {
+        "flag": false,
+        "sensor": null,
+        "share_of_error": 0.369496,
+        "note": "heuristic: one sensor dominates the error while far outside its training range"
+      }
+    },
+    "ground_truth_overlay": {
+      "labelled_attack_window_fraction": 0.0,
+      "matched_attacks": []
+    }
+  },
+  {
+    "alert_id": 3,
+    "llm_context": {
+      "detector": "lstm_ae_attack_informed_v2",
+      "start_timestamp": "2017-10-10 11:27:10",
+      "end_timestamp": "2017-10-10 11:28:10",
+      "duration_s": 70.0,
+      "window_count": 7,
+      "alerted_window_count": 7,
+      "peak_timestamp": "2017-10-10 11:27:40",
+      "peak_score": 50.045622,
+      "peak_severity": 1.134203,
+      "mean_severity": 1.102829,
+      "top_sensors": [
+        {
+          "tag": "2_LT_002_PV",
+          "stage": "2",
+          "instrument_name": "level transmitter",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 364.562681,
+          "error_vs_normal_p99_peak": 372.165064,
+          "actual_at_peak": 21.7338,
+          "expected_at_peak": 67.515099,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            68.849255,
+            81.671542
+          ],
+          "outside_typical_range": true
+        },
+        {
+          "tag": "2_LS_301_AL",
+          "stage": "2",
+          "instrument_name": "level switch",
+          "signal_name": "low-level alarm",
+          "kind": "discrete",
+          "error_vs_normal_p99_mean": 166.677191,
+          "error_vs_normal_p99_peak": 167.574251,
+          "actual_at_peak": 0.0,
+          "expected_at_peak": 0.0,
+          "actual_state": "NORMAL",
+          "expected_state": "NORMAL",
+          "training_states": [
+            "NORMAL",
+            "ALARM"
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2_PIT_001_PV",
+          "stage": "2",
+          "instrument_name": "pressure transmitter",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 56.552984,
+          "error_vs_normal_p99_peak": 56.979325,
+          "actual_at_peak": 128.197998,
+          "expected_at_peak": 148.276134,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            147.52916,
+            155.583537
+          ],
+          "outside_typical_range": true
+        },
+        {
+          "tag": "2_FIC_301_PV",
+          "stage": "2",
+          "instrument_name": "flow indicator controller",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 17.395162,
+          "error_vs_normal_p99_peak": 17.276975,
+          "actual_at_peak": 0.297606,
+          "expected_at_peak": 0.365742,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            0.017249,
+            0.511012
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2_FQ_301_PV",
+          "stage": "2",
+          "instrument_name": "flow totaliser",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 17.087391,
+          "error_vs_normal_p99_peak": 16.976086,
+          "actual_at_peak": 0.293161,
+          "expected_at_peak": 0.365667,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            0.017249,
+            0.509884
+          ],
+          "outside_typical_range": false
+        }
+      ],
+      "stage_summary": [
+        {
+          "stage": "2",
+          "mean_error_vs_normal_p99": 11.32374,
+          "sensors_over_10x": 5
+        },
+        {
+          "stage": "plant",
+          "mean_error_vs_normal_p99": 0.743974,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "1",
+          "mean_error_vs_normal_p99": 0.588617,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2B",
+          "mean_error_vs_normal_p99": 0.382026,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "3",
+          "mean_error_vs_normal_p99": 0.366353,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2A",
+          "mean_error_vs_normal_p99": 0.107868,
+          "sensors_over_10x": 0
+        }
+      ],
+      "actuator_changes": [
+        {
+          "timestamp": "2017-10-10 11:24:10",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-10 11:24:10",
+          "tag": "2_MV_003_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 11:24:50",
+          "tag": "2_MV_401_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 11:24:50",
+          "tag": "2_MV_501_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 11:25:10",
+          "tag": "2_MV_401_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-10 11:25:10",
+          "tag": "2_MV_501_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-10 11:26:20",
+          "tag": "2_MV_301_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-10 11:27:20",
+          "tag": "1_P_005_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-10 11:27:20",
+          "tag": "2_MV_003_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-10 11:27:20",
+          "tag": "2_MV_401_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 11:27:20",
+          "tag": "2_MV_501_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 11:27:40",
+          "tag": "2_MV_401_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-10 11:27:40",
+          "tag": "2_MV_501_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-10 11:28:10",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-10 11:28:10",
+          "tag": "2_MV_003_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        }
+      ],
+      "possible_sensor_fault": {
+        "flag": false,
+        "sensor": null,
+        "share_of_error": 0.34302,
+        "note": "heuristic: one sensor dominates the error while far outside its training range"
+      }
+    },
+    "ground_truth_overlay": {
+      "labelled_attack_window_fraction": 0.142857,
+      "matched_attacks": [
+        {
+          "attack": "A3",
+          "official_id": "3-4",
+          "description": "Stealthy attack to drain elevated reservoir 2_LT_002 by manipulating draining/filling speed; also changes the 1_AIT_001 water-quality reading, draining the raw water tank.",
+          "attack_start": "2017-10-10 10:55:03",
+          "attack_end": "2017-10-10 11:24:04",
+          "overlap_ratio_of_alert": 0.016,
+          "overlap_ratio_of_attack": 0.002298
+        }
+      ]
+    }
+  },
+  {
+    "alert_id": 4,
+    "llm_context": {
+      "detector": "lstm_ae_attack_informed_v2",
+      "start_timestamp": "2017-10-10 11:31:20",
+      "end_timestamp": "2017-10-10 11:33:50",
+      "duration_s": 160.0,
+      "window_count": 16,
+      "alerted_window_count": 16,
+      "peak_timestamp": "2017-10-10 11:33:10",
+      "peak_score": 53.309809,
+      "peak_severity": 1.208181,
+      "mean_severity": 1.134305,
+      "top_sensors": [
+        {
+          "tag": "2_LT_002_PV",
+          "stage": "2",
+          "instrument_name": "level transmitter",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 415.352272,
+          "error_vs_normal_p99_peak": 407.741801,
+          "actual_at_peak": 24.263601,
+          "expected_at_peak": 69.088672,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            68.849255,
+            81.671542
+          ],
+          "outside_typical_range": true
+        },
+        {
+          "tag": "2_PIT_001_PV",
+          "stage": "2",
+          "instrument_name": "pressure transmitter",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 49.124872,
+          "error_vs_normal_p99_peak": 45.161023,
+          "actual_at_peak": 133.511699,
+          "expected_at_peak": 150.023137,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            147.52916,
+            155.583537
+          ],
+          "outside_typical_range": true
+        },
+        {
+          "tag": "2_FIC_301_PV",
+          "stage": "2",
+          "instrument_name": "flow indicator controller",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 3.943911,
+          "error_vs_normal_p99_peak": 3.222353,
+          "actual_at_peak": 0.052782,
+          "expected_at_peak": 0.017827,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            0.017249,
+            0.511012
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2_FQ_301_PV",
+          "stage": "2",
+          "instrument_name": "flow totaliser",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 3.810529,
+          "error_vs_normal_p99_peak": 3.104519,
+          "actual_at_peak": 0.052782,
+          "expected_at_peak": 0.016868,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            0.017249,
+            0.509884
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2_MCV_601_CO",
+          "stage": "2",
+          "instrument_name": "modulating control valve",
+          "signal_name": "controller output",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 3.011496,
+          "error_vs_normal_p99_peak": 5.438308,
+          "actual_at_peak": 100.000002,
+          "expected_at_peak": 1.035102,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            -1e-06,
+            100.000002
+          ],
+          "outside_typical_range": false
+        }
+      ],
+      "stage_summary": [
+        {
+          "stage": "2",
+          "mean_error_vs_normal_p99": 8.830567,
+          "sensors_over_10x": 2
+        },
+        {
+          "stage": "plant",
+          "mean_error_vs_normal_p99": 1.169425,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "1",
+          "mean_error_vs_normal_p99": 0.77826,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2A",
+          "mean_error_vs_normal_p99": 0.625766,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "3",
+          "mean_error_vs_normal_p99": 0.196233,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2B",
+          "mean_error_vs_normal_p99": 0.172075,
+          "sensors_over_10x": 0
+        }
+      ],
+      "actuator_changes": [
+        {
+          "timestamp": "2017-10-10 11:28:10",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-10 11:28:10",
+          "tag": "2_MV_003_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 11:30:20",
+          "tag": "1_P_005_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-10 11:30:20",
+          "tag": "2_MV_003_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-10 11:30:40",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-10 11:30:40",
+          "tag": "2_MV_003_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 11:30:50",
+          "tag": "2_MV_006_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-10 11:30:50",
+          "tag": "2_P_003_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-10 11:32:40",
+          "tag": "1_P_005_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-10 11:32:40",
+          "tag": "2_MV_003_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-10 11:32:50",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-10 11:32:50",
+          "tag": "2_MV_003_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        }
+      ],
+      "possible_sensor_fault": {
+        "flag": false,
+        "sensor": null,
+        "share_of_error": 0.450693,
+        "note": "heuristic: one sensor dominates the error while far outside its training range"
+      }
+    },
+    "ground_truth_overlay": {
+      "labelled_attack_window_fraction": 1.0,
+      "matched_attacks": [
+        {
+          "attack": "A4",
+          "official_id": "5",
+          "description": "Consumer valves 2_MCV_101 to 2_MCV_601 turned off; consumers receive no water.",
+          "attack_start": "2017-10-10 11:30:43",
+          "attack_end": "2017-10-10 11:44:54",
+          "overlap_ratio_of_alert": 0.55,
+          "overlap_ratio_of_attack": 0.219741
+        }
+      ]
+    }
+  },
+  {
+    "alert_id": 5,
+    "llm_context": {
+      "detector": "lstm_ae_attack_informed_v2",
+      "start_timestamp": "2017-10-10 11:44:30",
+      "end_timestamp": "2017-10-10 11:48:50",
+      "duration_s": 270.0,
+      "window_count": 27,
+      "alerted_window_count": 27,
+      "peak_timestamp": "2017-10-10 11:47:40",
+      "peak_score": 69.85745,
+      "peak_severity": 1.583207,
+      "mean_severity": 1.405692,
+      "top_sensors": [
+        {
+          "tag": "2_LT_002_PV",
+          "stage": "2",
+          "instrument_name": "level transmitter",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 58.911477,
+          "error_vs_normal_p99_peak": 58.623,
+          "actual_at_peak": 48.606741,
+          "expected_at_peak": 69.216158,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            68.849255,
+            81.671542
+          ],
+          "outside_typical_range": true
+        },
+        {
+          "tag": "2_PIT_001_PV",
+          "stage": "2",
+          "instrument_name": "pressure transmitter",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 18.202131,
+          "error_vs_normal_p99_peak": 23.47807,
+          "actual_at_peak": 141.033305,
+          "expected_at_peak": 149.898999,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            147.52916,
+            155.583537
+          ],
+          "outside_typical_range": true
+        },
+        {
+          "tag": "2_FIC_301_PV",
+          "stage": "2",
+          "instrument_name": "flow indicator controller",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 16.263961,
+          "error_vs_normal_p99_peak": 11.58323,
+          "actual_at_peak": 0.22289,
+          "expected_at_peak": 0.110851,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            0.017249,
+            0.511012
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2_FQ_301_PV",
+          "stage": "2",
+          "instrument_name": "flow totaliser",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 15.568651,
+          "error_vs_normal_p99_peak": 11.039345,
+          "actual_at_peak": 0.223101,
+          "expected_at_peak": 0.11119,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            0.017249,
+            0.509884
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2_MCV_401_CO",
+          "stage": "2",
+          "instrument_name": "modulating control valve",
+          "signal_name": "controller output",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 14.388666,
+          "error_vs_normal_p99_peak": 3.008128,
+          "actual_at_peak": 10.51221,
+          "expected_at_peak": 2.879185,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            0.0,
+            79.277562
+          ],
+          "outside_typical_range": false
+        }
+      ],
+      "stage_summary": [
+        {
+          "stage": "2",
+          "mean_error_vs_normal_p99": 3.668912,
+          "sensors_over_10x": 6
+        },
+        {
+          "stage": "plant",
+          "mean_error_vs_normal_p99": 3.429862,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "3",
+          "mean_error_vs_normal_p99": 1.710946,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "1",
+          "mean_error_vs_normal_p99": 1.03188,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2A",
+          "mean_error_vs_normal_p99": 0.866901,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2B",
+          "mean_error_vs_normal_p99": 0.342763,
+          "sensors_over_10x": 0
+        }
+      ],
+      "actuator_changes": [
+        {
+          "timestamp": "2017-10-10 11:41:00",
+          "tag": "1_P_005_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-10 11:41:00",
+          "tag": "2_MV_003_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-10 11:41:20",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-10 11:41:20",
+          "tag": "2_MV_003_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 11:44:30",
+          "tag": "2_P_003_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-10 11:45:00",
+          "tag": "1_P_005_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-10 11:45:00",
+          "tag": "2_MV_003_STATUS",
+          "from": "OPEN",
+          "to": "MOVING"
+        },
+        {
+          "timestamp": "2017-10-10 11:45:10",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-10 11:45:10",
+          "tag": "2_MV_003_STATUS",
+          "from": "MOVING",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 11:46:10",
+          "tag": "2_MV_401_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 11:46:50",
+          "tag": "1_P_005_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-10 11:46:50",
+          "tag": "2_MV_003_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-10 11:47:00",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-10 11:47:00",
+          "tag": "2_MV_003_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        }
+      ],
+      "possible_sensor_fault": {
+        "flag": false,
+        "sensor": null,
+        "share_of_error": 0.087168,
+        "note": "heuristic: one sensor dominates the error while far outside its training range"
+      }
+    },
+    "ground_truth_overlay": {
+      "labelled_attack_window_fraction": 0.814815,
+      "matched_attacks": [
+        {
+          "attack": "A4",
+          "official_id": "5",
+          "description": "Consumer valves 2_MCV_101 to 2_MCV_601 turned off; consumers receive no water.",
+          "attack_start": "2017-10-10 11:30:43",
+          "attack_end": "2017-10-10 11:44:54",
+          "overlap_ratio_of_alert": 0.475556,
+          "overlap_ratio_of_attack": 0.251469
+        }
+      ]
+    }
+  },
+  {
+    "alert_id": 6,
+    "llm_context": {
+      "detector": "lstm_ae_attack_informed_v2",
+      "start_timestamp": "2017-10-10 14:52:20",
+      "end_timestamp": "2017-10-10 14:59:50",
+      "duration_s": 460.0,
+      "window_count": 46,
+      "alerted_window_count": 46,
+      "peak_timestamp": "2017-10-10 14:57:40",
+      "peak_score": 57.497136,
+      "peak_severity": 1.30308,
+      "mean_severity": 1.132452,
+      "top_sensors": [
+        {
+          "tag": "1_AIT_002_PV",
+          "stage": "1",
+          "instrument_name": "analyser (water quality)",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 2108.061506,
+          "error_vs_normal_p99_peak": 2051.165746,
+          "actual_at_peak": 6.0,
+          "expected_at_peak": 0.907465,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            0.507888,
+            0.769457
+          ],
+          "outside_typical_range": true
+        },
+        {
+          "tag": "2_LT_002_PV",
+          "stage": "2",
+          "instrument_name": "level transmitter",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 10.831766,
+          "error_vs_normal_p99_peak": 6.419039,
+          "actual_at_peak": 78.123888,
+          "expected_at_peak": 80.252366,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            68.849255,
+            81.671542
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2_MV_601_STATUS",
+          "stage": "2",
+          "instrument_name": "motorised valve",
+          "signal_name": "state",
+          "kind": "discrete",
+          "error_vs_normal_p99_mean": 6.881598,
+          "error_vs_normal_p99_peak": 11.702303,
+          "actual_at_peak": 2.0,
+          "expected_at_peak": 1.0,
+          "actual_state": "OPEN",
+          "expected_state": "CLOSED",
+          "training_states": [
+            "MOVING",
+            "CLOSED",
+            "OPEN"
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2_MCV_301_CO",
+          "stage": "2",
+          "instrument_name": "modulating control valve",
+          "signal_name": "controller output",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 6.724468,
+          "error_vs_normal_p99_peak": 3.622472,
+          "actual_at_peak": 100.000004,
+          "expected_at_peak": 34.481755,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            0.0,
+            100.000004
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2_MCV_101_CO",
+          "stage": "2",
+          "instrument_name": "modulating control valve",
+          "signal_name": "controller output",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 4.215052,
+          "error_vs_normal_p99_peak": 8.113124,
+          "actual_at_peak": -0.0,
+          "expected_at_peak": 67.060191,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            -0.0,
+            85.885251
+          ],
+          "outside_typical_range": false
+        }
+      ],
+      "stage_summary": [
+        {
+          "stage": "1",
+          "mean_error_vs_normal_p99": 176.863603,
+          "sensors_over_10x": 1
+        },
+        {
+          "stage": "2",
+          "mean_error_vs_normal_p99": 0.990193,
+          "sensors_over_10x": 1
+        },
+        {
+          "stage": "2B",
+          "mean_error_vs_normal_p99": 0.929356,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2A",
+          "mean_error_vs_normal_p99": 0.706288,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "3",
+          "mean_error_vs_normal_p99": 0.433376,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "plant",
+          "mean_error_vs_normal_p99": 0.205967,
+          "sensors_over_10x": 0
+        }
+      ],
+      "actuator_changes": [
+        {
+          "timestamp": "2017-10-10 14:52:20",
+          "tag": "1_MV_001_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 14:52:20",
+          "tag": "1_P_001_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-10 14:52:20",
+          "tag": "1_P_003_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-10 14:53:50",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-10 14:53:50",
+          "tag": "2_MV_003_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 14:54:50",
+          "tag": "2_MV_006_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 14:54:50",
+          "tag": "2_P_003_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-10 14:55:10",
+          "tag": "2_MV_006_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-10 14:55:10",
+          "tag": "2_P_003_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        }
+      ],
+      "possible_sensor_fault": {
+        "flag": true,
+        "sensor": "1_AIT_002_PV",
+        "share_of_error": 0.981356,
+        "note": "heuristic: one sensor dominates the error while far outside its training range"
+      }
+    },
+    "ground_truth_overlay": {
+      "labelled_attack_window_fraction": 1.0,
+      "matched_attacks": [
+        {
+          "attack": "A6",
+          "official_id": "7",
+          "description": "Contaminated water supplied to the elevated reservoir by setting 1_AIT_002 to 6 and opening 2_MV_003.",
+          "attack_start": "2017-10-10 14:48:20",
+          "attack_end": "2017-10-10 14:59:59",
+          "overlap_ratio_of_alert": 1.0,
+          "overlap_ratio_of_attack": 0.915594
+        }
+      ]
+    }
+  },
+  {
+    "alert_id": 7,
+    "llm_context": {
+      "detector": "lstm_ae_attack_informed_v2",
+      "start_timestamp": "2017-10-10 15:37:10",
+      "end_timestamp": "2017-10-10 15:37:20",
+      "duration_s": 20.0,
+      "window_count": 2,
+      "alerted_window_count": 2,
+      "peak_timestamp": "2017-10-10 15:37:20",
+      "peak_score": 47.124335,
+      "peak_severity": 1.067997,
+      "mean_severity": 1.055393,
+      "top_sensors": [
+        {
+          "tag": "2_LS_501_AL",
+          "stage": "2",
+          "instrument_name": "level switch",
+          "signal_name": "low-level alarm",
+          "kind": "discrete",
+          "error_vs_normal_p99_mean": 5.049143,
+          "error_vs_normal_p99_peak": 1.838652,
+          "actual_at_peak": 0.0,
+          "expected_at_peak": 0.0,
+          "actual_state": "NORMAL",
+          "expected_state": "NORMAL",
+          "training_states": [
+            "NORMAL",
+            "ALARM"
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2_PIC_003_CO",
+          "stage": "2",
+          "instrument_name": "pressure indicator controller",
+          "signal_name": "controller output",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 2.270293,
+          "error_vs_normal_p99_peak": 3.565878,
+          "actual_at_peak": 24.53934,
+          "expected_at_peak": 48.018987,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            22.071097,
+            50.0
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2_FIC_501_PV",
+          "stage": "2",
+          "instrument_name": "flow indicator controller",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 1.498893,
+          "error_vs_normal_p99_peak": 0.273763,
+          "actual_at_peak": 0.206656,
+          "expected_at_peak": 0.076,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            0.017249,
+            0.498785
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2_FQ_501_PV",
+          "stage": "2",
+          "instrument_name": "flow totaliser",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 1.48557,
+          "error_vs_normal_p99_peak": 0.296086,
+          "actual_at_peak": 0.206397,
+          "expected_at_peak": 0.076347,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            0.017249,
+            0.499272
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2A_AIT_004_PV",
+          "stage": "2A",
+          "instrument_name": "analyser (water quality)",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 1.460653,
+          "error_vs_normal_p99_peak": 1.443169,
+          "actual_at_peak": 468.988495,
+          "expected_at_peak": 481.812469,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            476.167727,
+            501.348872
+          ],
+          "outside_typical_range": true
+        }
+      ],
+      "stage_summary": [
+        {
+          "stage": "2A",
+          "mean_error_vs_normal_p99": 0.753601,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "plant",
+          "mean_error_vs_normal_p99": 0.716196,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2",
+          "mean_error_vs_normal_p99": 0.504665,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "1",
+          "mean_error_vs_normal_p99": 0.45773,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2B",
+          "mean_error_vs_normal_p99": 0.322713,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "3",
+          "mean_error_vs_normal_p99": 0.186552,
+          "sensors_over_10x": 0
+        }
+      ],
+      "actuator_changes": [
+        {
+          "timestamp": "2017-10-10 15:34:20",
+          "tag": "2_MV_501_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-10 15:36:10",
+          "tag": "2_MV_401_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 15:36:20",
+          "tag": "2_MV_401_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-10 15:37:20",
+          "tag": "1_MV_004_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        }
+      ],
+      "possible_sensor_fault": {
+        "flag": false,
+        "sensor": null,
+        "share_of_error": 0.108491,
+        "note": "heuristic: one sensor dominates the error while far outside its training range"
+      }
+    },
+    "ground_truth_overlay": {
+      "labelled_attack_window_fraction": 0.0,
+      "matched_attacks": []
+    }
+  },
+  {
+    "alert_id": 8,
+    "llm_context": {
+      "detector": "lstm_ae_attack_informed_v2",
+      "start_timestamp": "2017-10-10 15:46:20",
+      "end_timestamp": "2017-10-10 15:47:00",
+      "duration_s": 50.0,
+      "window_count": 5,
+      "alerted_window_count": 5,
+      "peak_timestamp": "2017-10-10 15:46:50",
+      "peak_score": 47.879263,
+      "peak_severity": 1.085106,
+      "mean_severity": 1.043857,
+      "top_sensors": [
+        {
+          "tag": "2_MV_601_STATUS",
+          "stage": "2",
+          "instrument_name": "motorised valve",
+          "signal_name": "state",
+          "kind": "discrete",
+          "error_vs_normal_p99_mean": 4.301264,
+          "error_vs_normal_p99_peak": 4.779142,
+          "actual_at_peak": 2.0,
+          "expected_at_peak": 1.0,
+          "actual_state": "OPEN",
+          "expected_state": "CLOSED",
+          "training_states": [
+            "MOVING",
+            "CLOSED",
+            "OPEN"
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2_FQ_601_PV",
+          "stage": "2",
+          "instrument_name": "flow totaliser",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 3.892322,
+          "error_vs_normal_p99_peak": 1.893771,
+          "actual_at_peak": 0.018603,
+          "expected_at_peak": 0.258642,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            0.017249,
+            0.467118
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2_FIC_601_PV",
+          "stage": "2",
+          "instrument_name": "flow indicator controller",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 3.77777,
+          "error_vs_normal_p99_peak": 1.83773,
+          "actual_at_peak": 0.018603,
+          "expected_at_peak": 0.258724,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            0.017249,
+            0.467552
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2_LS_601_AL",
+          "stage": "2",
+          "instrument_name": "level switch",
+          "signal_name": "low-level alarm",
+          "kind": "discrete",
+          "error_vs_normal_p99_mean": 3.100091,
+          "error_vs_normal_p99_peak": 2.685556,
+          "actual_at_peak": 0.0,
+          "expected_at_peak": 0.0,
+          "actual_state": "NORMAL",
+          "expected_state": "NORMAL",
+          "training_states": [
+            "NORMAL",
+            "ALARM"
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2_FIC_601_CO",
+          "stage": "2",
+          "instrument_name": "flow indicator controller",
+          "signal_name": "controller output",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 2.849477,
+          "error_vs_normal_p99_peak": 3.535497,
+          "actual_at_peak": 99.999999,
+          "expected_at_peak": 15.969513,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            8.773483,
+            99.999999
+          ],
+          "outside_typical_range": false
+        }
+      ],
+      "stage_summary": [
+        {
+          "stage": "1",
+          "mean_error_vs_normal_p99": 0.597128,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "plant",
+          "mean_error_vs_normal_p99": 0.521931,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2",
+          "mean_error_vs_normal_p99": 0.500197,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2A",
+          "mean_error_vs_normal_p99": 0.397287,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2B",
+          "mean_error_vs_normal_p99": 0.319989,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "3",
+          "mean_error_vs_normal_p99": 0.167786,
+          "sensors_over_10x": 0
+        }
+      ],
+      "actuator_changes": [
+        {
+          "timestamp": "2017-10-10 15:45:40",
+          "tag": "2_MV_101_STATUS",
+          "from": "CLOSED",
+          "to": "MOVING"
+        },
+        {
+          "timestamp": "2017-10-10 15:45:50",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-10 15:45:50",
+          "tag": "2_MV_003_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 15:45:50",
+          "tag": "2_MV_101_STATUS",
+          "from": "MOVING",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 15:45:50",
+          "tag": "2_MV_401_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 15:45:50",
+          "tag": "2_MV_501_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 15:46:00",
+          "tag": "2_MV_401_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-10 15:46:00",
+          "tag": "2_MV_501_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-10 15:46:10",
+          "tag": "2_MV_401_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 15:46:30",
+          "tag": "2_MV_401_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-10 15:46:50",
+          "tag": "2_MV_006_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-10 15:46:50",
+          "tag": "2_P_003_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        }
+      ],
+      "possible_sensor_fault": {
+        "flag": false,
+        "sensor": null,
+        "share_of_error": 0.223678,
+        "note": "heuristic: one sensor dominates the error while far outside its training range"
+      }
+    },
+    "ground_truth_overlay": {
+      "labelled_attack_window_fraction": 0.0,
+      "matched_attacks": []
+    }
+  },
+  {
+    "alert_id": 9,
+    "llm_context": {
+      "detector": "lstm_ae_attack_informed_v2",
+      "start_timestamp": "2017-10-10 16:51:30",
+      "end_timestamp": "2017-10-10 16:52:00",
+      "duration_s": 40.0,
+      "window_count": 4,
+      "alerted_window_count": 4,
+      "peak_timestamp": "2017-10-10 16:51:50",
+      "peak_score": 53.390859,
+      "peak_severity": 1.210018,
+      "mean_severity": 1.125837,
+      "top_sensors": [
+        {
+          "tag": "2_FIC_501_PV",
+          "stage": "2",
+          "instrument_name": "flow indicator controller",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 2.717916,
+          "error_vs_normal_p99_peak": 4.073166,
+          "actual_at_peak": 1.563052,
+          "expected_at_peak": 0.29555,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            0.017249,
+            0.498785
+          ],
+          "outside_typical_range": true
+        },
+        {
+          "tag": "2_FQ_501_PV",
+          "stage": "2",
+          "instrument_name": "flow totaliser",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 2.479914,
+          "error_vs_normal_p99_peak": 3.748239,
+          "actual_at_peak": 1.559384,
+          "expected_at_peak": 0.296403,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            0.017249,
+            0.499272
+          ],
+          "outside_typical_range": true
+        },
+        {
+          "tag": "2_MCV_301_CO",
+          "stage": "2",
+          "instrument_name": "modulating control valve",
+          "signal_name": "controller output",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 1.688797,
+          "error_vs_normal_p99_peak": 2.328051,
+          "actual_at_peak": 0.0,
+          "expected_at_peak": 41.302692,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            0.0,
+            100.000004
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2_MV_401_STATUS",
+          "stage": "2",
+          "instrument_name": "motorised valve",
+          "signal_name": "state",
+          "kind": "discrete",
+          "error_vs_normal_p99_mean": 1.687499,
+          "error_vs_normal_p99_peak": 1.905596,
+          "actual_at_peak": 2.0,
+          "expected_at_peak": 1.0,
+          "actual_state": "OPEN",
+          "expected_state": "CLOSED",
+          "training_states": [
+            "CLOSED",
+            "OPEN"
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2B_AIT_004_PV",
+          "stage": "2B",
+          "instrument_name": "analyser (water quality)",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 1.265439,
+          "error_vs_normal_p99_peak": 1.175057,
+          "actual_at_peak": 471.604507,
+          "expected_at_peak": 480.638462,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            477.314115,
+            506.527854
+          ],
+          "outside_typical_range": true
+        }
+      ],
+      "stage_summary": [
+        {
+          "stage": "2B",
+          "mean_error_vs_normal_p99": 0.734605,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2A",
+          "mean_error_vs_normal_p99": 0.564322,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2",
+          "mean_error_vs_normal_p99": 0.451662,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "1",
+          "mean_error_vs_normal_p99": 0.335643,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "3",
+          "mean_error_vs_normal_p99": 0.305731,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "plant",
+          "mean_error_vs_normal_p99": 0.137444,
+          "sensors_over_10x": 0
+        }
+      ],
+      "actuator_changes": [
+        {
+          "timestamp": "2017-10-10 16:49:00",
+          "tag": "2_MV_201_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 16:51:20",
+          "tag": "2_MV_006_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 16:51:30",
+          "tag": "2_P_003_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-10 16:51:40",
+          "tag": "2_MV_501_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 16:52:00",
+          "tag": "2_MV_501_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        }
+      ],
+      "possible_sensor_fault": {
+        "flag": false,
+        "sensor": null,
+        "share_of_error": 0.184458,
+        "note": "heuristic: one sensor dominates the error while far outside its training range"
+      }
+    },
+    "ground_truth_overlay": {
+      "labelled_attack_window_fraction": 0.0,
+      "matched_attacks": []
+    }
+  },
+  {
+    "alert_id": 10,
+    "llm_context": {
+      "detector": "lstm_ae_attack_informed_v2",
+      "start_timestamp": "2017-10-10 22:29:40",
+      "end_timestamp": "2017-10-10 22:30:10",
+      "duration_s": 40.0,
+      "window_count": 4,
+      "alerted_window_count": 2,
+      "peak_timestamp": "2017-10-10 22:30:10",
+      "peak_score": 44.835154,
+      "peak_severity": 1.016116,
+      "mean_severity": 0.97363,
+      "top_sensors": [
+        {
+          "tag": "2_LS_301_AH",
+          "stage": "2",
+          "instrument_name": "level switch",
+          "signal_name": "high-level alarm",
+          "kind": "discrete",
+          "error_vs_normal_p99_mean": 35.137469,
+          "error_vs_normal_p99_peak": 27.442046,
+          "actual_at_peak": 0.0,
+          "expected_at_peak": 0.0,
+          "actual_state": "NORMAL",
+          "expected_state": "NORMAL",
+          "training_states": [
+            "NORMAL",
+            "ALARM"
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2_LS_101_AH",
+          "stage": "2",
+          "instrument_name": "level switch",
+          "signal_name": "high-level alarm",
+          "kind": "discrete",
+          "error_vs_normal_p99_mean": 6.216836,
+          "error_vs_normal_p99_peak": 6.072354,
+          "actual_at_peak": 0.0,
+          "expected_at_peak": 0.0,
+          "actual_state": "NORMAL",
+          "expected_state": "NORMAL",
+          "training_states": [
+            "NORMAL",
+            "ALARM"
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2_MV_301_STATUS",
+          "stage": "2",
+          "instrument_name": "motorised valve",
+          "signal_name": "state",
+          "kind": "discrete",
+          "error_vs_normal_p99_mean": 2.693944,
+          "error_vs_normal_p99_peak": 1.571963,
+          "actual_at_peak": 2.0,
+          "expected_at_peak": 2.0,
+          "actual_state": "OPEN",
+          "expected_state": "OPEN",
+          "training_states": [
+            "MOVING",
+            "CLOSED",
+            "OPEN"
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2_LS_501_AH",
+          "stage": "2",
+          "instrument_name": "level switch",
+          "signal_name": "high-level alarm",
+          "kind": "discrete",
+          "error_vs_normal_p99_mean": 2.033969,
+          "error_vs_normal_p99_peak": 1.990794,
+          "actual_at_peak": 0.0,
+          "expected_at_peak": 0.0,
+          "actual_state": "NORMAL",
+          "expected_state": "NORMAL",
+          "training_states": [
+            "NORMAL",
+            "ALARM"
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2_LT_002_PV",
+          "stage": "2",
+          "instrument_name": "level transmitter",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 1.809759,
+          "error_vs_normal_p99_peak": 4.484357,
+          "actual_at_peak": 71.161259,
+          "expected_at_peak": 75.951374,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            68.849255,
+            81.671542
+          ],
+          "outside_typical_range": false
+        }
+      ],
+      "stage_summary": [
+        {
+          "stage": "2",
+          "mean_error_vs_normal_p99": 1.024627,
+          "sensors_over_10x": 1
+        },
+        {
+          "stage": "1",
+          "mean_error_vs_normal_p99": 0.792488,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2A",
+          "mean_error_vs_normal_p99": 0.573896,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2B",
+          "mean_error_vs_normal_p99": 0.530366,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "plant",
+          "mean_error_vs_normal_p99": 0.39398,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "3",
+          "mean_error_vs_normal_p99": 0.24238,
+          "sensors_over_10x": 0
+        }
+      ],
+      "actuator_changes": [
+        {
+          "timestamp": "2017-10-10 22:27:00",
+          "tag": "2_MV_301_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 22:27:10",
+          "tag": "2_MV_101_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 22:27:10",
+          "tag": "2_MV_201_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        }
+      ],
+      "possible_sensor_fault": {
+        "flag": false,
+        "sensor": null,
+        "share_of_error": 0.446165,
+        "note": "heuristic: one sensor dominates the error while far outside its training range"
+      }
+    },
+    "ground_truth_overlay": {
+      "labelled_attack_window_fraction": 0.0,
+      "matched_attacks": []
+    }
+  },
+  {
+    "alert_id": 11,
+    "llm_context": {
+      "detector": "lstm_ae_attack_informed_v2",
+      "start_timestamp": "2017-10-11 04:38:30",
+      "end_timestamp": "2017-10-11 04:39:00",
+      "duration_s": 40.0,
+      "window_count": 4,
+      "alerted_window_count": 4,
+      "peak_timestamp": "2017-10-11 04:38:30",
+      "peak_score": 46.249127,
+      "peak_severity": 1.048162,
+      "mean_severity": 1.029014,
+      "top_sensors": [
+        {
+          "tag": "2_LS_201_AH",
+          "stage": "2",
+          "instrument_name": "level switch",
+          "signal_name": "high-level alarm",
+          "kind": "discrete",
+          "error_vs_normal_p99_mean": 4.239885,
+          "error_vs_normal_p99_peak": 4.802806,
+          "actual_at_peak": 0.0,
+          "expected_at_peak": 0.0,
+          "actual_state": "NORMAL",
+          "expected_state": "NORMAL",
+          "training_states": [
+            "NORMAL",
+            "ALARM"
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "1_MV_004_STATUS",
+          "stage": "1",
+          "instrument_name": "motorised valve",
+          "signal_name": "state",
+          "kind": "discrete",
+          "error_vs_normal_p99_mean": 2.475549,
+          "error_vs_normal_p99_peak": 2.541824,
+          "actual_at_peak": 1.0,
+          "expected_at_peak": 2.0,
+          "actual_state": "CLOSED",
+          "expected_state": "OPEN",
+          "training_states": [
+            "MOVING",
+            "CLOSED",
+            "OPEN"
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2_MCV_101_CO",
+          "stage": "2",
+          "instrument_name": "modulating control valve",
+          "signal_name": "controller output",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 2.241582,
+          "error_vs_normal_p99_peak": 2.4577,
+          "actual_at_peak": 23.00508,
+          "expected_at_peak": 35.776573,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            -0.0,
+            85.885251
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2_LS_501_AH",
+          "stage": "2",
+          "instrument_name": "level switch",
+          "signal_name": "high-level alarm",
+          "kind": "discrete",
+          "error_vs_normal_p99_mean": 1.532043,
+          "error_vs_normal_p99_peak": 2.033684,
+          "actual_at_peak": 0.0,
+          "expected_at_peak": 0.0,
+          "actual_state": "NORMAL",
+          "expected_state": "NORMAL",
+          "training_states": [
+            "NORMAL",
+            "ALARM"
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2A_AIT_001_PV",
+          "stage": "2A",
+          "instrument_name": "analyser (water quality)",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 1.452378,
+          "error_vs_normal_p99_peak": 1.461776,
+          "actual_at_peak": 0.18457,
+          "expected_at_peak": 0.156472,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            0.15625,
+            0.208008
+          ],
+          "outside_typical_range": false
+        }
+      ],
+      "stage_summary": [
+        {
+          "stage": "2A",
+          "mean_error_vs_normal_p99": 0.896489,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2B",
+          "mean_error_vs_normal_p99": 0.666423,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "1",
+          "mean_error_vs_normal_p99": 0.589694,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2",
+          "mean_error_vs_normal_p99": 0.366516,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "3",
+          "mean_error_vs_normal_p99": 0.276483,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "plant",
+          "mean_error_vs_normal_p99": 0.056924,
+          "sensors_over_10x": 0
+        }
+      ],
+      "actuator_changes": [
+        {
+          "timestamp": "2017-10-11 04:35:40",
+          "tag": "2_MV_401_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 04:37:00",
+          "tag": "2_MV_201_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        }
+      ],
+      "possible_sensor_fault": {
+        "flag": false,
+        "sensor": null,
+        "share_of_error": 0.430638,
+        "note": "heuristic: one sensor dominates the error while far outside its training range"
+      }
+    },
+    "ground_truth_overlay": {
+      "labelled_attack_window_fraction": 0.0,
+      "matched_attacks": []
+    }
+  },
+  {
+    "alert_id": 12,
+    "llm_context": {
+      "detector": "lstm_ae_attack_informed_v2",
+      "start_timestamp": "2017-10-11 08:25:00",
+      "end_timestamp": "2017-10-11 08:25:40",
+      "duration_s": 50.0,
+      "window_count": 5,
+      "alerted_window_count": 5,
+      "peak_timestamp": "2017-10-11 08:25:40",
+      "peak_score": 49.741067,
+      "peak_severity": 1.127301,
+      "mean_severity": 1.08043,
+      "top_sensors": [
+        {
+          "tag": "1_MV_004_STATUS",
+          "stage": "1",
+          "instrument_name": "motorised valve",
+          "signal_name": "state",
+          "kind": "discrete",
+          "error_vs_normal_p99_mean": 2.272408,
+          "error_vs_normal_p99_peak": 2.427185,
+          "actual_at_peak": 1.0,
+          "expected_at_peak": 2.0,
+          "actual_state": "CLOSED",
+          "expected_state": "OPEN",
+          "training_states": [
+            "MOVING",
+            "CLOSED",
+            "OPEN"
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2A_AIT_004_PV",
+          "stage": "2A",
+          "instrument_name": "analyser (water quality)",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 1.44648,
+          "error_vs_normal_p99_peak": 1.431899,
+          "actual_at_peak": 472.260804,
+          "expected_at_peak": 483.246296,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            476.167727,
+            501.348872
+          ],
+          "outside_typical_range": true
+        },
+        {
+          "tag": "2_PIC_003_CO",
+          "stage": "2",
+          "instrument_name": "pressure indicator controller",
+          "signal_name": "controller output",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 1.443758,
+          "error_vs_normal_p99_peak": 2.290119,
+          "actual_at_peak": 26.8743,
+          "expected_at_peak": 49.991701,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            22.071097,
+            50.0
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2_P_003_SPEED",
+          "stage": "2",
+          "instrument_name": "pump",
+          "signal_name": "speed",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 1.197402,
+          "error_vs_normal_p99_peak": 1.808192,
+          "actual_at_peak": 22.4533,
+          "expected_at_peak": -0.463135,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            -0.016207,
+            26.233874
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2_PIT_003_PV",
+          "stage": "2",
+          "instrument_name": "pressure transmitter",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 1.143399,
+          "error_vs_normal_p99_peak": 1.770107,
+          "actual_at_peak": 1.46667,
+          "expected_at_peak": 0.027464,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            0.014327,
+            1.704067
+          ],
+          "outside_typical_range": false
+        }
+      ],
+      "stage_summary": [
+        {
+          "stage": "2A",
+          "mean_error_vs_normal_p99": 0.881578,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2B",
+          "mean_error_vs_normal_p99": 0.664244,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "1",
+          "mean_error_vs_normal_p99": 0.432578,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2",
+          "mean_error_vs_normal_p99": 0.306948,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "3",
+          "mean_error_vs_normal_p99": 0.18173,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "plant",
+          "mean_error_vs_normal_p99": 0.145765,
+          "sensors_over_10x": 0
+        }
+      ],
+      "actuator_changes": [
+        {
+          "timestamp": "2017-10-11 08:24:00",
+          "tag": "2_MV_006_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 08:24:00",
+          "tag": "2_P_003_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 08:25:40",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 08:25:40",
+          "tag": "2_MV_003_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        }
+      ],
+      "possible_sensor_fault": {
+        "flag": false,
+        "sensor": null,
+        "share_of_error": 0.075088,
+        "note": "heuristic: one sensor dominates the error while far outside its training range"
+      }
+    },
+    "ground_truth_overlay": {
+      "labelled_attack_window_fraction": 0.0,
+      "matched_attacks": []
+    }
+  },
+  {
+    "alert_id": 13,
+    "llm_context": {
+      "detector": "lstm_ae_attack_informed_v2",
+      "start_timestamp": "2017-10-11 08:59:20",
+      "end_timestamp": "2017-10-11 09:00:20",
+      "duration_s": 70.0,
+      "window_count": 7,
+      "alerted_window_count": 7,
+      "peak_timestamp": "2017-10-11 09:00:00",
+      "peak_score": 47.511258,
+      "peak_severity": 1.076766,
+      "mean_severity": 1.029535,
+      "top_sensors": [
+        {
+          "tag": "2_LS_201_AH",
+          "stage": "2",
+          "instrument_name": "level switch",
+          "signal_name": "high-level alarm",
+          "kind": "discrete",
+          "error_vs_normal_p99_mean": 4.326038,
+          "error_vs_normal_p99_peak": 4.421164,
+          "actual_at_peak": 0.0,
+          "expected_at_peak": 0.0,
+          "actual_state": "NORMAL",
+          "expected_state": "NORMAL",
+          "training_states": [
+            "NORMAL",
+            "ALARM"
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2_MV_601_STATUS",
+          "stage": "2",
+          "instrument_name": "motorised valve",
+          "signal_name": "state",
+          "kind": "discrete",
+          "error_vs_normal_p99_mean": 3.019348,
+          "error_vs_normal_p99_peak": 2.453339,
+          "actual_at_peak": 2.0,
+          "expected_at_peak": 2.0,
+          "actual_state": "OPEN",
+          "expected_state": "OPEN",
+          "training_states": [
+            "MOVING",
+            "CLOSED",
+            "OPEN"
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2_LS_501_AH",
+          "stage": "2",
+          "instrument_name": "level switch",
+          "signal_name": "high-level alarm",
+          "kind": "discrete",
+          "error_vs_normal_p99_mean": 2.871391,
+          "error_vs_normal_p99_peak": 3.077502,
+          "actual_at_peak": 0.0,
+          "expected_at_peak": 0.0,
+          "actual_state": "NORMAL",
+          "expected_state": "NORMAL",
+          "training_states": [
+            "NORMAL",
+            "ALARM"
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2_FIC_201_PV",
+          "stage": "2",
+          "instrument_name": "flow indicator controller",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 2.266216,
+          "error_vs_normal_p99_peak": 2.600033,
+          "actual_at_peak": 0.045194,
+          "expected_at_peak": 0.238778,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            0.017249,
+            0.490384
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2_FIC_601_CO",
+          "stage": "2",
+          "instrument_name": "flow indicator controller",
+          "signal_name": "controller output",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 2.197209,
+          "error_vs_normal_p99_peak": 1.735152,
+          "actual_at_peak": 99.999999,
+          "expected_at_peak": 97.118766,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            8.773483,
+            99.999999
+          ],
+          "outside_typical_range": false
+        }
+      ],
+      "stage_summary": [
+        {
+          "stage": "2B",
+          "mean_error_vs_normal_p99": 0.606422,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2",
+          "mean_error_vs_normal_p99": 0.544416,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2A",
+          "mean_error_vs_normal_p99": 0.487984,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "plant",
+          "mean_error_vs_normal_p99": 0.25978,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "1",
+          "mean_error_vs_normal_p99": 0.238159,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "3",
+          "mean_error_vs_normal_p99": 0.216102,
+          "sensors_over_10x": 0
+        }
+      ],
+      "actuator_changes": [
+        {
+          "timestamp": "2017-10-11 08:57:20",
+          "tag": "2_MV_006_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 08:57:20",
+          "tag": "2_P_003_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 08:58:00",
+          "tag": "2_MV_501_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 08:58:10",
+          "tag": "2_MV_006_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 08:58:10",
+          "tag": "2_MV_201_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 08:58:20",
+          "tag": "2_MV_501_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 08:58:20",
+          "tag": "2_P_003_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        }
+      ],
+      "possible_sensor_fault": {
+        "flag": false,
+        "sensor": null,
+        "share_of_error": 0.382339,
+        "note": "heuristic: one sensor dominates the error while far outside its training range"
+      }
+    },
+    "ground_truth_overlay": {
+      "labelled_attack_window_fraction": 0.0,
+      "matched_attacks": []
+    }
+  },
+  {
+    "alert_id": 14,
+    "llm_context": {
+      "detector": "lstm_ae_attack_informed_v2",
+      "start_timestamp": "2017-10-11 10:53:30",
+      "end_timestamp": "2017-10-11 10:54:10",
+      "duration_s": 50.0,
+      "window_count": 5,
+      "alerted_window_count": 5,
+      "peak_timestamp": "2017-10-11 10:53:50",
+      "peak_score": 51.229994,
+      "peak_severity": 1.161045,
+      "mean_severity": 1.112918,
+      "top_sensors": [
+        {
+          "tag": "2_LS_201_AL",
+          "stage": "2",
+          "instrument_name": "level switch",
+          "signal_name": "low-level alarm",
+          "kind": "discrete",
+          "error_vs_normal_p99_mean": 7.86142,
+          "error_vs_normal_p99_peak": 8.635698,
+          "actual_at_peak": 0.0,
+          "expected_at_peak": 0.0,
+          "actual_state": "NORMAL",
+          "expected_state": "NORMAL",
+          "training_states": [
+            "NORMAL",
+            "ALARM"
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "1_AIT_005_PV",
+          "stage": "1",
+          "instrument_name": "analyser (water quality)",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 1.894837,
+          "error_vs_normal_p99_peak": 2.190063,
+          "actual_at_peak": 0.324793,
+          "expected_at_peak": 0.242149,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            0.215211,
+            0.401919
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2_LT_001_PV",
+          "stage": "2",
+          "instrument_name": "level transmitter",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 1.271593,
+          "error_vs_normal_p99_peak": 1.528534,
+          "actual_at_peak": 70.061559,
+          "expected_at_peak": 71.12644,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            68.687115,
+            71.249372
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2B_AIT_004_PV",
+          "stage": "2B",
+          "instrument_name": "analyser (water quality)",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 1.033241,
+          "error_vs_normal_p99_peak": 1.223948,
+          "actual_at_peak": 478.344787,
+          "expected_at_peak": 486.4721,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            477.314115,
+            506.527854
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "TOTAL_CONS_REQUIRED_FLOW",
+          "stage": "plant",
+          "instrument_name": "unknown",
+          "signal_name": "unknown",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 0.940883,
+          "error_vs_normal_p99_peak": 1.0229,
+          "actual_at_peak": 1.18,
+          "expected_at_peak": 0.877727,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            0.0,
+            2.1
+          ],
+          "outside_typical_range": false
+        }
+      ],
+      "stage_summary": [
+        {
+          "stage": "plant",
+          "mean_error_vs_normal_p99": 0.682916,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2B",
+          "mean_error_vs_normal_p99": 0.422588,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2",
+          "mean_error_vs_normal_p99": 0.37199,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "1",
+          "mean_error_vs_normal_p99": 0.316245,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "3",
+          "mean_error_vs_normal_p99": 0.250448,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2A",
+          "mean_error_vs_normal_p99": 0.195131,
+          "sensors_over_10x": 0
+        }
+      ],
+      "actuator_changes": [
+        {
+          "timestamp": "2017-10-11 10:50:10",
+          "tag": "2_MV_006_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 10:50:10",
+          "tag": "2_P_003_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 10:51:10",
+          "tag": "2_MV_401_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 10:51:20",
+          "tag": "2_MV_401_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 10:51:30",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 10:51:30",
+          "tag": "2_MV_003_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 10:52:10",
+          "tag": "2_MV_006_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 10:52:10",
+          "tag": "2_MV_201_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 10:52:10",
+          "tag": "2_P_003_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-11 10:53:10",
+          "tag": "1_MV_004_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        }
+      ],
+      "possible_sensor_fault": {
+        "flag": false,
+        "sensor": null,
+        "share_of_error": 0.233629,
+        "note": "heuristic: one sensor dominates the error while far outside its training range"
+      }
+    },
+    "ground_truth_overlay": {
+      "labelled_attack_window_fraction": 0.0,
+      "matched_attacks": []
+    }
+  },
+  {
+    "alert_id": 15,
+    "llm_context": {
+      "detector": "lstm_ae_attack_informed_v2",
+      "start_timestamp": "2017-10-11 11:14:50",
+      "end_timestamp": "2017-10-11 11:15:30",
+      "duration_s": 50.0,
+      "window_count": 5,
+      "alerted_window_count": 5,
+      "peak_timestamp": "2017-10-11 11:14:50",
+      "peak_score": 53.906517,
+      "peak_severity": 1.221704,
+      "mean_severity": 1.133925,
+      "top_sensors": [
+        {
+          "tag": "2_LS_301_AL",
+          "stage": "2",
+          "instrument_name": "level switch",
+          "signal_name": "low-level alarm",
+          "kind": "discrete",
+          "error_vs_normal_p99_mean": 29.909827,
+          "error_vs_normal_p99_peak": 16.831297,
+          "actual_at_peak": 0.0,
+          "expected_at_peak": 0.0,
+          "actual_state": "NORMAL",
+          "expected_state": "NORMAL",
+          "training_states": [
+            "NORMAL",
+            "ALARM"
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2_MCV_101_CO",
+          "stage": "2",
+          "instrument_name": "modulating control valve",
+          "signal_name": "controller output",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 6.820077,
+          "error_vs_normal_p99_peak": 7.233553,
+          "actual_at_peak": 53.692403,
+          "expected_at_peak": 26.219962,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            -0.0,
+            85.885251
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "3_AIT_005_PV",
+          "stage": "3",
+          "instrument_name": "analyser (water quality)",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 5.498089,
+          "error_vs_normal_p99_peak": 4.401036,
+          "actual_at_peak": 0.452481,
+          "expected_at_peak": 0.666893,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            0.207466,
+            0.871753
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2_MV_601_STATUS",
+          "stage": "2",
+          "instrument_name": "motorised valve",
+          "signal_name": "state",
+          "kind": "discrete",
+          "error_vs_normal_p99_mean": 4.564725,
+          "error_vs_normal_p99_peak": 4.15636,
+          "actual_at_peak": 1.0,
+          "expected_at_peak": 1.0,
+          "actual_state": "CLOSED",
+          "expected_state": "CLOSED",
+          "training_states": [
+            "MOVING",
+            "CLOSED",
+            "OPEN"
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "3_FIT_001_PV",
+          "stage": "3",
+          "instrument_name": "flow transmitter",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 2.552376,
+          "error_vs_normal_p99_peak": 1.430906,
+          "actual_at_peak": 0.080047,
+          "expected_at_peak": 0.188934,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            0.001234,
+            0.803546
+          ],
+          "outside_typical_range": false
+        }
+      ],
+      "stage_summary": [
+        {
+          "stage": "3",
+          "mean_error_vs_normal_p99": 1.36207,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2",
+          "mean_error_vs_normal_p99": 1.014733,
+          "sensors_over_10x": 1
+        },
+        {
+          "stage": "2B",
+          "mean_error_vs_normal_p99": 0.835575,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2A",
+          "mean_error_vs_normal_p99": 0.671947,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "1",
+          "mean_error_vs_normal_p99": 0.188073,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "plant",
+          "mean_error_vs_normal_p99": 0.139575,
+          "sensors_over_10x": 0
+        }
+      ],
+      "actuator_changes": [
+        {
+          "timestamp": "2017-10-11 11:14:40",
+          "tag": "2_MV_006_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 11:14:40",
+          "tag": "2_P_003_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 11:15:30",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 11:15:30",
+          "tag": "2_MV_003_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        }
+      ],
+      "possible_sensor_fault": {
+        "flag": false,
+        "sensor": null,
+        "share_of_error": 0.123445,
+        "note": "heuristic: one sensor dominates the error while far outside its training range"
+      }
+    },
+    "ground_truth_overlay": {
+      "labelled_attack_window_fraction": 0.0,
+      "matched_attacks": []
+    }
+  },
+  {
+    "alert_id": 16,
+    "llm_context": {
+      "detector": "lstm_ae_attack_informed_v2",
+      "start_timestamp": "2017-10-11 11:17:30",
+      "end_timestamp": "2017-10-11 11:18:10",
+      "duration_s": 50.0,
+      "window_count": 5,
+      "alerted_window_count": 5,
+      "peak_timestamp": "2017-10-11 11:17:50",
+      "peak_score": 51.435662,
+      "peak_severity": 1.165706,
+      "mean_severity": 1.089966,
+      "top_sensors": [
+        {
+          "tag": "2_MV_601_STATUS",
+          "stage": "2",
+          "instrument_name": "motorised valve",
+          "signal_name": "state",
+          "kind": "discrete",
+          "error_vs_normal_p99_mean": 9.143918,
+          "error_vs_normal_p99_peak": 9.961107,
+          "actual_at_peak": 1.0,
+          "expected_at_peak": 2.0,
+          "actual_state": "CLOSED",
+          "expected_state": "OPEN",
+          "training_states": [
+            "MOVING",
+            "CLOSED",
+            "OPEN"
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2_FIC_601_CO",
+          "stage": "2",
+          "instrument_name": "flow indicator controller",
+          "signal_name": "controller output",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 8.012826,
+          "error_vs_normal_p99_peak": 8.836851,
+          "actual_at_peak": 17.004482,
+          "expected_at_peak": 98.024,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            8.773483,
+            99.999999
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "3_FIT_001_PV",
+          "stage": "3",
+          "instrument_name": "flow transmitter",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 6.345821,
+          "error_vs_normal_p99_peak": 7.382599,
+          "actual_at_peak": 0.001374,
+          "expected_at_peak": 0.538481,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            0.001234,
+            0.803546
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "3_AIT_005_PV",
+          "stage": "3",
+          "instrument_name": "analyser (water quality)",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 2.206417,
+          "error_vs_normal_p99_peak": 1.731351,
+          "actual_at_peak": 0.452517,
+          "expected_at_peak": 0.637282,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            0.207466,
+            0.871753
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2_FIC_301_PV",
+          "stage": "2",
+          "instrument_name": "flow indicator controller",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 1.741342,
+          "error_vs_normal_p99_peak": 2.194325,
+          "actual_at_peak": 0.395773,
+          "expected_at_peak": 0.295726,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            0.017249,
+            0.511012
+          ],
+          "outside_typical_range": false
+        }
+      ],
+      "stage_summary": [
+        {
+          "stage": "3",
+          "mean_error_vs_normal_p99": 1.434352,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2",
+          "mean_error_vs_normal_p99": 0.637774,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2B",
+          "mean_error_vs_normal_p99": 0.564477,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "1",
+          "mean_error_vs_normal_p99": 0.532776,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "plant",
+          "mean_error_vs_normal_p99": 0.530512,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2A",
+          "mean_error_vs_normal_p99": 0.31347,
+          "sensors_over_10x": 0
+        }
+      ],
+      "actuator_changes": [
+        {
+          "timestamp": "2017-10-11 11:14:40",
+          "tag": "2_MV_006_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 11:14:40",
+          "tag": "2_P_003_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 11:15:30",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 11:15:30",
+          "tag": "2_MV_003_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 11:16:50",
+          "tag": "2_MV_401_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 11:17:10",
+          "tag": "2_MV_401_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 11:17:40",
+          "tag": "1_MV_001_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 11:17:40",
+          "tag": "1_P_001_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 11:17:40",
+          "tag": "1_P_003_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 11:17:40",
+          "tag": "1_P_005_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-11 11:17:50",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 11:18:00",
+          "tag": "1_MV_001_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 11:18:00",
+          "tag": "1_P_005_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-11 11:18:00",
+          "tag": "2_MV_003_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 11:18:10",
+          "tag": "1_MV_001_STATUS",
+          "from": "CLOSED",
+          "to": "MOVING"
+        },
+        {
+          "timestamp": "2017-10-11 11:18:10",
+          "tag": "2_MV_401_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 11:18:10",
+          "tag": "2_MV_501_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        }
+      ],
+      "possible_sensor_fault": {
+        "flag": false,
+        "sensor": null,
+        "share_of_error": 0.052997,
+        "note": "heuristic: one sensor dominates the error while far outside its training range"
+      }
+    },
+    "ground_truth_overlay": {
+      "labelled_attack_window_fraction": 0.6,
+      "matched_attacks": [
+        {
+          "attack": "A10",
+          "official_id": "10",
+          "description": "1_MV_001 and the raw water pump damaged to drain the elevated reservoir tank.",
+          "attack_start": "2017-10-11 11:17:57",
+          "attack_end": "2017-10-11 11:31:24",
+          "overlap_ratio_of_alert": 0.056522,
+          "overlap_ratio_of_attack": 0.016109
+        }
+      ]
+    }
+  },
+  {
+    "alert_id": 17,
+    "llm_context": {
+      "detector": "lstm_ae_attack_informed_v2",
+      "start_timestamp": "2017-10-11 11:33:50",
+      "end_timestamp": "2017-10-11 11:34:00",
+      "duration_s": 20.0,
+      "window_count": 2,
+      "alerted_window_count": 2,
+      "peak_timestamp": "2017-10-11 11:33:50",
+      "peak_score": 44.277136,
+      "peak_severity": 1.00347,
+      "mean_severity": 1.003383,
+      "top_sensors": [
+        {
+          "tag": "2_LT_002_PV",
+          "stage": "2",
+          "instrument_name": "level transmitter",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 11.050588,
+          "error_vs_normal_p99_peak": 11.092628,
+          "actual_at_peak": 62.31925,
+          "expected_at_peak": 68.197694,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            68.849255,
+            81.671542
+          ],
+          "outside_typical_range": true
+        },
+        {
+          "tag": "2_FIT_002_PV",
+          "stage": "2",
+          "instrument_name": "flow transmitter",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 4.247535,
+          "error_vs_normal_p99_peak": 3.809622,
+          "actual_at_peak": 0.864821,
+          "expected_at_peak": -0.03617,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            0.0,
+            0.80997
+          ],
+          "outside_typical_range": true
+        },
+        {
+          "tag": "2_PIC_003_CO",
+          "stage": "2",
+          "instrument_name": "pressure indicator controller",
+          "signal_name": "controller output",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 3.185718,
+          "error_vs_normal_p99_peak": 3.221907,
+          "actual_at_peak": 14.90535,
+          "expected_at_peak": 25.65153,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            22.071097,
+            50.0
+          ],
+          "outside_typical_range": true
+        },
+        {
+          "tag": "2_P_003_SPEED",
+          "stage": "2",
+          "instrument_name": "pump",
+          "signal_name": "speed",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 2.920129,
+          "error_vs_normal_p99_peak": 2.802056,
+          "actual_at_peak": -0.013215,
+          "expected_at_peak": 22.728503,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            -0.016207,
+            26.233874
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2_P_003_STATUS",
+          "stage": "2",
+          "instrument_name": "pump",
+          "signal_name": "state",
+          "kind": "discrete",
+          "error_vs_normal_p99_mean": 2.909262,
+          "error_vs_normal_p99_peak": 2.696187,
+          "actual_at_peak": 1.0,
+          "expected_at_peak": 2.0,
+          "actual_state": "OFF",
+          "expected_state": "ON",
+          "training_states": [
+            "OFF",
+            "ON"
+          ],
+          "outside_typical_range": false
+        }
+      ],
+      "stage_summary": [
+        {
+          "stage": "2",
+          "mean_error_vs_normal_p99": 0.856921,
+          "sensors_over_10x": 1
+        },
+        {
+          "stage": "1",
+          "mean_error_vs_normal_p99": 0.395047,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "plant",
+          "mean_error_vs_normal_p99": 0.37033,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "3",
+          "mean_error_vs_normal_p99": 0.21939,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2A",
+          "mean_error_vs_normal_p99": 0.078769,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2B",
+          "mean_error_vs_normal_p99": 0.066755,
+          "sensors_over_10x": 0
+        }
+      ],
+      "actuator_changes": [
+        {
+          "timestamp": "2017-10-11 11:30:40",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 11:30:40",
+          "tag": "2_MV_003_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 11:30:50",
+          "tag": "1_MV_001_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 11:31:00",
+          "tag": "1_MV_001_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 11:31:10",
+          "tag": "1_P_005_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-11 11:31:10",
+          "tag": "2_MV_003_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 11:31:20",
+          "tag": "1_MV_001_STATUS",
+          "from": "OPEN",
+          "to": "MOVING"
+        },
+        {
+          "timestamp": "2017-10-11 11:31:30",
+          "tag": "1_MV_001_STATUS",
+          "from": "MOVING",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 11:31:30",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 11:31:30",
+          "tag": "2_MV_003_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 11:32:00",
+          "tag": "2_MV_401_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 11:32:20",
+          "tag": "2_MV_401_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 11:32:40",
+          "tag": "2_MV_006_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 11:32:40",
+          "tag": "2_P_003_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-11 11:33:10",
+          "tag": "1_P_005_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-11 11:33:10",
+          "tag": "2_MV_003_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 11:33:20",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 11:33:20",
+          "tag": "2_MV_003_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        }
+      ],
+      "possible_sensor_fault": {
+        "flag": false,
+        "sensor": null,
+        "share_of_error": 0.083016,
+        "note": "heuristic: one sensor dominates the error while far outside its training range"
+      }
+    },
+    "ground_truth_overlay": {
+      "labelled_attack_window_fraction": 1.0,
+      "matched_attacks": [
+        {
+          "attack": "A10",
+          "official_id": "10",
+          "description": "1_MV_001 and the raw water pump damaged to drain the elevated reservoir tank.",
+          "attack_start": "2017-10-11 11:17:57",
+          "attack_end": "2017-10-11 11:31:24",
+          "overlap_ratio_of_alert": 0.22,
+          "overlap_ratio_of_attack": 0.054523
+        }
+      ]
+    }
+  },
+  {
+    "alert_id": 18,
+    "llm_context": {
+      "detector": "lstm_ae_attack_informed_v2",
+      "start_timestamp": "2017-10-11 11:58:20",
+      "end_timestamp": "2017-10-11 11:59:30",
+      "duration_s": 80.0,
+      "window_count": 8,
+      "alerted_window_count": 7,
+      "peak_timestamp": "2017-10-11 11:59:00",
+      "peak_score": 46.447103,
+      "peak_severity": 1.052649,
+      "mean_severity": 1.024191,
+      "top_sensors": [
+        {
+          "tag": "2_MV_601_STATUS",
+          "stage": "2",
+          "instrument_name": "motorised valve",
+          "signal_name": "state",
+          "kind": "discrete",
+          "error_vs_normal_p99_mean": 10.330502,
+          "error_vs_normal_p99_peak": 10.655439,
+          "actual_at_peak": 1.0,
+          "expected_at_peak": 2.0,
+          "actual_state": "CLOSED",
+          "expected_state": "OPEN",
+          "training_states": [
+            "MOVING",
+            "CLOSED",
+            "OPEN"
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2_FIC_601_CO",
+          "stage": "2",
+          "instrument_name": "flow indicator controller",
+          "signal_name": "controller output",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 7.827398,
+          "error_vs_normal_p99_peak": 8.327352,
+          "actual_at_peak": 9.123122,
+          "expected_at_peak": 107.586174,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            8.773483,
+            99.999999
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2B_AIT_004_PV",
+          "stage": "2B",
+          "instrument_name": "analyser (water quality)",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 7.546634,
+          "error_vs_normal_p99_peak": 8.413228,
+          "actual_at_peak": 466.285413,
+          "expected_at_peak": 504.107237,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            477.314115,
+            506.527854
+          ],
+          "outside_typical_range": true
+        },
+        {
+          "tag": "2_FQ_601_PV",
+          "stage": "2",
+          "instrument_name": "flow totaliser",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 4.551624,
+          "error_vs_normal_p99_peak": 4.724218,
+          "actual_at_peak": 0.165165,
+          "expected_at_peak": 0.008574,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            0.017249,
+            0.467118
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "3_FIT_001_PV",
+          "stage": "3",
+          "instrument_name": "flow transmitter",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 4.373289,
+          "error_vs_normal_p99_peak": 4.639993,
+          "actual_at_peak": 0.001333,
+          "expected_at_peak": 0.394398,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            0.001234,
+            0.803546
+          ],
+          "outside_typical_range": false
+        }
+      ],
+      "stage_summary": [
+        {
+          "stage": "2B",
+          "mean_error_vs_normal_p99": 2.980684,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2A",
+          "mean_error_vs_normal_p99": 1.287436,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "3",
+          "mean_error_vs_normal_p99": 1.195661,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2",
+          "mean_error_vs_normal_p99": 0.855235,
+          "sensors_over_10x": 1
+        },
+        {
+          "stage": "1",
+          "mean_error_vs_normal_p99": 0.500092,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "plant",
+          "mean_error_vs_normal_p99": 0.414632,
+          "sensors_over_10x": 0
+        }
+      ],
+      "actuator_changes": [
+        {
+          "timestamp": "2017-10-11 11:57:10",
+          "tag": "2_MV_006_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 11:57:10",
+          "tag": "2_P_003_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        }
+      ],
+      "possible_sensor_fault": {
+        "flag": false,
+        "sensor": null,
+        "share_of_error": 0.11714,
+        "note": "heuristic: one sensor dominates the error while far outside its training range"
+      }
+    },
+    "ground_truth_overlay": {
+      "labelled_attack_window_fraction": 0.5,
+      "matched_attacks": [
+        {
+          "attack": "A12",
+          "official_id": "12",
+          "description": "Similar to official attack 8 (2_MCV_007 opened to cause leakage).",
+          "attack_start": "2017-10-11 11:59:03",
+          "attack_end": "2017-10-11 12:05:04",
+          "overlap_ratio_of_alert": 0.103846,
+          "overlap_ratio_of_attack": 0.074792
+        }
+      ]
+    }
+  },
+  {
+    "alert_id": 19,
+    "llm_context": {
+      "detector": "lstm_ae_attack_informed_v2",
+      "start_timestamp": "2017-10-11 12:00:20",
+      "end_timestamp": "2017-10-11 12:00:30",
+      "duration_s": 20.0,
+      "window_count": 2,
+      "alerted_window_count": 2,
+      "peak_timestamp": "2017-10-11 12:00:20",
+      "peak_score": 46.573351,
+      "peak_severity": 1.05551,
+      "mean_severity": 1.030248,
+      "top_sensors": [
+        {
+          "tag": "2_MV_601_STATUS",
+          "stage": "2",
+          "instrument_name": "motorised valve",
+          "signal_name": "state",
+          "kind": "discrete",
+          "error_vs_normal_p99_mean": 8.485257,
+          "error_vs_normal_p99_peak": 8.75232,
+          "actual_at_peak": 1.0,
+          "expected_at_peak": 2.0,
+          "actual_state": "CLOSED",
+          "expected_state": "OPEN",
+          "training_states": [
+            "MOVING",
+            "CLOSED",
+            "OPEN"
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2_FIC_601_CO",
+          "stage": "2",
+          "instrument_name": "flow indicator controller",
+          "signal_name": "controller output",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 7.948858,
+          "error_vs_normal_p99_peak": 8.174589,
+          "actual_at_peak": 15.24601,
+          "expected_at_peak": 97.382137,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            8.773483,
+            99.999999
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "1_AIT_002_PV",
+          "stage": "1",
+          "instrument_name": "analyser (water quality)",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 6.508457,
+          "error_vs_normal_p99_peak": 5.060718,
+          "actual_at_peak": 0.618872,
+          "expected_at_peak": 0.809026,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            0.507888,
+            0.769457
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "3_FIT_001_PV",
+          "stage": "3",
+          "instrument_name": "flow transmitter",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 6.185023,
+          "error_vs_normal_p99_peak": 6.484354,
+          "actual_at_peak": 0.729838,
+          "expected_at_peak": 0.625263,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            0.001234,
+            0.803546
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2_FIT_002_PV",
+          "stage": "2",
+          "instrument_name": "flow transmitter",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 4.792522,
+          "error_vs_normal_p99_peak": 4.581948,
+          "actual_at_peak": 0.809391,
+          "expected_at_peak": 0.047476,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            0.0,
+            0.80997
+          ],
+          "outside_typical_range": false
+        }
+      ],
+      "stage_summary": [
+        {
+          "stage": "3",
+          "mean_error_vs_normal_p99": 1.52032,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2B",
+          "mean_error_vs_normal_p99": 1.149974,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "1",
+          "mean_error_vs_normal_p99": 0.910388,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2A",
+          "mean_error_vs_normal_p99": 0.836722,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "plant",
+          "mean_error_vs_normal_p99": 0.663005,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2",
+          "mean_error_vs_normal_p99": 0.65567,
+          "sensors_over_10x": 0
+        }
+      ],
+      "actuator_changes": [
+        {
+          "timestamp": "2017-10-11 11:57:10",
+          "tag": "2_MV_006_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 11:57:10",
+          "tag": "2_P_003_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        }
+      ],
+      "possible_sensor_fault": {
+        "flag": false,
+        "sensor": null,
+        "share_of_error": 0.190342,
+        "note": "heuristic: one sensor dominates the error while far outside its training range"
+      }
+    },
+    "ground_truth_overlay": {
+      "labelled_attack_window_fraction": 1.0,
+      "matched_attacks": [
+        {
+          "attack": "A12",
+          "official_id": "12",
+          "description": "Similar to official attack 8 (2_MCV_007 opened to cause leakage).",
+          "attack_start": "2017-10-11 11:59:03",
+          "attack_end": "2017-10-11 12:05:04",
+          "overlap_ratio_of_alert": 0.435,
+          "overlap_ratio_of_attack": 0.240997
+        }
+      ]
+    }
+  },
+  {
+    "alert_id": 20,
+    "llm_context": {
+      "detector": "lstm_ae_attack_informed_v2",
+      "start_timestamp": "2017-10-11 12:18:10",
+      "end_timestamp": "2017-10-11 12:18:10",
+      "duration_s": 10.0,
+      "window_count": 1,
+      "alerted_window_count": 1,
+      "peak_timestamp": "2017-10-11 12:18:10",
+      "peak_score": 44.375228,
+      "peak_severity": 1.005693,
+      "mean_severity": 1.005693,
+      "top_sensors": [
+        {
+          "tag": "2_PIC_003_CO",
+          "stage": "2",
+          "instrument_name": "pressure indicator controller",
+          "signal_name": "controller output",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 3.204518,
+          "error_vs_normal_p99_peak": 3.204518,
+          "actual_at_peak": 23.51223,
+          "expected_at_peak": 41.595684,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            22.071097,
+            50.0
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2A_AIT_004_PV",
+          "stage": "2A",
+          "instrument_name": "analyser (water quality)",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 2.358549,
+          "error_vs_normal_p99_peak": 2.358549,
+          "actual_at_peak": 465.242609,
+          "expected_at_peak": 479.103366,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            476.167727,
+            501.348872
+          ],
+          "outside_typical_range": true
+        },
+        {
+          "tag": "1_P_001_STATUS",
+          "stage": "1",
+          "instrument_name": "pump",
+          "signal_name": "state",
+          "kind": "discrete",
+          "error_vs_normal_p99_mean": 2.231345,
+          "error_vs_normal_p99_peak": 2.231345,
+          "actual_at_peak": 1.0,
+          "expected_at_peak": 2.0,
+          "actual_state": "OFF",
+          "expected_state": "ON",
+          "training_states": [
+            "OFF",
+            "ON"
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "1_P_003_STATUS",
+          "stage": "1",
+          "instrument_name": "pump",
+          "signal_name": "state",
+          "kind": "discrete",
+          "error_vs_normal_p99_mean": 2.059434,
+          "error_vs_normal_p99_peak": 2.059434,
+          "actual_at_peak": 1.0,
+          "expected_at_peak": 2.0,
+          "actual_state": "OFF",
+          "expected_state": "ON",
+          "training_states": [
+            "OFF",
+            "ON"
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2_P_004_SPEED",
+          "stage": "2",
+          "instrument_name": "pump",
+          "signal_name": "speed",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 1.983996,
+          "error_vs_normal_p99_peak": 1.983996,
+          "actual_at_peak": 0.002055,
+          "expected_at_peak": 0.025901,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            -0.010098,
+            0.0377
+          ],
+          "outside_typical_range": false
+        }
+      ],
+      "stage_summary": [
+        {
+          "stage": "2A",
+          "mean_error_vs_normal_p99": 1.155383,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "1",
+          "mean_error_vs_normal_p99": 0.835757,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "3",
+          "mean_error_vs_normal_p99": 0.517396,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2B",
+          "mean_error_vs_normal_p99": 0.453227,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2",
+          "mean_error_vs_normal_p99": 0.40792,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "plant",
+          "mean_error_vs_normal_p99": 0.065332,
+          "sensors_over_10x": 0
+        }
+      ],
+      "actuator_changes": [
+        {
+          "timestamp": "2017-10-11 12:16:10",
+          "tag": "1_P_001_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-11 12:16:20",
+          "tag": "1_P_003_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-11 12:16:30",
+          "tag": "2_MV_401_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 12:16:40",
+          "tag": "2_MV_401_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 12:16:40",
+          "tag": "2_MV_501_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        }
+      ],
+      "possible_sensor_fault": {
+        "flag": false,
+        "sensor": null,
+        "share_of_error": 0.22235,
+        "note": "heuristic: one sensor dominates the error while far outside its training range"
+      }
+    },
+    "ground_truth_overlay": {
+      "labelled_attack_window_fraction": 1.0,
+      "matched_attacks": [
+        {
+          "attack": "A13",
+          "official_id": "14",
+          "description": "Chemical dosing to the raw water supplied to the primary grid tank stopped.",
+          "attack_start": "2017-10-11 12:16:03",
+          "attack_end": "2017-10-11 12:25:40",
+          "overlap_ratio_of_alert": 0.668421,
+          "overlap_ratio_of_attack": 0.220104
+        }
+      ]
+    }
+  },
+  {
+    "alert_id": 21,
+    "llm_context": {
+      "detector": "lstm_ae_attack_informed_v2",
+      "start_timestamp": "2017-10-11 13:07:30",
+      "end_timestamp": "2017-10-11 13:09:40",
+      "duration_s": 140.0,
+      "window_count": 14,
+      "alerted_window_count": 14,
+      "peak_timestamp": "2017-10-11 13:07:50",
+      "peak_score": 51.509119,
+      "peak_severity": 1.167371,
+      "mean_severity": 1.102976,
+      "top_sensors": [
+        {
+          "tag": "2B_AIT_004_PV",
+          "stage": "2B",
+          "instrument_name": "analyser (water quality)",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 3.108671,
+          "error_vs_normal_p99_peak": 2.808168,
+          "actual_at_peak": 469.145391,
+          "expected_at_peak": 483.69822,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            477.314115,
+            506.527854
+          ],
+          "outside_typical_range": true
+        },
+        {
+          "tag": "2_FIC_301_PV",
+          "stage": "2",
+          "instrument_name": "flow indicator controller",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 2.321901,
+          "error_vs_normal_p99_peak": 1.925271,
+          "actual_at_peak": 0.304887,
+          "expected_at_peak": 0.433623,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            0.017249,
+            0.511012
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2_FQ_301_PV",
+          "stage": "2",
+          "instrument_name": "flow totaliser",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 2.153879,
+          "error_vs_normal_p99_peak": 1.783007,
+          "actual_at_peak": 0.311471,
+          "expected_at_peak": 0.433812,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            0.017249,
+            0.509884
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2A_AIT_004_PV",
+          "stage": "2A",
+          "instrument_name": "analyser (water quality)",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 1.528026,
+          "error_vs_normal_p99_peak": 1.308363,
+          "actual_at_peak": 468.971594,
+          "expected_at_peak": 482.746047,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            476.167727,
+            501.348872
+          ],
+          "outside_typical_range": true
+        },
+        {
+          "tag": "2_FIC_601_PV",
+          "stage": "2",
+          "instrument_name": "flow indicator controller",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 1.502213,
+          "error_vs_normal_p99_peak": 1.855456,
+          "actual_at_peak": 0.882885,
+          "expected_at_peak": 0.487875,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            0.017249,
+            0.467552
+          ],
+          "outside_typical_range": true
+        }
+      ],
+      "stage_summary": [
+        {
+          "stage": "2B",
+          "mean_error_vs_normal_p99": 1.333304,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2A",
+          "mean_error_vs_normal_p99": 0.854222,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "plant",
+          "mean_error_vs_normal_p99": 0.348941,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2",
+          "mean_error_vs_normal_p99": 0.346331,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "1",
+          "mean_error_vs_normal_p99": 0.26622,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "3",
+          "mean_error_vs_normal_p99": 0.219373,
+          "sensors_over_10x": 0
+        }
+      ],
+      "actuator_changes": [
+        {
+          "timestamp": "2017-10-11 13:07:00",
+          "tag": "2_MV_006_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 13:07:10",
+          "tag": "2_P_003_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 13:08:40",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 13:08:40",
+          "tag": "2_MV_003_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 13:09:40",
+          "tag": "1_MV_004_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        }
+      ],
+      "possible_sensor_fault": {
+        "flag": false,
+        "sensor": null,
+        "share_of_error": 0.076611,
+        "note": "heuristic: one sensor dominates the error while far outside its training range"
+      }
+    },
+    "ground_truth_overlay": {
+      "labelled_attack_window_fraction": 0.0,
+      "matched_attacks": []
+    }
+  }
+]
