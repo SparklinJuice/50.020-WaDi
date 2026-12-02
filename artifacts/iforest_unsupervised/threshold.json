@@ -1,0 +1,73 @@
+{
+  "experiment": "iforest_unsupervised",
+  "method": "percentile",
+  "param": 99.0,
+  "threshold": 0.6022898763359874,
+  "reference_percentiles": {
+    "99.5": 0.6284278803039898,
+    "99.9": 0.6496409760279341
+  },
+  "calibration_split": "val_threshold",
+  "validation_scores": {
+    "count": 4670,
+    "mean": 0.47011951677870534,
+    "std": 0.04919113941105848,
+    "median": 0.4598913378259671,
+    "mad": 0.03483947256524214,
+    "min": 0.3793438758050594,
+    "max": 0.6538516115098699
+  },
+  "validation_alert_rate": 0.01006423982869379,
+  "val_threshold_window_counts": 4670,
+  "val_threshold_time_range": {
+    "start": "2017-10-07 08:18:00",
+    "end": "2017-10-07 21:16:10"
+  },
+  "window_size": 20,
+  "window_stride": 1,
+  "feature_count": 85,
+  "validation_split": {
+    "early_stop_fraction": 0.7,
+    "split_at_segment_boundary": false,
+    "buffer_rows": 19,
+    "val_early_stop": {
+      "start": "2017-10-06 01:41:00",
+      "end": "2017-10-07 08:11:30",
+      "rows": 10984,
+      "windows": 10965
+    },
+    "val_threshold": {
+      "start": "2017-10-07 08:14:50",
+      "end": "2017-10-07 21:16:10",
+      "rows": 4689,
+      "windows": 4670
+    }
+  },
+  "freeze": {
+    "model_sha256": "755139fbf32f150a77bc02bcf5e1b53db88cc8797d937b9106963536a2e2fd72",
+    "feature_list_sha256": "084bfe82b315e5930c751fec05c8aa876cc972568398ed6f1685154c114149ee"
+  },
+  "sanity_checks": {
+    "train_score_statistics": {
+      "count": 62729,
+      "mean": 0.439880764529415,
+      "std": 0.0489144795558944,
+      "median": 0.42667626697950395,
+      "mad": 0.029642728873243873,
+      "min": 0.3685931707434006,
+      "max": 0.6731796591587073
+    },
+    "validation_score_statistics": {
+      "count": 15673,
+      "mean": 0.444737288213592,
+      "std": 0.052290007443700603,
+      "median": 0.434921999734107,
+      "mad": 0.04000877366028521,
+      "min": 0.37277676434647333,
+      "max": 0.6538516115098699
+    },
+    "val_threshold_false_positive_rate": 0.01006423982869379,
+    "validation_shift_warning_ratio": 3.0,
+    "warnings": []
+  }
+}

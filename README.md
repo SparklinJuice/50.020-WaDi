@@ -32,3 +32,10 @@ For more information/download dataset : https://www.sutd.edu.sg/itrust/itrust-la
 > > File Name: [**WADI.A2_19 Nov 2019**]
 > 
 > Place 'WADI_14days_new.csv' and 'WADI_attackdataLABLE.csv' into 'dataset' folder. These two files have been .gitignore -d
+
+### Isolation Forest baseline outputs
+
+`baseline_iforest.py` writes one row per window to `artifacts/iforest_*/val_scores.csv`
+and `test_scores.csv`, with columns `timestamp,label,score,segment_id`. Isolation Forest
+does not reconstruct features, so these files intentionally have no `err_<feature>`
+columns; the existing UI continues to use the LSTM-AE exports.
