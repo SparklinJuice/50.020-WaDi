@@ -1,0 +1,358 @@
+{
+  "experiment": "lstm_ae_attack_informed_v2",
+  "attack_informed": true,
+  "threshold": 44.12402904258956,
+  "threshold_method": "percentile",
+  "threshold_param": 99.0,
+  "version": "v2",
+  "score_aggregation": "mean over features of min(feature_error / max(median_val_early_stop, 1e-08), 100)",
+  "freeze_verified": true,
+  "window_metrics": {
+    "windows": 17262,
+    "attack_windows": 1276,
+    "normal_windows": 15986,
+    "roc_auc": 0.715527193269032,
+    "pr_auc": 0.24700034903325546,
+    "precision": 0.5680473372781065,
+    "recall": 0.07523510971786834,
+    "attack_window_recall": 0.07523510971786834,
+    "f1": 0.1328719723183391,
+    "false_positive_rate": 0.004566495683723258,
+    "alert_count": 169,
+    "tp": 96,
+    "fp": 73,
+    "fn": 1180,
+    "tn": 15913,
+    "point_adjust": false
+  },
+  "attack_windows": {
+    "count": 1276,
+    "alerted": 96,
+    "recall": 0.07523510971786834,
+    "score_median": 16.459698165581443
+  },
+  "test_normal_windows": {
+    "count": 15986,
+    "alerted": 73,
+    "false_positive_rate": 0.004566495683723258,
+    "score_median": 8.346972388011615
+  },
+  "episodes": {
+    "labelled_episodes": 14,
+    "detected": 6,
+    "detection_rate": 0.42857142857142855,
+    "mean_detection_delay_s": 390.0,
+    "median_detection_delay_s": 85.0
+  },
+  "catalogue": {
+    "catalogue_attacks": 14,
+    "labelled_episodes": 14,
+    "counts_match": true,
+    "per_attack": [
+      {
+        "attack": "A1",
+        "catalogue_start": "2017-10-09 19:25:03",
+        "catalogue_end": "2017-10-09 19:50:04",
+        "matched_episodes": [
+          1
+        ],
+        "detected": false,
+        "detection_delay_s": null,
+        "rows_missing_from_test_split": 0,
+        "note": ""
+      },
+      {
+        "attack": "A2",
+        "catalogue_start": "2017-10-10 10:24:13",
+        "catalogue_end": "2017-10-10 10:34:04",
+        "matched_episodes": [
+          2
+        ],
+        "detected": false,
+        "detection_delay_s": null,
+        "rows_missing_from_test_split": 0,
+        "note": ""
+      },
+      {
+        "attack": "A3",
+        "catalogue_start": "2017-10-10 10:55:03",
+        "catalogue_end": "2017-10-10 11:24:04",
+        "matched_episodes": [
+          3
+        ],
+        "detected": true,
+        "detection_delay_s": 1930.0,
+        "rows_missing_from_test_split": 0,
+        "note": ""
+      },
+      {
+        "attack": "A4",
+        "catalogue_start": "2017-10-10 11:30:43",
+        "catalogue_end": "2017-10-10 11:44:54",
+        "matched_episodes": [
+          4
+        ],
+        "detected": true,
+        "detection_delay_s": 40.0,
+        "rows_missing_from_test_split": 0,
+        "note": ""
+      },
+      {
+        "attack": "A5",
+        "catalogue_start": "2017-10-10 13:39:33",
+        "catalogue_end": "2017-10-10 13:50:44",
+        "matched_episodes": [
+          5
+        ],
+        "detected": false,
+        "detection_delay_s": null,
+        "rows_missing_from_test_split": 0,
+        "note": ""
+      },
+      {
+        "attack": "A6",
+        "catalogue_start": "2017-10-10 14:48:20",
+        "catalogue_end": "2017-10-10 14:59:59",
+        "matched_episodes": [
+          6
+        ],
+        "detected": true,
+        "detection_delay_s": 240.0,
+        "rows_missing_from_test_split": 0,
+        "note": ""
+      },
+      {
+        "attack": "A7",
+        "catalogue_start": "2017-10-10 17:40:03",
+        "catalogue_end": "2017-10-10 17:49:44",
+        "matched_episodes": [
+          7
+        ],
+        "detected": false,
+        "detection_delay_s": null,
+        "rows_missing_from_test_split": 0,
+        "note": ""
+      },
+      {
+        "attack": "A8",
+        "catalogue_start": "2017-10-11 00:07:33",
+        "catalogue_end": "2017-10-11 00:10:56",
+        "matched_episodes": [
+          8
+        ],
+        "detected": false,
+        "detection_delay_s": null,
+        "rows_missing_from_test_split": 0,
+        "note": ""
+      },
+      {
+        "attack": "A9",
+        "catalogue_start": "2017-10-11 10:55:03",
+        "catalogue_end": "2017-10-11 10:56:31",
+        "matched_episodes": [
+          9
+        ],
+        "detected": false,
+        "detection_delay_s": null,
+        "rows_missing_from_test_split": 0,
+        "note": ""
+      },
+      {
+        "attack": "A10",
+        "catalogue_start": "2017-10-11 11:17:57",
+        "catalogue_end": "2017-10-11 11:31:24",
+        "matched_episodes": [
+          10
+        ],
+        "detected": true,
+        "detection_delay_s": 0.0,
+        "rows_missing_from_test_split": 0,
+        "note": ""
+      },
+      {
+        "attack": "A11",
+        "catalogue_start": "2017-10-11 11:35:49",
+        "catalogue_end": "2017-10-11 11:47:04",
+        "matched_episodes": [
+          11
+        ],
+        "detected": false,
+        "detection_delay_s": null,
+        "rows_missing_from_test_split": 0,
+        "note": ""
+      },
+      {
+        "attack": "A12",
+        "catalogue_start": "2017-10-11 11:59:03",
+        "catalogue_end": "2017-10-11 12:05:04",
+        "matched_episodes": [
+          12
+        ],
+        "detected": true,
+        "detection_delay_s": 0.0,
+        "rows_missing_from_test_split": 0,
+        "note": ""
+      },
+      {
+        "attack": "A13",
+        "catalogue_start": "2017-10-11 12:16:03",
+        "catalogue_end": "2017-10-11 12:25:40",
+        "matched_episodes": [
+          13
+        ],
+        "detected": true,
+        "detection_delay_s": 130.0,
+        "rows_missing_from_test_split": 0,
+        "note": ""
+      },
+      {
+        "attack": "A14",
+        "catalogue_start": "2017-10-11 15:26:33",
+        "catalogue_end": "2017-10-11 15:37:04",
+        "matched_episodes": [
+          14
+        ],
+        "detected": false,
+        "detection_delay_s": null,
+        "rows_missing_from_test_split": 0,
+        "note": ""
+      }
+    ]
+  },
+  "error_attribution": {
+    "basis": "per-feature contribution to the window score",
+    "false_alarms": [
+      {
+        "feature": "2_P_003_SPEED",
+        "error_share": 0.024621246275723704,
+        "mean_error": 98.82544500420063
+      },
+      {
+        "feature": "2_FIT_003_PV",
+        "error_share": 0.02401095772369875,
+        "mean_error": 96.37585179273502
+      },
+      {
+        "feature": "2_DPIT_001_PV",
+        "error_share": 0.022458577200554556,
+        "mean_error": 90.14486355202831
+      },
+      {
+        "feature": "2_PIT_002_PV",
+        "error_share": 0.02176194440621127,
+        "mean_error": 87.34869941254789
+      },
+      {
+        "feature": "2_LS_501_AL",
+        "error_share": 0.021681316162424424,
+        "mean_error": 87.02507151886165
+      },
+      {
+        "feature": "2_P_003_STATUS",
+        "error_share": 0.020746702236196523,
+        "mean_error": 83.27369207477294
+      },
+      {
+        "feature": "2_FQ_501_PV",
+        "error_share": 0.02048068573338822,
+        "mean_error": 82.20594761642631
+      },
+      {
+        "feature": "2_FIC_501_PV",
+        "error_share": 0.020422209890945512,
+        "mean_error": 81.97123564910018
+      },
+      {
+        "feature": "2_MV_006_STATUS",
+        "error_share": 0.020405714375838945,
+        "mean_error": 81.90502549049471
+      },
+      {
+        "feature": "2_LS_101_AH",
+        "error_share": 0.020387164365784787,
+        "mean_error": 81.83056894276739
+      }
+    ],
+    "detections": [
+      {
+        "feature": "2_MCV_201_CO",
+        "error_share": 0.022246755414639892,
+        "mean_error": 98.67525648221515
+      },
+      {
+        "feature": "2_P_003_STATUS",
+        "error_share": 0.021620534999712948,
+        "mean_error": 95.89766222608141
+      },
+      {
+        "feature": "2_MV_006_STATUS",
+        "error_share": 0.02142154942863778,
+        "mean_error": 95.01506375739946
+      },
+      {
+        "feature": "2_FIC_501_CO",
+        "error_share": 0.021358379576756487,
+        "mean_error": 94.73487452440116
+      },
+      {
+        "feature": "1_P_005_STATUS",
+        "error_share": 0.0212889993605062,
+        "mean_error": 94.4271392836575
+      },
+      {
+        "feature": "2_MV_003_STATUS",
+        "error_share": 0.021286461067933683,
+        "mean_error": 94.41588071287038
+      },
+      {
+        "feature": "2_FIT_001_PV",
+        "error_share": 0.021237481248461653,
+        "mean_error": 94.19863122373029
+      },
+      {
+        "feature": "2_FIC_101_PV",
+        "error_share": 0.020808395241451335,
+        "mean_error": 92.29542462099083
+      },
+      {
+        "feature": "2_FQ_101_PV",
+        "error_share": 0.02077724243979272,
+        "mean_error": 92.15724668733219
+      },
+      {
+        "feature": "2_FQ_401_PV",
+        "error_share": 0.020580574502466257,
+        "mean_error": 91.28492805947754
+      }
+    ]
+  },
+  "reference_mean_mse": {
+    "purpose": "attribution only: same checkpoint, version 1 score",
+    "threshold": 2.878104932298279,
+    "window_metrics": {
+      "windows": 17262,
+      "attack_windows": 1276,
+      "normal_windows": 15986,
+      "roc_auc": 0.7457290705386022,
+      "pr_auc": 0.36728163456386004,
+      "precision": 0.7171717171717171,
+      "recall": 0.1669278996865204,
+      "attack_window_recall": 0.1669278996865204,
+      "f1": 0.2708200890019072,
+      "false_positive_rate": 0.00525459777305142,
+      "alert_count": 297,
+      "tp": 213,
+      "fp": 84,
+      "fn": 1063,
+      "tn": 15902,
+      "point_adjust": false
+    },
+    "episodes_detected": 3,
+    "detected_episodes": [
+      3,
+      4,
+      6
+    ],
+    "labelled_episodes": 14
+  }
+}
