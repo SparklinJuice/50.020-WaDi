@@ -1,0 +1,40 @@
+{
+  "detector": "lstm_ae_attack_informed_v2",
+  "version": "v2",
+  "attack_informed": true,
+  "score_aggregation": "mean over features of min(feature_error / max(median_val_early_stop, 1e-08), 100)",
+  "threshold": 44.12402904258956,
+  "validation_false_alarm_rate": 0.01006423982869379,
+  "window_size_s": 200,
+  "step_s": 10,
+  "feature_count": 84,
+  "alert_count": 21,
+  "alerts_flagged_possible_sensor_fault": 1,
+  "evaluation": {
+    "window_metrics": {
+      "windows": 17262,
+      "attack_windows": 1276,
+      "normal_windows": 15986,
+      "roc_auc": 0.715527193269032,
+      "pr_auc": 0.24700034903325546,
+      "precision": 0.5680473372781065,
+      "recall": 0.07523510971786834,
+      "attack_window_recall": 0.07523510971786834,
+      "f1": 0.1328719723183391,
+      "false_positive_rate": 0.004566495683723258,
+      "alert_count": 169,
+      "tp": 96,
+      "fp": 73,
+      "fn": 1180,
+      "tn": 15913,
+      "point_adjust": false
+    },
+    "episodes": {
+      "labelled_episodes": 14,
+      "detected": 6,
+      "detection_rate": 0.42857142857142855,
+      "mean_detection_delay_s": 390.0,
+      "median_detection_delay_s": 85.0
+    }
+  }
+}

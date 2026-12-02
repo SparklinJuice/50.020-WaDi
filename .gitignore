@@ -6,3 +6,10 @@ artifacts/*.joblib
 __pycache__/
 *.py[cod]
 .venv
+data/processed/**/*.parquet
+artifacts/**/*.joblib
+artifacts/**/*.pt
+artifacts/**/*.pt.tmp
+artifacts/lstm_ae_*/*.csv
+.env
+artifacts/**/*.parquet

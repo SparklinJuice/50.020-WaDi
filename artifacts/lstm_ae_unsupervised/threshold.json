@@ -1,0 +1,45 @@
+{
+  "experiment": "lstm_ae_unsupervised",
+  "method": "percentile",
+  "param": 99.0,
+  "threshold": 3.144675299085091,
+  "calibration_split": "val_threshold",
+  "validation_scores": {
+    "count": 4670,
+    "mean": 0.4327437819633335,
+    "std": 0.49161614733018705,
+    "median": 0.2988612325663459,
+    "mad": 0.08106421377550062,
+    "min": 0.12799627372409947,
+    "max": 4.959900088468567
+  },
+  "validation_alert_rate": 0.01006423982869379,
+  "window_size": 20,
+  "window_stride": 1,
+  "feature_count": 85,
+  "score_aggregation": "mean squared error over all timesteps and features",
+  "validation_split": {
+    "early_stop_fraction": 0.7,
+    "split_at_segment_boundary": false,
+    "buffer_rows": 19,
+    "val_early_stop": {
+      "start": "2017-10-06 01:41:00",
+      "end": "2017-10-07 08:11:30",
+      "rows": 10984,
+      "windows": 10965
+    },
+    "val_threshold": {
+      "start": "2017-10-07 08:14:50",
+      "end": "2017-10-07 21:16:10",
+      "rows": 4689,
+      "windows": 4670
+    }
+  },
+  "best_epoch": 85,
+  "best_val_early_stop_loss": 0.20652789620167036,
+  "stopped_early": true,
+  "freeze": {
+    "checkpoint_sha256": "d2e99fc7a63ac01212fe2b1e925ce22feba7fff52f59519ff0f662c8709b80d1",
+    "feature_list_sha256": "084bfe82b315e5930c751fec05c8aa876cc972568398ed6f1685154c114149ee"
+  }
+}
