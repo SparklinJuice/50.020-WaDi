@@ -339,58 +339,86 @@ def difference_totalisers_within_segments(
     return df
 
 
-def preprocess(root: Path | None = None) -> dict[str, pd.DataFrame]:
-    root = (root or Path(__file__).resolve().parent).resolve()
-    print("Stage: loading raw CSVs")
-    dataset_dir = root / "dataset"
-    normal_path = dataset_dir / "WADI_14days_new.csv"
-    attack_path = dataset_dir / "WADI_attackdataLABLE.csv"
+PREPROCESS_MODES = ("default", "unsupervised")
+UNSUPERVISED_EXPERIMENT = "lstm_ae_unsupervised"
 
-    normal = align_feature_names(load_wadi_csv(normal_path))
-    attack = align_feature_names(load_wadi_csv(attack_path))
-    print("Stage: rebuilding timestamps and selecting features")
-    normal_rows = len(normal)
-    attack_rows = len(attack)
+# Keys of wadi_feature_config.json that exploration.ipynb derives from the normal
+# file or from tag names alone (header intersection, all-NaN/constant in normal,
+# STATUS/AL/AH suffix, monotonic in normal). Only these may drive the
+# unsupervised mode; every other key was informed by the attack file.
+STRUCTURAL_CONFIG_KEYS = (
+    "features",
+    "continuous",
+    "discrete",
+    "totalisers_use_diff_or_drop",
+    "dropped_all_nan",
+    "dropped_constant_normal",
+)
 
-    normal = rebuild_timestamp(normal, "normal")
-    attack = rebuild_timestamp(attack, "attack")
-    label_col = find_label_column(attack)
-    attack["label"] = (pd.to_numeric(attack[label_col], errors="coerce") == -1).astype("int8")
-    attack = attack.drop(columns=[label_col])
-    normal["label"] = np.int8(0)
 
-    with (root / "wadi_feature_config.json").open("r", encoding="utf-8") as handle:
-        config = json.load(handle)
+def output_paths(root: Path, mode: str = "default") -> tuple[Path, Path]:
+    """Return (processed_dir, artifact_dir) for a preprocessing mode."""
+    if mode == "default":
+        return root / "data" / "processed", root / "artifacts"
+    if mode == "unsupervised":
+        return (
+            root / "data" / "processed" / "unsupervised",
+            root / "artifacts" / UNSUPERVISED_EXPERIMENT,
+        )
+    raise ValueError(f"Unknown preprocessing mode {mode!r}; expected one of {PREPROCESS_MODES}")
 
-    feature_names = [c for c in config["features"] if c in normal.columns and c in attack.columns]
-    before_count = len(config["features"])
+
+def read_csv_header(path: Path | str) -> list[str]:
+    """Return aligned column names without reading any data rows."""
+    return align_feature_names(load_wadi_csv(path, nrows=0)).columns.tolist()
+
+
+def select_config_features(
+    config: dict,
+    normal_columns: Iterable[str],
+    attack_columns: Iterable[str],
+    structural_only: bool = False,
+) -> dict[str, list[str]]:
+    """Resolve the modelling feature lists from the config and the two headers."""
+    if structural_only:
+        config = {k: config[k] for k in STRUCTURAL_CONFIG_KEYS if k in config}
+    normal_columns = set(normal_columns)
+    attack_columns = set(attack_columns)
+    feature_names = [c for c in config["features"] if c in normal_columns and c in attack_columns]
     drop_names = set(config.get("dropped_all_nan", []))
     drop_names.update(config.get("dropped_constant_normal", []))
     final_features = [c for c in feature_names if c not in drop_names]
-    totalisers = [
-        c for c in config.get("totalisers_use_diff_or_drop", [])
-        if c in final_features
-    ]
-
     rule_sensors = [
         c for c in config.get("constant_normal_but_attacked", [])
-        if c in normal.columns and c in attack.columns
+        if c in normal_columns and c in attack_columns
     ]
+    return {
+        "config_features": list(config["features"]),
+        "features": final_features,
+        "totalisers": [c for c in config.get("totalisers_use_diff_or_drop", []) if c in final_features],
+        "continuous": [c for c in config["continuous"] if c in final_features],
+        "discrete": [c for c in config["discrete"] if c in final_features],
+        "rule_sensors": rule_sensors,
+    }
 
-    continuous = [c for c in config["continuous"] if c in final_features]
-    discrete = [c for c in config["discrete"] if c in final_features]
 
-    normal = normal[["timestamp"] + final_features + ["label"]]
-    attack = attack[["timestamp"] + final_features + ["label"]]
-    print("Stage: downsampling normal and attack data")
-    normal_down = downsample(normal, continuous, discrete)
-    print("Stage: downsampling attack data")
-    attack_down = downsample(attack, continuous, discrete)
-    normal_down = difference_totalisers_within_segments(normal_down, totalisers)
-    attack_down = difference_totalisers_within_segments(attack_down, totalisers)
+def label_attack_frame(attack: pd.DataFrame) -> pd.DataFrame:
+    attack = rebuild_timestamp(attack, "attack")
+    label_col = find_label_column(attack)
+    attack["label"] = (pd.to_numeric(attack[label_col], errors="coerce") == -1).astype("int8")
+    return attack.drop(columns=[label_col])
 
+
+def prepare_normal_splits(
+    normal: pd.DataFrame, selection: dict[str, list[str]]
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.Series, int]:
+    """Downsample normal data, split chronologically, and median-fill with train stats."""
+    features = selection["features"]
+    normal = normal[["timestamp"] + features + ["label"]]
+    print("Stage: downsampling normal data")
+    normal_down = downsample(normal, selection["continuous"], selection["discrete"])
+    normal_down = difference_totalisers_within_segments(normal_down, selection["totalisers"])
     print_gap_diagnostics(normal_down, "NORMAL 10-second split")
-    print_gap_diagnostics(attack_down, "ATTACK 10-second split")
 
     split_index = int(len(normal_down) * 0.8)
     gap_indices = normal_down.index[
@@ -412,110 +440,245 @@ def preprocess(root: Path | None = None) -> dict[str, pd.DataFrame]:
             f"Normal split: moved to segment boundary at normal_down row {split_index} "
             "(near the 80% target)."
         )
-    train = normal_down.iloc[:split_index].copy()
-    val = normal_down.iloc[split_index:].copy()
-    train = add_segment_ids(train)
-    val = add_segment_ids(val)
-    test = add_segment_ids(attack_down)
+    train = add_segment_ids(normal_down.iloc[:split_index].copy())
+    val = add_segment_ids(normal_down.iloc[split_index:].copy())
 
     train, train_dropped_rows, train_dropped_windows = drop_short_segments(train)
     val, val_dropped_rows, val_dropped_windows = drop_short_segments(val)
-    test, test_dropped_rows, test_dropped_windows = drop_short_segments(test)
     print(
         "Short-segment drops (window size 20): "
         f"train rows={train_dropped_rows}, windows={train_dropped_windows}; "
-        f"val rows={val_dropped_rows}, windows={val_dropped_windows}; "
+        f"val rows={val_dropped_rows}, windows={val_dropped_windows}"
+    )
+    train, train_medians = fill_split_with_median(train, features)
+    val, _ = fill_split_with_median(val, features, train_medians)
+    return train, val, train_medians, len(normal_down)
+
+
+def prepare_attack_split(
+    attack: pd.DataFrame, selection: dict[str, list[str]], train_medians: pd.Series
+) -> tuple[pd.DataFrame, int]:
+    """Downsample the labelled attack file into the test split (no fitting)."""
+    features = selection["features"]
+    attack = attack[["timestamp"] + features + ["label"]]
+    print("Stage: downsampling attack data")
+    attack_down = downsample(attack, selection["continuous"], selection["discrete"])
+    attack_down = difference_totalisers_within_segments(attack_down, selection["totalisers"])
+    print_gap_diagnostics(attack_down, "ATTACK 10-second split")
+    test = add_segment_ids(attack_down)
+    test, test_dropped_rows, test_dropped_windows = drop_short_segments(test)
+    print(
+        "Short-segment drops (window size 20): "
         f"test rows={test_dropped_rows}, windows={test_dropped_windows}"
     )
+    test, _ = fill_split_with_median(test, features, train_medians)
+    return test, len(attack_down)
 
-    train, train_medians = fill_split_with_median(train, final_features)
-    val, _ = fill_split_with_median(val, final_features, train_medians)
-    test, _ = fill_split_with_median(test, final_features, train_medians)
 
-    # Post-split degeneracy scan. A feature that is (near-)constant in TRAIN but
-    # active in val/test gets a tiny scaler std and explodes after scaling
-    # (e.g. 3_AIT_001_PV reached |z| ~ 58,825 in val). Decide on TRAIN stats only.
+def scan_degenerate_features(
+    train: pd.DataFrame,
+    features: Sequence[str],
+    discrete: Sequence[str],
+    force_drop: dict[str, str] | None = None,
+) -> tuple[dict[str, str], list[tuple[str, float, int]]]:
+    """Decide post-split drops from TRAIN statistics (plus optional forced drops).
+
+    A feature that is (near-)constant in TRAIN but active in val/test gets a tiny
+    scaler std and explodes after scaling (e.g. 3_AIT_001_PV reached |z| ~ 58,825
+    in val).
+    """
+    force_drop = force_drop or {}
     discrete_set = set(discrete)
-    dropped_after_split: dict[str, str] = {}
+    dropped: dict[str, str] = {}
     scan_rows = []
-    for c in final_features:
+    for c in features:
         tr_std = float(train[c].std(ddof=0))
         tr_nuniq = int(train[c].nunique())
         scan_rows.append((c, tr_std, tr_nuniq))
-        if c in FORCE_DROP_AFTER_SPLIT:
-            dropped_after_split[c] = FORCE_DROP_AFTER_SPLIT[c]
+        if c in force_drop:
+            dropped[c] = force_drop[c]
         elif c not in discrete_set and (tr_nuniq <= 5 or tr_std < 1e-4):
-            dropped_after_split[c] = (
+            dropped[c] = (
                 f"degenerate in train (unique={tr_nuniq}, raw std={tr_std:.3g}); "
                 "scaled values would explode in val/test"
             )
         elif c in discrete_set and (tr_nuniq <= 1 or tr_std < 1e-4):
+            # StandardScaler uses scale 1 for zero-variance columns, so these
+            # cannot explode; report only.
             print(f"REPORT (discrete, kept): {c} train unique={tr_nuniq}, std={tr_std:.3g}")
-    if dropped_after_split:
-        print(f"Dropping {len(dropped_after_split)} degenerate feature(s) after split:")
-        for c, why in dropped_after_split.items():
+    if dropped:
+        print(f"Dropping {len(dropped)} degenerate feature(s) after split:")
+        for c, why in dropped.items():
             print(f"  - {c}: {why}")
-    final_features = [c for c in final_features if c not in dropped_after_split]
+    return dropped, scan_rows
 
-    # StandardScaler is appropriate here because the EDA mixes continuous ranges
-    # and train-only scaling prevents validation/test distribution leakage.
-    scaler = StandardScaler()
-    train_values = scaler.fit_transform(train[final_features].to_numpy(dtype=np.float64))
-    val_values = scaler.transform(val[final_features].to_numpy(dtype=np.float64))
-    test_values = scaler.transform(test[final_features].to_numpy(dtype=np.float64))
-    train[final_features] = train_values.astype(np.float32)
-    val[final_features] = val_values.astype(np.float32)
-    test[final_features] = test_values.astype(np.float32)
-    train = train.drop(columns=list(dropped_after_split))
-    val = val.drop(columns=list(dropped_after_split))
-    test = test.drop(columns=list(dropped_after_split))
 
-    # Scan table: worst scaled excursions in val/test (report only above 20).
+def print_scaled_excursions(
+    scan_rows: Sequence[tuple[str, float, int]],
+    features: Sequence[str],
+    scaled: dict[str, np.ndarray],
+) -> None:
+    """Report-only table of the worst scaled excursions outside train."""
     scan = pd.DataFrame(scan_rows, columns=["feature", "train_raw_std", "train_unique"])
-    scan = scan[scan["feature"].isin(final_features)].set_index("feature")
-    scan["max_abs_val"] = pd.Series(np.abs(val_values).max(axis=0), index=final_features)
-    scan["max_abs_test"] = pd.Series(np.abs(test_values).max(axis=0), index=final_features)
-    scan["worst"] = scan[["max_abs_val", "max_abs_test"]].max(axis=1)
-    print("Top 15 features by max |scaled| in val/test:")
+    scan = scan[scan["feature"].isin(features)].set_index("feature")
+    for name, values in scaled.items():
+        scan[f"max_abs_{name}"] = pd.Series(np.abs(values).max(axis=0), index=list(features))
+    scan["worst"] = scan[[f"max_abs_{n}" for n in scaled]].max(axis=1)
+    label = "/".join(scaled)
+    print(f"Top 15 features by max |scaled| in {label}:")
     print(scan.sort_values("worst", ascending=False).head(15).to_string())
     flagged = scan[scan["worst"] > 20].sort_values("worst", ascending=False)
     print(f"{len(flagged)} feature(s) with max |scaled| > 20 (kept, review manually):")
     print(", ".join(flagged.index) if len(flagged) else "none")
 
-    processed_dir = root / "data" / "processed"
-    artifact_dir = root / "artifacts"
-    processed_dir.mkdir(parents=True, exist_ok=True)
-    artifact_dir.mkdir(parents=True, exist_ok=True)
-    train.to_parquet(processed_dir / "train.parquet", index=False)
-    val.to_parquet(processed_dir / "val.parquet", index=False)
-    test.to_parquet(processed_dir / "test.parquet", index=False)
-    joblib.dump(scaler, artifact_dir / "scaler.joblib")
-    (artifact_dir / "feature_names.json").write_text(
-        json.dumps(final_features, indent=2), encoding="utf-8"
-    )
-    (artifact_dir / "dropped_after_split.json").write_text(
-        json.dumps(dropped_after_split, indent=2), encoding="utf-8"
-    )
-    (artifact_dir / "rule_sensors.json").write_text(
-        json.dumps(rule_sensors, indent=2), encoding="utf-8"
-    )
 
-    catalogue = pd.read_csv(root / "wadi_attack_catalogue.csv")
-    shortest_seconds = float(catalogue["duration_min"].min() * 60)
-    shortest_windows = int(np.ceil(shortest_seconds / 10))
-    print(
-        f"Shortest catalogue attack: {shortest_seconds:.2f}s; "
-        f"covers {shortest_windows} 10-second windows."
-    )
-    if shortest_seconds < 10:
+def apply_scaler(df: pd.DataFrame, scaler: StandardScaler, features: Sequence[str]) -> tuple[pd.DataFrame, np.ndarray]:
+    """Scale features and return columns as timestamp, features (frozen order), label, segment_id."""
+    values = scaler.transform(df[list(features)].to_numpy(dtype=np.float64))
+    df = df.copy()
+    df[list(features)] = values.astype(np.float32)
+    ordered = ["timestamp", *features, "label", "segment_id"]
+    return df[ordered], values
+
+
+def print_window_counts(splits: dict[str, pd.DataFrame]) -> None:
+    for name, split in splits.items():
+        _, window_labels, _ = make_windows(split, size=20, stride=1)
         print(
-            f"WARNING: shortest catalogued attack is {shortest_seconds:.2f}s; "
-            "it is shorter than the 10-second downsampling interval."
+            f"Final window counts: {name}={len(window_labels)}, "
+            f"attack_fraction={window_labels.mean():.2%}"
         )
 
+
+def preprocess(root: Path | None = None, mode: str = "default") -> dict[str, pd.DataFrame]:
+    """Run preprocessing.
+
+    mode="default" reproduces the original (attack-informed) pipeline and writes to
+    data/processed/ and artifacts/.
+
+    mode="unsupervised" builds Model 1's normal-only data: it reads only the
+    structural config keys, reads only the attack file's header before the freeze,
+    skips FORCE_DROP_AFTER_SPLIT, and freezes the feature list and scaler before the
+    attack file's values or labels are loaded. Outputs go to
+    data/processed/unsupervised/ and artifacts/lstm_ae_unsupervised/.
+    """
+    root = (root or Path(__file__).resolve().parent).resolve()
+    processed_dir, artifact_dir = output_paths(root, mode)
+    unsupervised = mode == "unsupervised"
+    dataset_dir = root / "dataset"
+    normal_path = dataset_dir / "WADI_14days_new.csv"
+    attack_path = dataset_dir / "WADI_attackdataLABLE.csv"
+    print(f"Stage: loading raw CSVs (mode={mode})")
+
+    normal = align_feature_names(load_wadi_csv(normal_path))
+    if unsupervised:
+        if not attack_path.exists():
+            raise FileNotFoundError(f"Required WaDi CSV not found: {attack_path}")
+        attack = None
+        attack_columns = read_csv_header(attack_path)
+    else:
+        attack = align_feature_names(load_wadi_csv(attack_path))
+        attack_columns = attack.columns.tolist()
+    normal_rows = len(normal)
+
+    print("Stage: rebuilding timestamps and selecting features")
+    normal = rebuild_timestamp(normal, "normal")
+    normal["label"] = np.int8(0)
+
+    with (root / "wadi_feature_config.json").open("r", encoding="utf-8") as handle:
+        config = json.load(handle)
+    selection = select_config_features(
+        config, normal.columns, attack_columns, structural_only=unsupervised
+    )
+    before_count = len(selection["config_features"])
+
+    train, val, train_medians, normal_down_rows = prepare_normal_splits(normal, selection)
+    del normal
+
+    if not unsupervised:
+        attack_rows = len(attack)
+        attack = label_attack_frame(attack)
+        test, attack_down_rows = prepare_attack_split(attack, selection, train_medians)
+        del attack
+
+    dropped_after_split, scan_rows = scan_degenerate_features(
+        train,
+        selection["features"],
+        selection["discrete"],
+        force_drop=None if unsupervised else FORCE_DROP_AFTER_SPLIT,
+    )
+    final_features = [c for c in selection["features"] if c not in dropped_after_split]
+
+    # StandardScaler is appropriate here because the EDA mixes continuous ranges
+    # and train-only scaling prevents validation/test distribution leakage.
+    train = train.drop(columns=list(dropped_after_split))
+    val = val.drop(columns=list(dropped_after_split))
+    scaler = StandardScaler()
+    scaler.fit(train[final_features].to_numpy(dtype=np.float64))
+    train, _ = apply_scaler(train, scaler, final_features)
+    val, val_values = apply_scaler(val, scaler, final_features)
+    scaled = {"val": val_values}
+
+    processed_dir.mkdir(parents=True, exist_ok=True)
+    artifact_dir.mkdir(parents=True, exist_ok=True)
+
+    if unsupervised:
+        # Freeze: feature list, drop reasons and scaler are written before any
+        # attack-file values or labels are read.
+        train.to_parquet(processed_dir / "train.parquet", index=False)
+        val.to_parquet(processed_dir / "val.parquet", index=False)
+        joblib.dump(scaler, artifact_dir / "scaler.joblib")
+        (artifact_dir / "feature_names.json").write_text(
+            json.dumps(final_features, indent=2), encoding="utf-8"
+        )
+        (artifact_dir / "dropped_degenerate.json").write_text(
+            json.dumps(dropped_after_split, indent=2), encoding="utf-8"
+        )
+        print(f"Frozen {len(final_features)} features and scaler in {artifact_dir}")
+
+        print("Stage: loading attack file after freeze")
+        attack = align_feature_names(load_wadi_csv(attack_path))
+        attack_rows = len(attack)
+        attack = label_attack_frame(attack)
+        test, attack_down_rows = prepare_attack_split(attack, selection, train_medians)
+        del attack
+
+    test = test.drop(columns=list(dropped_after_split))
+    test, test_values = apply_scaler(test, scaler, final_features)
+    scaled["test"] = test_values
+    print_scaled_excursions(scan_rows, final_features, scaled)
+
+    test.to_parquet(processed_dir / "test.parquet", index=False)
+    if not unsupervised:
+        train.to_parquet(processed_dir / "train.parquet", index=False)
+        val.to_parquet(processed_dir / "val.parquet", index=False)
+        joblib.dump(scaler, artifact_dir / "scaler.joblib")
+        (artifact_dir / "feature_names.json").write_text(
+            json.dumps(final_features, indent=2), encoding="utf-8"
+        )
+        (artifact_dir / "dropped_after_split.json").write_text(
+            json.dumps(dropped_after_split, indent=2), encoding="utf-8"
+        )
+        (artifact_dir / "rule_sensors.json").write_text(
+            json.dumps(selection["rule_sensors"], indent=2), encoding="utf-8"
+        )
+
+        catalogue = pd.read_csv(root / "wadi_attack_catalogue.csv")
+        shortest_seconds = float(catalogue["duration_min"].min() * 60)
+        shortest_windows = int(np.ceil(shortest_seconds / 10))
+        print(
+            f"Shortest catalogue attack: {shortest_seconds:.2f}s; "
+            f"covers {shortest_windows} 10-second windows."
+        )
+        if shortest_seconds < 10:
+            print(
+                f"WARNING: shortest catalogued attack is {shortest_seconds:.2f}s; "
+                "it is shorter than the 10-second downsampling interval."
+            )
+
     print(
-        f"Rows (before -> after 10s): normal {normal_rows:,} -> {len(normal_down):,}; "
-        f"attack {attack_rows:,} -> {len(attack_down):,}"
+        f"Rows (before -> after 10s): normal {normal_rows:,} -> {normal_down_rows:,}; "
+        f"attack {attack_rows:,} -> {attack_down_rows:,}"
     )
     print(f"Features (before -> after dropping): {before_count} -> {len(final_features)}")
     print(f"Test attack-window fraction: {test['label'].mean():.2%}")
@@ -523,23 +686,19 @@ def preprocess(root: Path | None = None) -> dict[str, pd.DataFrame]:
         f"Saved train={len(train):,}, val={len(val):,}, test={len(test):,}; "
         f"train/val/test paths under {processed_dir}"
     )
-    for name, split in (("train", train), ("val", val), ("test", test)):
-        _, window_labels, _ = make_windows(split, size=20, stride=1)
+    print_window_counts({"train": train, "val": val, "test": test})
+    if not unsupervised:
+        catalogue_matches = count_attack_catalogue_matches(test, root)
         print(
-            f"Final window counts: {name}={len(window_labels)}, "
-            f"attack_fraction={window_labels.mean():.2%}"
+            "Attack counts: "
+            f"catalogue={catalogue_matches['catalogue_attacks']}, "
+            f"contiguous-labelled-runs-in-test={catalogue_matches['test_attack_runs']}"
         )
-    catalogue_matches = count_attack_catalogue_matches(test, root)
-    print(
-        "Attack counts: "
-        f"catalogue={catalogue_matches['catalogue_attacks']}, "
-        f"contiguous-labelled-runs-in-test={catalogue_matches['test_attack_runs']}"
-    )
-    if catalogue_matches["catalogue_attacks"] != catalogue_matches["test_attack_runs"]:
-        print(
-            "WARNING: catalogue attack count differs from contiguous runs in test labels; "
-            "verify merged/split attack episodes and label boundaries."
-        )
+        if catalogue_matches["catalogue_attacks"] != catalogue_matches["test_attack_runs"]:
+            print(
+                "WARNING: catalogue attack count differs from contiguous runs in test labels; "
+                "verify merged/split attack episodes and label boundaries."
+            )
     return {"train": train, "val": val, "test": test}
 
 
@@ -554,8 +713,14 @@ def count_attack_catalogue_matches(test: pd.DataFrame, root: Path | None = None)
 def main() -> None:
     parser = argparse.ArgumentParser(description="Preprocess the WaDi A2 dataset")
     parser.add_argument("--root", type=Path, default=None)
+    parser.add_argument(
+        "--mode",
+        choices=PREPROCESS_MODES,
+        default="default",
+        help="'default' = attack-informed outputs; 'unsupervised' = Model 1 normal-only outputs",
+    )
     args = parser.parse_args()
-    preprocess(args.root)
+    preprocess(args.root, mode=args.mode)
 
 
 if __name__ == "__main__":

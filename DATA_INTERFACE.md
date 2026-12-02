@@ -54,3 +54,20 @@ Continuous features with <= 5 unique train values or raw train std < 1e-4 are dr
 KS_attack 0.028). Dropped features and reasons are in `artifacts/dropped_after_split.json`.
 The final feature count is printed by `python preprocess.py` and stored in `artifacts/feature_names.json`
 (expected 85 or fewer, was 86). Features with max |scaled| > 20 in val/test are printed for manual review.
+
+## Normal-only outputs for Model 1 (`python preprocess.py --mode unsupervised`)
+Writes `data/processed/unsupervised/{train,val,test}.parquet` and
+`artifacts/lstm_ae_unsupervised/{scaler.joblib,feature_names.json,dropped_degenerate.json}`
+without touching the default outputs above. Differences from the default mode:
+
+- reads only the structural keys of `wadi_feature_config.json` (`features`, `continuous`, `discrete`,
+  `totalisers_use_diff_or_drop`, `dropped_all_nan`, `dropped_constant_normal`), which
+  `exploration.ipynb` derives from the normal file or tag names alone;
+- reads only the attack file's header until the feature list and scaler are frozen and written;
+- skips `FORCE_DROP_AFTER_SPLIT`, so `2B_AIT_002_PV` is retained (85 features); `3_AIT_001_PV` is
+  still dropped by the train-only degeneracy scan;
+- writes no `rule_sensors.json` and reads no catalogue.
+
+The LSTM-AE scripts (`train_lstm_autoencoder.py`, `evaluate_lstm_autoencoder.py`) select these
+paths with `--experiment lstm_ae_unsupervised`; `--experiment lstm_ae_attack_informed` uses the
+default outputs. See `specs/lstm-autoencoder.md`.
