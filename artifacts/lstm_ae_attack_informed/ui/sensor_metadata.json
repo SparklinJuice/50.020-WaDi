@@ -1,0 +1,1526 @@
+[
+  {
+    "tag": "1_AIT_001_PV",
+    "stage": "1",
+    "instrument": "AIT",
+    "instrument_name": "analyser (water quality)",
+    "id": "001",
+    "signal": "PV",
+    "signal_name": "process value",
+    "kind": "continuous",
+    "is_actuator_state": false,
+    "typical_range": [
+      152.816865,
+      208.982642
+    ],
+    "normal_error_p99": 2.3513,
+    "state_codes": null
+  },
+  {
+    "tag": "1_AIT_002_PV",
+    "stage": "1",
+    "instrument": "AIT",
+    "instrument_name": "analyser (water quality)",
+    "id": "002",
+    "signal": "PV",
+    "signal_name": "process value",
+    "kind": "continuous",
+    "is_actuator_state": false,
+    "typical_range": [
+      0.507888,
+      0.769457
+    ],
+    "normal_error_p99": 3.516065,
+    "state_codes": null
+  },
+  {
+    "tag": "1_AIT_003_PV",
+    "stage": "1",
+    "instrument": "AIT",
+    "instrument_name": "analyser (water quality)",
+    "id": "003",
+    "signal": "PV",
+    "signal_name": "process value",
+    "kind": "continuous",
+    "is_actuator_state": false,
+    "typical_range": [
+      11.428683,
+      11.894
+    ],
+    "normal_error_p99": 4.604583,
+    "state_codes": null
+  },
+  {
+    "tag": "1_AIT_004_PV",
+    "stage": "1",
+    "instrument": "AIT",
+    "instrument_name": "analyser (water quality)",
+    "id": "004",
+    "signal": "PV",
+    "signal_name": "process value",
+    "kind": "continuous",
+    "is_actuator_state": false,
+    "typical_range": [
+      463.88423,
+      524.19831
+    ],
+    "normal_error_p99": 9.539403,
+    "state_codes": null
+  },
+  {
+    "tag": "1_AIT_005_PV",
+    "stage": "1",
+    "instrument": "AIT",
+    "instrument_name": "analyser (water quality)",
+    "id": "005",
+    "signal": "PV",
+    "signal_name": "process value",
+    "kind": "continuous",
+    "is_actuator_state": false,
+    "typical_range": [
+      0.215211,
+      0.401919
+    ],
+    "normal_error_p99": 0.931134,
+    "state_codes": null
+  },
+  {
+    "tag": "1_FIT_001_PV",
+    "stage": "1",
+    "instrument": "FIT",
+    "instrument_name": "flow transmitter",
+    "id": "001",
+    "signal": "PV",
+    "signal_name": "process value",
+    "kind": "continuous",
+    "is_actuator_state": false,
+    "typical_range": [
+      0.001014,
+      1.97114
+    ],
+    "normal_error_p99": 1.473326,
+    "state_codes": null
+  },
+  {
+    "tag": "1_LT_001_PV",
+    "stage": "1",
+    "instrument": "LT",
+    "instrument_name": "level transmitter",
+    "id": "001",
+    "signal": "PV",
+    "signal_name": "process value",
+    "kind": "continuous",
+    "is_actuator_state": false,
+    "typical_range": [
+      40.392428,
+      70.113364
+    ],
+    "normal_error_p99": 1.066862,
+    "state_codes": null
+  },
+  {
+    "tag": "1_MV_001_STATUS",
+    "stage": "1",
+    "instrument": "MV",
+    "instrument_name": "motorised valve",
+    "id": "001",
+    "signal": "STATUS",
+    "signal_name": "state",
+    "kind": "discrete",
+    "is_actuator_state": true,
+    "training_states": [
+      "MOVING",
+      "CLOSED",
+      "OPEN"
+    ],
+    "normal_error_p99": 1.472911,
+    "state_codes": {
+      "0": "MOVING",
+      "1": "CLOSED",
+      "2": "OPEN"
+    }
+  },
+  {
+    "tag": "1_MV_004_STATUS",
+    "stage": "1",
+    "instrument": "MV",
+    "instrument_name": "motorised valve",
+    "id": "004",
+    "signal": "STATUS",
+    "signal_name": "state",
+    "kind": "discrete",
+    "is_actuator_state": true,
+    "training_states": [
+      "MOVING",
+      "CLOSED",
+      "OPEN"
+    ],
+    "normal_error_p99": 1.781162,
+    "state_codes": {
+      "0": "MOVING",
+      "1": "CLOSED",
+      "2": "OPEN"
+    }
+  },
+  {
+    "tag": "1_P_001_STATUS",
+    "stage": "1",
+    "instrument": "P",
+    "instrument_name": "pump",
+    "id": "001",
+    "signal": "STATUS",
+    "signal_name": "state",
+    "kind": "discrete",
+    "is_actuator_state": true,
+    "training_states": [
+      "OFF",
+      "ON"
+    ],
+    "normal_error_p99": 1.489635,
+    "state_codes": {
+      "1": "OFF",
+      "2": "ON"
+    }
+  },
+  {
+    "tag": "1_P_003_STATUS",
+    "stage": "1",
+    "instrument": "P",
+    "instrument_name": "pump",
+    "id": "003",
+    "signal": "STATUS",
+    "signal_name": "state",
+    "kind": "discrete",
+    "is_actuator_state": true,
+    "training_states": [
+      "OFF",
+      "ON"
+    ],
+    "normal_error_p99": 1.489635,
+    "state_codes": {
+      "1": "OFF",
+      "2": "ON"
+    }
+  },
+  {
+    "tag": "1_P_005_STATUS",
+    "stage": "1",
+    "instrument": "P",
+    "instrument_name": "pump",
+    "id": "005",
+    "signal": "STATUS",
+    "signal_name": "state",
+    "kind": "discrete",
+    "is_actuator_state": true,
+    "training_states": [
+      "OFF",
+      "ON"
+    ],
+    "normal_error_p99": 0.974077,
+    "state_codes": {
+      "1": "OFF",
+      "2": "ON"
+    }
+  },
+  {
+    "tag": "2_DPIT_001_PV",
+    "stage": "2",
+    "instrument": "DPIT",
+    "instrument_name": "differential pressure transmitter",
+    "id": "001",
+    "signal": "PV",
+    "signal_name": "process value",
+    "kind": "continuous",
+    "is_actuator_state": false,
+    "typical_range": [
+      2062.910682,
+      2619.328883
+    ],
+    "normal_error_p99": 5.554879,
+    "state_codes": null
+  },
+  {
+    "tag": "2_FIC_101_CO",
+    "stage": "2",
+    "instrument": "FIC",
+    "instrument_name": "flow indicator controller",
+    "id": "101",
+    "signal": "CO",
+    "signal_name": "controller output",
+    "kind": "continuous",
+    "is_actuator_state": false,
+    "typical_range": [
+      11.592287,
+      100.0
+    ],
+    "normal_error_p99": 4.886482,
+    "state_codes": null
+  },
+  {
+    "tag": "2_FIC_101_PV",
+    "stage": "2",
+    "instrument": "FIC",
+    "instrument_name": "flow indicator controller",
+    "id": "101",
+    "signal": "PV",
+    "signal_name": "process value",
+    "kind": "continuous",
+    "is_actuator_state": false,
+    "typical_range": [
+      0.017249,
+      0.5002
+    ],
+    "normal_error_p99": 4.729971,
+    "state_codes": null
+  },
+  {
+    "tag": "2_FIC_201_CO",
+    "stage": "2",
+    "instrument": "FIC",
+    "instrument_name": "flow indicator controller",
+    "id": "201",
+    "signal": "CO",
+    "signal_name": "controller output",
+    "kind": "continuous",
+    "is_actuator_state": false,
+    "typical_range": [
+      11.684424,
+      100.0
+    ],
+    "normal_error_p99": 2.193491,
+    "state_codes": null
+  },
+  {
+    "tag": "2_FIC_201_PV",
+    "stage": "2",
+    "instrument": "FIC",
+    "instrument_name": "flow indicator controller",
+    "id": "201",
+    "signal": "PV",
+    "signal_name": "process value",
+    "kind": "continuous",
+    "is_actuator_state": false,
+    "typical_range": [
+      0.017249,
+      0.490384
+    ],
+    "normal_error_p99": 6.740224,
+    "state_codes": null
+  },
+  {
+    "tag": "2_FIC_301_CO",
+    "stage": "2",
+    "instrument": "FIC",
+    "instrument_name": "flow indicator controller",
+    "id": "301",
+    "signal": "CO",
+    "signal_name": "controller output",
+    "kind": "continuous",
+    "is_actuator_state": false,
+    "typical_range": [
+      9.070801,
+      100.0
+    ],
+    "normal_error_p99": 0.394455,
+    "state_codes": null
+  },
+  {
+    "tag": "2_FIC_301_PV",
+    "stage": "2",
+    "instrument": "FIC",
+    "instrument_name": "flow indicator controller",
+    "id": "301",
+    "signal": "PV",
+    "signal_name": "process value",
+    "kind": "continuous",
+    "is_actuator_state": false,
+    "typical_range": [
+      0.017249,
+      0.511012
+    ],
+    "normal_error_p99": 0.727848,
+    "state_codes": null
+  },
+  {
+    "tag": "2_FIC_401_CO",
+    "stage": "2",
+    "instrument": "FIC",
+    "instrument_name": "flow indicator controller",
+    "id": "401",
+    "signal": "CO",
+    "signal_name": "controller output",
+    "kind": "continuous",
+    "is_actuator_state": false,
+    "typical_range": [
+      9.98341,
+      99.999999
+    ],
+    "normal_error_p99": 1.669001,
+    "state_codes": null
+  },
+  {
+    "tag": "2_FIC_401_PV",
+    "stage": "2",
+    "instrument": "FIC",
+    "instrument_name": "flow indicator controller",
+    "id": "401",
+    "signal": "PV",
+    "signal_name": "process value",
+    "kind": "continuous",
+    "is_actuator_state": false,
+    "typical_range": [
+      0.017249,
+      0.508528
+    ],
+    "normal_error_p99": 6.875347,
+    "state_codes": null
+  },
+  {
+    "tag": "2_FIC_501_CO",
+    "stage": "2",
+    "instrument": "FIC",
+    "instrument_name": "flow indicator controller",
+    "id": "501",
+    "signal": "CO",
+    "signal_name": "controller output",
+    "kind": "continuous",
+    "is_actuator_state": false,
+    "typical_range": [
+      7.767318,
+      99.999999
+    ],
+    "normal_error_p99": 3.551129,
+    "state_codes": null
+  },
+  {
+    "tag": "2_FIC_501_PV",
+    "stage": "2",
+    "instrument": "FIC",
+    "instrument_name": "flow indicator controller",
+    "id": "501",
+    "signal": "PV",
+    "signal_name": "process value",
+    "kind": "continuous",
+    "is_actuator_state": false,
+    "typical_range": [
+      0.017249,
+      0.498785
+    ],
+    "normal_error_p99": 6.732765,
+    "state_codes": null
+  },
+  {
+    "tag": "2_FIC_601_CO",
+    "stage": "2",
+    "instrument": "FIC",
+    "instrument_name": "flow indicator controller",
+    "id": "601",
+    "signal": "CO",
+    "signal_name": "controller output",
+    "kind": "continuous",
+    "is_actuator_state": false,
+    "typical_range": [
+      8.773483,
+      99.999999
+    ],
+    "normal_error_p99": 0.47136,
+    "state_codes": null
+  },
+  {
+    "tag": "2_FIC_601_PV",
+    "stage": "2",
+    "instrument": "FIC",
+    "instrument_name": "flow indicator controller",
+    "id": "601",
+    "signal": "PV",
+    "signal_name": "process value",
+    "kind": "continuous",
+    "is_actuator_state": false,
+    "typical_range": [
+      0.017249,
+      0.467552
+    ],
+    "normal_error_p99": 2.357856,
+    "state_codes": null
+  },
+  {
+    "tag": "2_FIT_001_PV",
+    "stage": "2",
+    "instrument": "FIT",
+    "instrument_name": "flow transmitter",
+    "id": "001",
+    "signal": "PV",
+    "signal_name": "process value",
+    "kind": "continuous",
+    "is_actuator_state": false,
+    "typical_range": [
+      0.0,
+      2.281996
+    ],
+    "normal_error_p99": 0.945922,
+    "state_codes": null
+  },
+  {
+    "tag": "2_FIT_002_PV",
+    "stage": "2",
+    "instrument": "FIT",
+    "instrument_name": "flow transmitter",
+    "id": "002",
+    "signal": "PV",
+    "signal_name": "process value",
+    "kind": "continuous",
+    "is_actuator_state": false,
+    "typical_range": [
+      0.0,
+      0.80997
+    ],
+    "normal_error_p99": 0.736777,
+    "state_codes": null
+  },
+  {
+    "tag": "2_FIT_003_PV",
+    "stage": "2",
+    "instrument": "FIT",
+    "instrument_name": "flow transmitter",
+    "id": "003",
+    "signal": "PV",
+    "signal_name": "process value",
+    "kind": "continuous",
+    "is_actuator_state": false,
+    "typical_range": [
+      0.0,
+      2.010638
+    ],
+    "normal_error_p99": 1.726768,
+    "state_codes": null
+  },
+  {
+    "tag": "2_FQ_101_PV",
+    "stage": "2",
+    "instrument": "FQ",
+    "instrument_name": "flow totaliser",
+    "id": "101",
+    "signal": "PV",
+    "signal_name": "process value",
+    "kind": "continuous",
+    "is_actuator_state": false,
+    "typical_range": [
+      0.017249,
+      0.498856
+    ],
+    "normal_error_p99": 4.813866,
+    "state_codes": null
+  },
+  {
+    "tag": "2_FQ_201_PV",
+    "stage": "2",
+    "instrument": "FQ",
+    "instrument_name": "flow totaliser",
+    "id": "201",
+    "signal": "PV",
+    "signal_name": "process value",
+    "kind": "continuous",
+    "is_actuator_state": false,
+    "typical_range": [
+      0.017249,
+      0.490364
+    ],
+    "normal_error_p99": 6.842011,
+    "state_codes": null
+  },
+  {
+    "tag": "2_FQ_301_PV",
+    "stage": "2",
+    "instrument": "FQ",
+    "instrument_name": "flow totaliser",
+    "id": "301",
+    "signal": "PV",
+    "signal_name": "process value",
+    "kind": "continuous",
+    "is_actuator_state": false,
+    "typical_range": [
+      0.017249,
+      0.509884
+    ],
+    "normal_error_p99": 0.75483,
+    "state_codes": null
+  },
+  {
+    "tag": "2_FQ_401_PV",
+    "stage": "2",
+    "instrument": "FQ",
+    "instrument_name": "flow totaliser",
+    "id": "401",
+    "signal": "PV",
+    "signal_name": "process value",
+    "kind": "continuous",
+    "is_actuator_state": false,
+    "typical_range": [
+      0.017249,
+      0.508703
+    ],
+    "normal_error_p99": 7.011492,
+    "state_codes": null
+  },
+  {
+    "tag": "2_FQ_501_PV",
+    "stage": "2",
+    "instrument": "FQ",
+    "instrument_name": "flow totaliser",
+    "id": "501",
+    "signal": "PV",
+    "signal_name": "process value",
+    "kind": "continuous",
+    "is_actuator_state": false,
+    "typical_range": [
+      0.017249,
+      0.499272
+    ],
+    "normal_error_p99": 6.937859,
+    "state_codes": null
+  },
+  {
+    "tag": "2_FQ_601_PV",
+    "stage": "2",
+    "instrument": "FQ",
+    "instrument_name": "flow totaliser",
+    "id": "601",
+    "signal": "PV",
+    "signal_name": "process value",
+    "kind": "continuous",
+    "is_actuator_state": false,
+    "typical_range": [
+      0.017249,
+      0.467118
+    ],
+    "normal_error_p99": 2.295774,
+    "state_codes": null
+  },
+  {
+    "tag": "2_LS_101_AH",
+    "stage": "2",
+    "instrument": "LS",
+    "instrument_name": "level switch",
+    "id": "101",
+    "signal": "AH",
+    "signal_name": "high-level alarm",
+    "kind": "discrete",
+    "is_actuator_state": false,
+    "training_states": [
+      "NORMAL",
+      "ALARM"
+    ],
+    "normal_error_p99": 22.643375,
+    "state_codes": {
+      "0": "NORMAL",
+      "1": "ALARM"
+    }
+  },
+  {
+    "tag": "2_LS_101_AL",
+    "stage": "2",
+    "instrument": "LS",
+    "instrument_name": "level switch",
+    "id": "101",
+    "signal": "AL",
+    "signal_name": "low-level alarm",
+    "kind": "discrete",
+    "is_actuator_state": false,
+    "training_states": [
+      "NORMAL",
+      "ALARM"
+    ],
+    "normal_error_p99": 11.954601,
+    "state_codes": {
+      "0": "NORMAL",
+      "1": "ALARM"
+    }
+  },
+  {
+    "tag": "2_LS_201_AH",
+    "stage": "2",
+    "instrument": "LS",
+    "instrument_name": "level switch",
+    "id": "201",
+    "signal": "AH",
+    "signal_name": "high-level alarm",
+    "kind": "discrete",
+    "is_actuator_state": false,
+    "training_states": [
+      "NORMAL",
+      "ALARM"
+    ],
+    "normal_error_p99": 26.874073,
+    "state_codes": {
+      "0": "NORMAL",
+      "1": "ALARM"
+    }
+  },
+  {
+    "tag": "2_LS_201_AL",
+    "stage": "2",
+    "instrument": "LS",
+    "instrument_name": "level switch",
+    "id": "201",
+    "signal": "AL",
+    "signal_name": "low-level alarm",
+    "kind": "discrete",
+    "is_actuator_state": false,
+    "training_states": [
+      "NORMAL",
+      "ALARM"
+    ],
+    "normal_error_p99": 2.794694,
+    "state_codes": {
+      "0": "NORMAL",
+      "1": "ALARM"
+    }
+  },
+  {
+    "tag": "2_LS_301_AH",
+    "stage": "2",
+    "instrument": "LS",
+    "instrument_name": "level switch",
+    "id": "301",
+    "signal": "AH",
+    "signal_name": "high-level alarm",
+    "kind": "discrete",
+    "is_actuator_state": false,
+    "training_states": [
+      "NORMAL",
+      "ALARM"
+    ],
+    "normal_error_p99": 0.567312,
+    "state_codes": {
+      "0": "NORMAL",
+      "1": "ALARM"
+    }
+  },
+  {
+    "tag": "2_LS_301_AL",
+    "stage": "2",
+    "instrument": "LS",
+    "instrument_name": "level switch",
+    "id": "301",
+    "signal": "AL",
+    "signal_name": "low-level alarm",
+    "kind": "discrete",
+    "is_actuator_state": false,
+    "training_states": [
+      "NORMAL",
+      "ALARM"
+    ],
+    "normal_error_p99": 0.365245,
+    "state_codes": {
+      "0": "NORMAL",
+      "1": "ALARM"
+    }
+  },
+  {
+    "tag": "2_LS_401_AH",
+    "stage": "2",
+    "instrument": "LS",
+    "instrument_name": "level switch",
+    "id": "401",
+    "signal": "AH",
+    "signal_name": "high-level alarm",
+    "kind": "discrete",
+    "is_actuator_state": false,
+    "training_states": [
+      "NORMAL",
+      "ALARM"
+    ],
+    "normal_error_p99": 26.047894,
+    "state_codes": {
+      "0": "NORMAL",
+      "1": "ALARM"
+    }
+  },
+  {
+    "tag": "2_LS_401_AL",
+    "stage": "2",
+    "instrument": "LS",
+    "instrument_name": "level switch",
+    "id": "401",
+    "signal": "AL",
+    "signal_name": "low-level alarm",
+    "kind": "discrete",
+    "is_actuator_state": false,
+    "training_states": [
+      "NORMAL",
+      "ALARM"
+    ],
+    "normal_error_p99": 8.361325,
+    "state_codes": {
+      "0": "NORMAL",
+      "1": "ALARM"
+    }
+  },
+  {
+    "tag": "2_LS_501_AH",
+    "stage": "2",
+    "instrument": "LS",
+    "instrument_name": "level switch",
+    "id": "501",
+    "signal": "AH",
+    "signal_name": "high-level alarm",
+    "kind": "discrete",
+    "is_actuator_state": false,
+    "training_states": [
+      "NORMAL",
+      "ALARM"
+    ],
+    "normal_error_p99": 33.838808,
+    "state_codes": {
+      "0": "NORMAL",
+      "1": "ALARM"
+    }
+  },
+  {
+    "tag": "2_LS_501_AL",
+    "stage": "2",
+    "instrument": "LS",
+    "instrument_name": "level switch",
+    "id": "501",
+    "signal": "AL",
+    "signal_name": "low-level alarm",
+    "kind": "discrete",
+    "is_actuator_state": false,
+    "training_states": [
+      "NORMAL",
+      "ALARM"
+    ],
+    "normal_error_p99": 2.81005,
+    "state_codes": {
+      "0": "NORMAL",
+      "1": "ALARM"
+    }
+  },
+  {
+    "tag": "2_LS_601_AH",
+    "stage": "2",
+    "instrument": "LS",
+    "instrument_name": "level switch",
+    "id": "601",
+    "signal": "AH",
+    "signal_name": "high-level alarm",
+    "kind": "discrete",
+    "is_actuator_state": false,
+    "training_states": [
+      "NORMAL",
+      "ALARM"
+    ],
+    "normal_error_p99": 5.011883,
+    "state_codes": {
+      "0": "NORMAL",
+      "1": "ALARM"
+    }
+  },
+  {
+    "tag": "2_LS_601_AL",
+    "stage": "2",
+    "instrument": "LS",
+    "instrument_name": "level switch",
+    "id": "601",
+    "signal": "AL",
+    "signal_name": "low-level alarm",
+    "kind": "discrete",
+    "is_actuator_state": false,
+    "training_states": [
+      "NORMAL",
+      "ALARM"
+    ],
+    "normal_error_p99": 8.345597,
+    "state_codes": {
+      "0": "NORMAL",
+      "1": "ALARM"
+    }
+  },
+  {
+    "tag": "2_LT_001_PV",
+    "stage": "2",
+    "instrument": "LT",
+    "instrument_name": "level transmitter",
+    "id": "001",
+    "signal": "PV",
+    "signal_name": "process value",
+    "kind": "continuous",
+    "is_actuator_state": false,
+    "typical_range": [
+      68.687115,
+      71.249372
+    ],
+    "normal_error_p99": 1.757875,
+    "state_codes": null
+  },
+  {
+    "tag": "2_LT_002_PV",
+    "stage": "2",
+    "instrument": "LT",
+    "instrument_name": "level transmitter",
+    "id": "002",
+    "signal": "PV",
+    "signal_name": "process value",
+    "kind": "continuous",
+    "is_actuator_state": false,
+    "typical_range": [
+      68.849255,
+      81.671542
+    ],
+    "normal_error_p99": 0.450449,
+    "state_codes": null
+  },
+  {
+    "tag": "2_MCV_101_CO",
+    "stage": "2",
+    "instrument": "MCV",
+    "instrument_name": "modulating control valve",
+    "id": "101",
+    "signal": "CO",
+    "signal_name": "controller output",
+    "kind": "continuous",
+    "is_actuator_state": false,
+    "typical_range": [
+      -0.0,
+      85.885251
+    ],
+    "normal_error_p99": 1.001441,
+    "state_codes": null
+  },
+  {
+    "tag": "2_MCV_201_CO",
+    "stage": "2",
+    "instrument": "MCV",
+    "instrument_name": "modulating control valve",
+    "id": "201",
+    "signal": "CO",
+    "signal_name": "controller output",
+    "kind": "continuous",
+    "is_actuator_state": false,
+    "typical_range": [
+      -0.0,
+      91.667798
+    ],
+    "normal_error_p99": 9.111928,
+    "state_codes": null
+  },
+  {
+    "tag": "2_MCV_301_CO",
+    "stage": "2",
+    "instrument": "MCV",
+    "instrument_name": "modulating control valve",
+    "id": "301",
+    "signal": "CO",
+    "signal_name": "controller output",
+    "kind": "continuous",
+    "is_actuator_state": false,
+    "typical_range": [
+      0.0,
+      100.000004
+    ],
+    "normal_error_p99": 3.0552,
+    "state_codes": null
+  },
+  {
+    "tag": "2_MCV_401_CO",
+    "stage": "2",
+    "instrument": "MCV",
+    "instrument_name": "modulating control valve",
+    "id": "401",
+    "signal": "CO",
+    "signal_name": "controller output",
+    "kind": "continuous",
+    "is_actuator_state": false,
+    "typical_range": [
+      0.0,
+      79.277562
+    ],
+    "normal_error_p99": 1.087607,
+    "state_codes": null
+  },
+  {
+    "tag": "2_MCV_501_CO",
+    "stage": "2",
+    "instrument": "MCV",
+    "instrument_name": "modulating control valve",
+    "id": "501",
+    "signal": "CO",
+    "signal_name": "controller output",
+    "kind": "continuous",
+    "is_actuator_state": false,
+    "typical_range": [
+      -0.0,
+      80.615918
+    ],
+    "normal_error_p99": 2.965645,
+    "state_codes": null
+  },
+  {
+    "tag": "2_MCV_601_CO",
+    "stage": "2",
+    "instrument": "MCV",
+    "instrument_name": "modulating control valve",
+    "id": "601",
+    "signal": "CO",
+    "signal_name": "controller output",
+    "kind": "continuous",
+    "is_actuator_state": false,
+    "typical_range": [
+      -1e-06,
+      100.000002
+    ],
+    "normal_error_p99": 1.677846,
+    "state_codes": null
+  },
+  {
+    "tag": "2_MV_003_STATUS",
+    "stage": "2",
+    "instrument": "MV",
+    "instrument_name": "motorised valve",
+    "id": "003",
+    "signal": "STATUS",
+    "signal_name": "state",
+    "kind": "discrete",
+    "is_actuator_state": true,
+    "training_states": [
+      "MOVING",
+      "CLOSED",
+      "OPEN"
+    ],
+    "normal_error_p99": 1.071043,
+    "state_codes": {
+      "0": "MOVING",
+      "1": "CLOSED",
+      "2": "OPEN"
+    }
+  },
+  {
+    "tag": "2_MV_006_STATUS",
+    "stage": "2",
+    "instrument": "MV",
+    "instrument_name": "motorised valve",
+    "id": "006",
+    "signal": "STATUS",
+    "signal_name": "state",
+    "kind": "discrete",
+    "is_actuator_state": true,
+    "training_states": [
+      "MOVING",
+      "CLOSED",
+      "OPEN"
+    ],
+    "normal_error_p99": 1.296066,
+    "state_codes": {
+      "0": "MOVING",
+      "1": "CLOSED",
+      "2": "OPEN"
+    }
+  },
+  {
+    "tag": "2_MV_101_STATUS",
+    "stage": "2",
+    "instrument": "MV",
+    "instrument_name": "motorised valve",
+    "id": "101",
+    "signal": "STATUS",
+    "signal_name": "state",
+    "kind": "discrete",
+    "is_actuator_state": true,
+    "training_states": [
+      "MOVING",
+      "CLOSED",
+      "OPEN"
+    ],
+    "normal_error_p99": 3.562329,
+    "state_codes": {
+      "0": "MOVING",
+      "1": "CLOSED",
+      "2": "OPEN"
+    }
+  },
+  {
+    "tag": "2_MV_201_STATUS",
+    "stage": "2",
+    "instrument": "MV",
+    "instrument_name": "motorised valve",
+    "id": "201",
+    "signal": "STATUS",
+    "signal_name": "state",
+    "kind": "discrete",
+    "is_actuator_state": true,
+    "training_states": [
+      "MOVING",
+      "CLOSED",
+      "OPEN"
+    ],
+    "normal_error_p99": 2.001278,
+    "state_codes": {
+      "0": "MOVING",
+      "1": "CLOSED",
+      "2": "OPEN"
+    }
+  },
+  {
+    "tag": "2_MV_301_STATUS",
+    "stage": "2",
+    "instrument": "MV",
+    "instrument_name": "motorised valve",
+    "id": "301",
+    "signal": "STATUS",
+    "signal_name": "state",
+    "kind": "discrete",
+    "is_actuator_state": true,
+    "training_states": [
+      "MOVING",
+      "CLOSED",
+      "OPEN"
+    ],
+    "normal_error_p99": 0.669792,
+    "state_codes": {
+      "0": "MOVING",
+      "1": "CLOSED",
+      "2": "OPEN"
+    }
+  },
+  {
+    "tag": "2_MV_401_STATUS",
+    "stage": "2",
+    "instrument": "MV",
+    "instrument_name": "motorised valve",
+    "id": "401",
+    "signal": "STATUS",
+    "signal_name": "state",
+    "kind": "discrete",
+    "is_actuator_state": true,
+    "training_states": [
+      "CLOSED",
+      "OPEN"
+    ],
+    "normal_error_p99": 2.034268,
+    "state_codes": {
+      "1": "CLOSED",
+      "2": "OPEN"
+    }
+  },
+  {
+    "tag": "2_MV_501_STATUS",
+    "stage": "2",
+    "instrument": "MV",
+    "instrument_name": "motorised valve",
+    "id": "501",
+    "signal": "STATUS",
+    "signal_name": "state",
+    "kind": "discrete",
+    "is_actuator_state": true,
+    "training_states": [
+      "MOVING",
+      "CLOSED",
+      "OPEN"
+    ],
+    "normal_error_p99": 3.744874,
+    "state_codes": {
+      "0": "MOVING",
+      "1": "CLOSED",
+      "2": "OPEN"
+    }
+  },
+  {
+    "tag": "2_MV_601_STATUS",
+    "stage": "2",
+    "instrument": "MV",
+    "instrument_name": "motorised valve",
+    "id": "601",
+    "signal": "STATUS",
+    "signal_name": "state",
+    "kind": "discrete",
+    "is_actuator_state": true,
+    "training_states": [
+      "MOVING",
+      "CLOSED",
+      "OPEN"
+    ],
+    "normal_error_p99": 0.343972,
+    "state_codes": {
+      "0": "MOVING",
+      "1": "CLOSED",
+      "2": "OPEN"
+    }
+  },
+  {
+    "tag": "2_P_003_SPEED",
+    "stage": "2",
+    "instrument": "P",
+    "instrument_name": "pump",
+    "id": "003",
+    "signal": "SPEED",
+    "signal_name": "speed",
+    "kind": "continuous",
+    "is_actuator_state": false,
+    "typical_range": [
+      -0.016207,
+      26.233874
+    ],
+    "normal_error_p99": 1.375902,
+    "state_codes": null
+  },
+  {
+    "tag": "2_P_003_STATUS",
+    "stage": "2",
+    "instrument": "P",
+    "instrument_name": "pump",
+    "id": "003",
+    "signal": "STATUS",
+    "signal_name": "state",
+    "kind": "discrete",
+    "is_actuator_state": true,
+    "training_states": [
+      "OFF",
+      "ON"
+    ],
+    "normal_error_p99": 1.115459,
+    "state_codes": {
+      "1": "OFF",
+      "2": "ON"
+    }
+  },
+  {
+    "tag": "2_P_004_SPEED",
+    "stage": "2",
+    "instrument": "P",
+    "instrument_name": "pump",
+    "id": "004",
+    "signal": "SPEED",
+    "signal_name": "speed",
+    "kind": "continuous",
+    "is_actuator_state": false,
+    "typical_range": [
+      -0.010098,
+      0.0377
+    ],
+    "normal_error_p99": 1.158865,
+    "state_codes": null
+  },
+  {
+    "tag": "2_PIC_003_CO",
+    "stage": "2",
+    "instrument": "PIC",
+    "instrument_name": "pressure indicator controller",
+    "id": "003",
+    "signal": "CO",
+    "signal_name": "controller output",
+    "kind": "continuous",
+    "is_actuator_state": false,
+    "typical_range": [
+      22.071097,
+      50.0
+    ],
+    "normal_error_p99": 0.582272,
+    "state_codes": null
+  },
+  {
+    "tag": "2_PIC_003_PV",
+    "stage": "2",
+    "instrument": "PIC",
+    "instrument_name": "pressure indicator controller",
+    "id": "003",
+    "signal": "PV",
+    "signal_name": "process value",
+    "kind": "continuous",
+    "is_actuator_state": false,
+    "typical_range": [
+      0.014329,
+      1.703723
+    ],
+    "normal_error_p99": 1.674346,
+    "state_codes": null
+  },
+  {
+    "tag": "2_PIT_001_PV",
+    "stage": "2",
+    "instrument": "PIT",
+    "instrument_name": "pressure transmitter",
+    "id": "001",
+    "signal": "PV",
+    "signal_name": "process value",
+    "kind": "continuous",
+    "is_actuator_state": false,
+    "typical_range": [
+      147.52916,
+      155.583537
+    ],
+    "normal_error_p99": 1.848096,
+    "state_codes": null
+  },
+  {
+    "tag": "2_PIT_002_PV",
+    "stage": "2",
+    "instrument": "PIT",
+    "instrument_name": "pressure transmitter",
+    "id": "002",
+    "signal": "PV",
+    "signal_name": "process value",
+    "kind": "continuous",
+    "is_actuator_state": false,
+    "typical_range": [
+      63.781121,
+      95.788619
+    ],
+    "normal_error_p99": 4.864617,
+    "state_codes": null
+  },
+  {
+    "tag": "2_PIT_003_PV",
+    "stage": "2",
+    "instrument": "PIT",
+    "instrument_name": "pressure transmitter",
+    "id": "003",
+    "signal": "PV",
+    "signal_name": "process value",
+    "kind": "continuous",
+    "is_actuator_state": false,
+    "typical_range": [
+      0.014327,
+      1.704067
+    ],
+    "normal_error_p99": 1.630325,
+    "state_codes": null
+  },
+  {
+    "tag": "2A_AIT_001_PV",
+    "stage": "2A",
+    "instrument": "AIT",
+    "instrument_name": "analyser (water quality)",
+    "id": "001",
+    "signal": "PV",
+    "signal_name": "process value",
+    "kind": "continuous",
+    "is_actuator_state": false,
+    "typical_range": [
+      0.15625,
+      0.208008
+    ],
+    "normal_error_p99": 1.991443,
+    "state_codes": null
+  },
+  {
+    "tag": "2A_AIT_003_PV",
+    "stage": "2A",
+    "instrument": "AIT",
+    "instrument_name": "analyser (water quality)",
+    "id": "003",
+    "signal": "PV",
+    "signal_name": "process value",
+    "kind": "continuous",
+    "is_actuator_state": false,
+    "typical_range": [
+      8.3125,
+      8.75
+    ],
+    "normal_error_p99": 2.728954,
+    "state_codes": null
+  },
+  {
+    "tag": "2A_AIT_004_PV",
+    "stage": "2A",
+    "instrument": "AIT",
+    "instrument_name": "analyser (water quality)",
+    "id": "004",
+    "signal": "PV",
+    "signal_name": "process value",
+    "kind": "continuous",
+    "is_actuator_state": false,
+    "typical_range": [
+      476.167727,
+      501.348872
+    ],
+    "normal_error_p99": 2.92379,
+    "state_codes": null
+  },
+  {
+    "tag": "2B_AIT_001_PV",
+    "stage": "2B",
+    "instrument": "AIT",
+    "instrument_name": "analyser (water quality)",
+    "id": "001",
+    "signal": "PV",
+    "signal_name": "process value",
+    "kind": "continuous",
+    "is_actuator_state": false,
+    "typical_range": [
+      0.164063,
+      0.232422
+    ],
+    "normal_error_p99": 3.041947,
+    "state_codes": null
+  },
+  {
+    "tag": "2B_AIT_003_PV",
+    "stage": "2B",
+    "instrument": "AIT",
+    "instrument_name": "analyser (water quality)",
+    "id": "003",
+    "signal": "PV",
+    "signal_name": "process value",
+    "kind": "continuous",
+    "is_actuator_state": false,
+    "typical_range": [
+      8.260512,
+      8.710879
+    ],
+    "normal_error_p99": 1.723441,
+    "state_codes": null
+  },
+  {
+    "tag": "2B_AIT_004_PV",
+    "stage": "2B",
+    "instrument": "AIT",
+    "instrument_name": "analyser (water quality)",
+    "id": "004",
+    "signal": "PV",
+    "signal_name": "process value",
+    "kind": "continuous",
+    "is_actuator_state": false,
+    "typical_range": [
+      477.314115,
+      506.527854
+    ],
+    "normal_error_p99": 1.982853,
+    "state_codes": null
+  },
+  {
+    "tag": "3_AIT_002_PV",
+    "stage": "3",
+    "instrument": "AIT",
+    "instrument_name": "analyser (water quality)",
+    "id": "002",
+    "signal": "PV",
+    "signal_name": "process value",
+    "kind": "continuous",
+    "is_actuator_state": false,
+    "typical_range": [
+      -0.000359,
+      8279.099576
+    ],
+    "normal_error_p99": 6.534254,
+    "state_codes": null
+  },
+  {
+    "tag": "3_AIT_003_PV",
+    "stage": "3",
+    "instrument": "AIT",
+    "instrument_name": "analyser (water quality)",
+    "id": "003",
+    "signal": "PV",
+    "signal_name": "process value",
+    "kind": "continuous",
+    "is_actuator_state": false,
+    "typical_range": [
+      0.0,
+      26.511237
+    ],
+    "normal_error_p99": 3.959004,
+    "state_codes": null
+  },
+  {
+    "tag": "3_AIT_004_PV",
+    "stage": "3",
+    "instrument": "AIT",
+    "instrument_name": "analyser (water quality)",
+    "id": "004",
+    "signal": "PV",
+    "signal_name": "process value",
+    "kind": "continuous",
+    "is_actuator_state": false,
+    "typical_range": [
+      -482.226652,
+      1498.918438
+    ],
+    "normal_error_p99": 4.453853,
+    "state_codes": null
+  },
+  {
+    "tag": "3_AIT_005_PV",
+    "stage": "3",
+    "instrument": "AIT",
+    "instrument_name": "analyser (water quality)",
+    "id": "005",
+    "signal": "PV",
+    "signal_name": "process value",
+    "kind": "continuous",
+    "is_actuator_state": false,
+    "typical_range": [
+      0.207466,
+      0.871753
+    ],
+    "normal_error_p99": 0.582911,
+    "state_codes": null
+  },
+  {
+    "tag": "3_FIT_001_PV",
+    "stage": "3",
+    "instrument": "FIT",
+    "instrument_name": "flow transmitter",
+    "id": "001",
+    "signal": "PV",
+    "signal_name": "process value",
+    "kind": "continuous",
+    "is_actuator_state": false,
+    "typical_range": [
+      0.001234,
+      0.803546
+    ],
+    "normal_error_p99": 0.491527,
+    "state_codes": null
+  },
+  {
+    "tag": "3_LT_001_PV",
+    "stage": "3",
+    "instrument": "LT",
+    "instrument_name": "level transmitter",
+    "id": "001",
+    "signal": "PV",
+    "signal_name": "process value",
+    "kind": "continuous",
+    "is_actuator_state": false,
+    "typical_range": [
+      64.143837,
+      68.342377
+    ],
+    "normal_error_p99": 4.233812,
+    "state_codes": null
+  },
+  {
+    "tag": "LEAK_DIFF_PRESSURE",
+    "stage": "plant",
+    "instrument": "unknown",
+    "instrument_name": "unknown",
+    "id": "",
+    "signal": "unknown",
+    "signal_name": "unknown",
+    "kind": "continuous",
+    "is_actuator_state": false,
+    "typical_range": [
+      59.230241,
+      84.560613
+    ],
+    "normal_error_p99": 5.608529,
+    "state_codes": null
+  },
+  {
+    "tag": "TOTAL_CONS_REQUIRED_FLOW",
+    "stage": "plant",
+    "instrument": "unknown",
+    "instrument_name": "unknown",
+    "id": "",
+    "signal": "unknown",
+    "signal_name": "unknown",
+    "kind": "continuous",
+    "is_actuator_state": false,
+    "typical_range": [
+      0.0,
+      2.1
+    ],
+    "normal_error_p99": 0.816405,
+    "state_codes": null
+  }
+]
