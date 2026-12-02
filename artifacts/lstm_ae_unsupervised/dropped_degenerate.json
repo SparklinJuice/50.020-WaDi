@@ -1,0 +1,3 @@
+{
+  "3_AIT_001_PV": "degenerate in train (unique=3, raw std=2.77e-06); scaled values would explode in val/test"
+}
