@@ -156,11 +156,12 @@ def main(argv: list[str] | None = None) -> dict:
     err_p99 = np.maximum(val_scores[[f"err_{f}" for f in features]].quantile(0.99).to_numpy(), EPS)
 
     # ---- test: scores, errors, last-step reconstruction
-    test = lae.load_split(exp.processed_dir, "test", features)
-    w = lae.build_windows(test, features, size, 1, "test")
+    test = lae.load_split(exp.processed_dir, "test", features)  # unclipped: "actual" values stay raw
+    # STEP 0: the model sees the clipped windows
+    w = lae.build_windows(lae.clip_frame(test, features, exp.clip_sigma), features, size, 1, "test")
     errors = lae.reconstruction_errors(model, w.X, device=device)
     fe = errors["feature_errors"]
-    scores = lae.aggregate_scores(fe, score_spec)
+    scores = lae.score_windows(fe, w.ends, score_spec)  # STEPs 1 + 4
     expected = scaler.inverse_transform(lae.reconstruct_last_step(model, w.X, device=device))
     for i, f in enumerate(features):
         if f in codes:

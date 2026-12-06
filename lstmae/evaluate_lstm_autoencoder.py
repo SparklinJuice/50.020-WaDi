@@ -39,10 +39,11 @@ def main(argv: list[str] | None = None) -> dict:
     parser.add_argument("--experiment", choices=lae.EXPERIMENT_NAMES, required=True)
     parser.add_argument("--root", type=Path, default=lae.ROOT)
     parser.add_argument("--device", default="cpu")
+    parser.add_argument("--seed", type=int, default=None, help="evaluate the run trained with this seed")
     args = parser.parse_args(argv)
 
     root = args.root.resolve()
-    experiment = lae.get_experiment(args.experiment, root)
+    experiment = lae.get_experiment(args.experiment, root, args.seed)
     out = experiment.artifact_dir
     feature_names = lae.load_feature_names(experiment.feature_names_path)
 
@@ -60,13 +61,14 @@ def main(argv: list[str] | None = None) -> dict:
     model = lae.model_from_checkpoint(checkpoint).to(device)
 
     # ---- post-freeze: test data and labels
-    test_df = lae.load_split(experiment.processed_dir, "test", feature_names)
+    # STEP 0: the same clipping rule as in training (limits come from train statistics only)
+    test_df = lae.load_split(experiment.processed_dir, "test", feature_names, experiment.clip_sigma)
     windows = lae.build_windows(test_df, feature_names, size, stride, "test")
     if windows.labels.all() or not windows.labels.any():
         raise ValueError("Test split must contain both normal and attack windows")
     errors = lae.reconstruction_errors(model, windows.X, device=device)
     score_spec = threshold_info.get("score", {"method": "mean_mse"})
-    scores = lae.aggregate_scores(errors["feature_errors"], score_spec)
+    scores = lae.score_windows(errors["feature_errors"], windows.ends, score_spec)  # STEPs 1 + 4
     contributions = lae.feature_contributions(errors["feature_errors"], score_spec)
     lae.scores_frame(windows.ends, windows.labels, scores, errors["feature_errors"], feature_names).to_csv(
         out / "test_scores.csv", index=False

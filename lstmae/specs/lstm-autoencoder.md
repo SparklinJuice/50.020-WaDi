@@ -558,3 +558,21 @@ Fail explicitly when:
 - the checkpoint or feature-list SHA-256 does not match the values in `threshold.json`.
 
 Do not silently train on mismatched features or silently drop extra feature columns.
+
+## Version 3 (`*_v3` experiments)
+
+Motivated by the v2 diagnosis (one drifting sensor dominating the score, mean-over-sensors dilution,
+single-slice threshold, overfitting). Each change is tagged `# STEP n` in the code. v1/v2 behaviour is unchanged.
+
+| Step | Change | Where |
+|---|---|---|
+| 0 | Clip every standardised sensor to +/-5 (scaler fit on train only; same rule for all sensors/splits) | `clip_frame`, `load_split(clip_sigma=)` |
+| 1 | Window score = mean of the 5 largest per-sensor normalised errors (median-normalised on val_early_stop, capped at 100) | `topk_normalized`, `aggregate_scores` |
+| 2 | Two-valued train columns are modelled as probabilities: BCE loss, Brier-style error in `[0, 1]` | `detect_binary_features`, `LSTMAutoencoder.reconstruction_loss/timestep_errors` |
+| 3 | Threshold = max over 4 chronological blocks of per-block 99th percentile; val split 50/50 (longer calibration window) | `calibrate_threshold_blocks` |
+| 4 | 6-window trailing mean, then 3-window trailing minimum (alert only after 3 consecutive high smoothed windows), within contiguous runs | `temporal_scores`, `score_windows` |
+| 5 | Encoder (96, 64) / decoder (64, 96), dropout 0.3, AdamW weight decay 1e-4, Gaussian input noise 0.05 (training only) | `V3_SETTINGS`, `run_epoch` |
+
+Notes: the latent size stays 64 (not widened) because a latent at least as wide as the last hidden layer removes the bottleneck.
+Clipping alone does not neutralise a sensor that is pinned at the clip value for the whole test tail:
+the sensor's error stays at the cap there, so the unsupervised run can still alert across that stretch. Report this.

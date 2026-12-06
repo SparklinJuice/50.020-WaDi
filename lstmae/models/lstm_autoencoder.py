@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import dataclasses
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Sequence
@@ -43,13 +44,76 @@ class Experiment:
     score_method: str = "mean_mse"
     score_cap: float | None = None
     score_eps: float = 1e-8
+    # ---- v3 settings (all inert for v1/v2: the defaults reproduce the old behaviour)
+    clip_sigma: float | None = None        # STEP 0: clip standardised inputs to +/- clip_sigma
+    score_topk: int | None = None          # STEP 1: score = mean of the k largest per-sensor errors
+    score_norm_quantile: float | None = None  # STEP 1: normalise per-sensor errors by this val quantile
+    score_norm_floor: float = 1e-3            # STEP 1: ...but never by less than this (flat sensors)
+    binary_actuators: bool = False         # STEP 2: BCE head for two-valued (on/off) sensors
+    threshold_blocks: int = 1              # STEP 3: calibrate on several chronological blocks
+    threshold_block_agg: str = "max"       # STEP 3: how block thresholds are combined
+    val_early_stop_fraction: float = 0.7   # STEP 3: smaller => longer threshold-calibration window
+    val_split: str = "chronological"       # "interleaved": early-stop + calibration blocks spread over all 14 days
+    smooth_windows: int = 1                # STEP 4: trailing mean over this many windows
+    persist_windows: int = 1               # STEP 4: score must stay high for this many windows
+    dropout: float = 0.1                   # STEP 5
+    encoder_hidden: tuple = (128, 64)      # STEP 5
+    decoder_hidden: tuple = (64, 128)      # STEP 5
+    latent_dim: int = 64                   # STEP 5
+    weight_decay: float = 0.0              # STEP 5
+    input_noise: float = 0.0               # STEP 5: denoising-style Gaussian noise on training inputs
 
     def score_settings(self) -> dict:
-        return {"method": self.score_method, "cap": self.score_cap, "eps": self.score_eps}
+        settings = {"method": self.score_method, "cap": self.score_cap, "eps": self.score_eps}
+        if self.score_topk:
+            settings["topk"] = int(self.score_topk)  # STEP 1
+        if self.score_norm_quantile:
+            settings["norm_quantile"] = float(self.score_norm_quantile)  # STEP 1
+            settings["norm_floor"] = float(self.score_norm_floor)
+        if self.smooth_windows > 1:
+            settings["smooth_windows"] = int(self.smooth_windows)  # STEP 4
+        if self.persist_windows > 1:
+            settings["persist_windows"] = int(self.persist_windows)  # STEP 4
+        return settings
+
+    def config_overrides(self) -> dict:
+        """Training-config values this experiment changes relative to the v1 defaults."""
+        if self.version != "v3":
+            return {}
+        return {
+            "clip_sigma": self.clip_sigma,
+            "binary_actuators": self.binary_actuators,
+            "threshold_blocks": self.threshold_blocks,
+            "threshold_block_agg": self.threshold_block_agg,
+            "val_early_stop_fraction": self.val_early_stop_fraction,
+            "val_split": self.val_split,
+            "dropout": self.dropout,
+            "encoder_hidden": list(self.encoder_hidden),
+            "decoder_hidden": list(self.decoder_hidden),
+            "latent_dim": self.latent_dim,
+            "weight_decay": self.weight_decay,
+            "input_noise": self.input_noise,
+        }
 
 
 BASE_EXPERIMENTS = ("lstm_ae_unsupervised", "lstm_ae_attack_informed")
-EXPERIMENT_NAMES = BASE_EXPERIMENTS + tuple(f"{n}_v2" for n in BASE_EXPERIMENTS)
+# Training-side ablations of v3 (each switches ONE of STEPs 0/2/5 back to its v1/v2 behaviour).
+# Scoring-side steps (1, 3, 4) are ablated on a fixed checkpoint by ablation.py instead.
+ABLATIONS = {
+    "no_clip": {"clip_sigma": None},                                           # STEP 0 off
+    "no_binary": {"binary_actuators": False},                                  # STEP 2 off
+    "no_reg": {"dropout": 0.1, "encoder_hidden": (128, 64), "decoder_hidden": (64, 128),
+               "weight_decay": 0.0, "input_noise": 0.0},                       # STEP 5 off
+    # not an ablation of a step: same model and score, but the held-out normal data (early stopping and
+    # threshold calibration) is spread across all 14 days instead of sitting at the end
+    "wide_cal": {"val_split": "interleaved"},
+}
+EXPERIMENT_NAMES = (
+    BASE_EXPERIMENTS
+    + tuple(f"{n}_v2" for n in BASE_EXPERIMENTS)
+    + tuple(f"{n}_v3" for n in BASE_EXPERIMENTS)
+    + tuple(f"lstm_ae_unsupervised_v3_{a}" for a in ABLATIONS)
+)
 
 # Version 2 settings, fixed before any v2 run (specs/lstm-autoencoder.md, "Version 2").
 V2_SETTINGS = {
@@ -61,12 +125,64 @@ V2_SETTINGS = {
 }
 
 
-def get_experiment(name: str, root: Path | None = None) -> Experiment:
+# Version 3: the five fixes agreed after the v2 diagnosis (see specs/lstm-autoencoder.md, "Version 3").
+V3_SETTINGS = {
+    "version": "v3",
+    "max_epochs": 200,
+    # STEP 1: per-sensor normalised error, mean of the top-k sensors (not all ~85)
+    "score_method": "topk_normalized",
+    "score_cap": 100.0,
+    "score_eps": 1e-8,
+    "score_topk": 5,
+    # The first v3 run normalised by the validation MEDIAN error. For on/off alarm sensors that median
+    # is ~0, so any flip, and even normal noise, hit the cap of 100 and the top-5 score saturated
+    # (threshold == 100, FPR 84%). A high quantile with a floor keeps normal windows near 1.
+    "score_norm_quantile": 0.99,
+    "score_norm_floor": 1e-3,
+    # STEP 0: clip every standardised sensor (train statistics) to +/- 5
+    "clip_sigma": 5.0,
+    # STEP 2: on/off sensors get their own BCE head and Brier-style error
+    "binary_actuators": True,
+    # STEP 3: 4 chronological calibration blocks, take the largest block threshold;
+    #         50/50 early-stop/threshold split gives a longer calibration window
+    "threshold_blocks": 4,
+    "threshold_block_agg": "max",
+    "val_early_stop_fraction": 0.5,
+    # STEP 4: 1-minute trailing mean, then 30 s of consecutive high scores before alerting
+    "smooth_windows": 6,
+    "persist_windows": 3,
+    # STEP 5: smaller network, more dropout, weight decay, denoising noise
+    "dropout": 0.3,
+    "encoder_hidden": (96, 64),
+    "decoder_hidden": (64, 96),
+    "latent_dim": 64,
+    "weight_decay": 1e-4,
+    "input_noise": 0.05,
+}
+
+
+DEFAULT_SEED = 42
+
+
+def get_experiment(name: str, root: Path | None = None, seed: int | None = None) -> Experiment:
+    """`seed` other than 42 writes to artifacts/<name>_seed<seed>/ so repeated runs never overwrite each other."""
+    exp = _get_experiment(name, root)
+    if seed is not None and seed != DEFAULT_SEED:
+        exp = dataclasses.replace(exp, artifact_dir=exp.artifact_dir.with_name(f"{exp.name}_seed{seed}"))
+    return exp
+
+
+def _get_experiment(name: str, root: Path | None = None) -> Experiment:
     root = (root or ROOT).resolve()
     if name not in EXPERIMENT_NAMES:
         raise ValueError(f"Unknown experiment {name!r}; expected one of {EXPERIMENT_NAMES}")
-    base = name.removesuffix("_v2")
-    extra = V2_SETTINGS if name.endswith("_v2") else {}
+    ablation = next((a for a in ABLATIONS if name.endswith(f"_v3_{a}")), None)
+    if ablation:
+        base = name.removesuffix(f"_v3_{ablation}")
+        extra = {**V3_SETTINGS, **ABLATIONS[ablation]}
+    else:
+        base = name.removesuffix("_v3").removesuffix("_v2")
+        extra = V3_SETTINGS if name.endswith("_v3") else V2_SETTINGS if name.endswith("_v2") else {}
     if base == "lstm_ae_unsupervised":
         processed_dir, prep_artifacts = preprocess.output_paths(root, "unsupervised")
         attack_informed = False
@@ -103,6 +219,8 @@ class LSTMAutoencoder(nn.Module):
         latent_dim: int = 64,
         decoder_hidden: Sequence[int] = (64, 128),
         dropout: float = 0.1,
+        binary_idx: Sequence[int] = (),
+        binary_levels: Sequence[Sequence[float]] = (),
     ) -> None:
         super().__init__()
         if n_features < 1 or seq_len < 1:
@@ -131,6 +249,19 @@ class LSTMAutoencoder(nn.Module):
         self.dropout = nn.Dropout(self.dropout_p)
         self.output = nn.Linear(in_size, n_features)
 
+        # STEP 2: two-valued (on/off) features are modelled as probabilities. Their decoder
+        # outputs are logits; `binary_levels[i] = (low, high)` are the two standardised values.
+        if len(binary_idx) != len(binary_levels):
+            raise ValueError("binary_idx and binary_levels must have the same length")
+        if any(not 0 <= int(i) < n_features for i in binary_idx):
+            raise ValueError("binary_idx contains an out-of-range feature index")
+        self.binary_idx = tuple(int(i) for i in binary_idx)
+        self.binary_levels = tuple((float(lo), float(hi)) for lo, hi in binary_levels)
+        levels = torch.tensor(self.binary_levels, dtype=torch.float32).reshape(-1, 2)
+        self.register_buffer("_bin_idx", torch.tensor(self.binary_idx, dtype=torch.long), persistent=False)
+        self.register_buffer("_bin_lo", levels[:, 0].clone(), persistent=False)
+        self.register_buffer("_bin_hi", levels[:, 1].clone(), persistent=False)
+
     def encode(self, x: torch.Tensor) -> torch.Tensor:
         h = x
         for i, layer in enumerate(self.encoder):
@@ -157,8 +288,42 @@ class LSTMAutoencoder(nn.Module):
             )
         return reconstruction
 
+    # ---- STEP 2: loss, errors and decoding that understand binary features ----------
+    def _binary_target(self, x: torch.Tensor) -> torch.Tensor:
+        mid = ((self._bin_lo + self._bin_hi) / 2).to(x.dtype)
+        return (x[:, :, self._bin_idx] > mid).to(x.dtype)
+
+    def reconstruction_loss(self, recon: torch.Tensor, x: torch.Tensor) -> torch.Tensor:
+        """MSE on continuous features, BCE-with-logits on binary ones; equal weight per feature."""
+        loss = (recon - x) ** 2
+        if self.binary_idx:
+            bce = nn.functional.binary_cross_entropy_with_logits(
+                recon[:, :, self._bin_idx], self._binary_target(x), reduction="none"
+            )
+            loss = loss.clone()
+            loss[:, :, self._bin_idx] = bce
+        return loss.mean()
+
+    def timestep_errors(self, x: torch.Tensor, recon: torch.Tensor) -> torch.Tensor:
+        """Squared error (b, T, F); for binary features the Brier error (p - target)^2 in [0, 1]."""
+        err = (x - recon) ** 2
+        if self.binary_idx:
+            prob = torch.sigmoid(recon[:, :, self._bin_idx])
+            err = err.clone()
+            err[:, :, self._bin_idx] = (prob - self._binary_target(x)) ** 2
+        return err
+
+    def decode(self, recon: torch.Tensor) -> torch.Tensor:
+        """Map raw decoder outputs to the standardised data space (binary logits -> expected value)."""
+        if not self.binary_idx:
+            return recon
+        out = recon.clone()
+        prob = torch.sigmoid(recon[:, :, self._bin_idx])
+        out[:, :, self._bin_idx] = self._bin_lo + prob * (self._bin_hi - self._bin_lo)
+        return out
+
     def architecture(self) -> dict:
-        return {
+        arch = {
             "n_features": self.n_features,
             "seq_len": self.seq_len,
             "encoder_hidden": list(self.encoder_hidden),
@@ -166,6 +331,10 @@ class LSTMAutoencoder(nn.Module):
             "decoder_hidden": list(self.decoder_hidden),
             "dropout": self.dropout_p,
         }
+        if self.binary_idx:  # only written when used, so v1/v2 checkpoints are unchanged
+            arch["binary_idx"] = list(self.binary_idx)
+            arch["binary_levels"] = [list(level) for level in self.binary_levels]
+        return arch
 
 
 def resolve_device(name: str = "cpu") -> torch.device:
@@ -209,7 +378,40 @@ def check_feature_columns(df: pd.DataFrame, feature_names: Sequence[str], split:
     )
 
 
-def load_split(processed_dir: Path, split: str, feature_names: Sequence[str]) -> pd.DataFrame:
+def clip_frame(df: pd.DataFrame, feature_names: Sequence[str], sigma: float | None) -> pd.DataFrame:
+    """STEP 0: clip standardised features to +/- sigma (the scaler was fit on train only).
+
+    The same rule is applied to every sensor and every split; no limit is learned from
+    validation or test data. Returns a copy; `sigma=None` returns the frame unchanged.
+    """
+    if sigma is None:
+        return df
+    if sigma <= 0:
+        raise ValueError("clip sigma must be positive")
+    out = df.copy()
+    out[list(feature_names)] = out[list(feature_names)].clip(lower=-sigma, upper=sigma)
+    return out
+
+
+def clipped_fraction(df: pd.DataFrame, feature_names: Sequence[str], sigma: float) -> float:
+    values = df[list(feature_names)].to_numpy()
+    return float(np.mean(np.abs(values) > sigma))
+
+
+def detect_binary_features(values: np.ndarray, max_levels: int = 2) -> tuple[list[int], list[list[float]]]:
+    """STEP 2: columns of (clipped, standardised) *train* data with exactly two distinct values."""
+    idx, levels = [], []
+    for j in range(values.shape[1]):
+        uniq = np.unique(np.round(values[:, j].astype(np.float64), 6))
+        if len(uniq) == max_levels:
+            idx.append(j)
+            levels.append([float(uniq[0]), float(uniq[-1])])
+    return idx, levels
+
+
+def load_split(
+    processed_dir: Path, split: str, feature_names: Sequence[str], clip_sigma: float | None = None
+) -> pd.DataFrame:
     path = processed_dir / f"{split}.parquet"
     if not path.exists():
         raise FileNotFoundError(
@@ -223,7 +425,7 @@ def load_split(processed_dir: Path, split: str, feature_names: Sequence[str]) ->
         raise ValueError(f"{split}: timestamps contain NaT")
     if not set(pd.unique(df["label"])).issubset({0, 1}):
         raise ValueError(f"{split}: labels must be 0/1")
-    return df
+    return clip_frame(df, feature_names, clip_sigma)  # STEP 0 (no-op when clip_sigma is None)
 
 
 def assert_windows_within_segments(df: pd.DataFrame, ends: pd.DatetimeIndex, size: int) -> None:
@@ -266,6 +468,50 @@ def build_windows(df: pd.DataFrame, feature_names: Sequence[str], size: int, str
         raise ValueError(f"{split}: window labels must be 0/1")
     assert_windows_within_segments(df, ends, size)
     return Windows(X=X, labels=y, ends=ends)
+
+
+def interleaved_split(
+    train: pd.DataFrame,
+    val: pd.DataFrame,
+    size: int = 20,
+    n_periods: int = 10,
+    fractions: tuple[float, float, float] = (0.65, 0.12, 0.23),
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, dict]:
+    """Re-cut ALL normal data so that held-out blocks come from every part of the 14 days.
+
+    The normal rows (train + val, in time order) are divided into `n_periods` equal periods. In each
+    period the first 65% is training data, then 12% early-stopping data, then 23% threshold-calibration
+    data, with `size - 1` rows dropped between parts so that no window overlaps two parts. Returns
+    (train, early_stop, calibration, info); calibration windows then span the whole recording, so the
+    threshold has seen every operating period, not just the last day and a half.
+    """
+    if abs(sum(fractions) - 1.0) > 1e-9:
+        raise ValueError("fractions must sum to 1")
+    full = pd.concat([train, val]).sort_values("timestamp").reset_index(drop=True)
+    if (full["label"] != 0).any():
+        raise ValueError("Normal data contains attack-labelled rows")
+    n, buf = len(full), size - 1
+    bounds = np.linspace(0, n, n_periods + 1).astype(int)
+    parts: list[list[pd.DataFrame]] = [[], [], []]
+    spans = []
+    for a, b in zip(bounds[:-1], bounds[1:]):
+        length = b - a
+        c1 = a + int(length * fractions[0])
+        c2 = c1 + int(length * fractions[1])
+        cuts = [(a, c1), (c1 + buf, c2), (c2 + buf, b)]
+        for k, (lo, hi) in enumerate(cuts):
+            if hi - lo > 0:
+                parts[k].append(full.iloc[lo:hi])
+        spans.append({"period_start": str(full["timestamp"].iloc[a]), "period_end": str(full["timestamp"].iloc[b - 1])})
+    frames = []
+    for chunks in parts:
+        frame = pd.concat(chunks).reset_index(drop=True)
+        frame, _, _ = preprocess.drop_short_segments(frame, size)
+        frames.append(frame)
+    info = {"split": "interleaved", "n_periods": n_periods, "fractions": list(fractions), "buffer_rows": buf,
+            "rows": {"train": len(frames[0]), "val_early_stop": len(frames[1]), "val_threshold": len(frames[2])},
+            "periods": spans}
+    return frames[0], frames[1], frames[2], info
 
 
 def split_validation(
@@ -343,7 +589,10 @@ def reconstruction_errors(
         recon = model(batch)
         if recon.shape != batch.shape:
             raise RuntimeError(f"Reconstruction shape {tuple(recon.shape)} != input {tuple(batch.shape)}")
-        sq = (batch - recon) ** 2  # (b, T, F)
+        if hasattr(model, "timestep_errors"):  # STEP 2: Brier error for binary features
+            sq = model.timestep_errors(batch, recon)  # (b, T, F)
+        else:
+            sq = (batch - recon) ** 2  # (b, T, F)
         feature_errors.append(sq.mean(dim=1).cpu().numpy())
         last_step.append(sq[:, -1, :].mean(dim=1).cpu().numpy())
         max_timestep.append(sq.mean(dim=2).max(dim=1).values.cpu().numpy())
@@ -363,7 +612,40 @@ def reconstruction_errors(
     return result
 
 
-SCORE_METHODS = ("mean_mse", "normalized_clipped_mean")
+SCORE_METHODS = ("mean_mse", "normalized_clipped_mean", "topk_normalized", "stage_topk_max")
+
+
+def stage_of(tag: str) -> str:
+    """Plant stage from a WaDi tag prefix: '2B_AIT_002_PV' -> '2B', '1_P_001_STATUS' -> '1', else 'other'."""
+    import re
+    m = re.match(r"^(\d+[A-Z]?)_", tag)
+    return m.group(1) if m else "other"
+
+
+def stage_groups(feature_names: Sequence[str]) -> tuple[list[str], list[list[int]]]:
+    """Feature indices per plant stage (sorted stage names)."""
+    stages: dict[str, list[int]] = {}
+    for i, tag in enumerate(feature_names):
+        stages.setdefault(stage_of(tag), []).append(i)
+    names = sorted(stages)
+    return names, [stages[n] for n in names]
+
+
+def _stage_scores(feature_errors: np.ndarray, spec: dict) -> np.ndarray:
+    """Per-stage score = mean of that stage's k largest normalised sensor errors, shape (n, n_stages)."""
+    normalised = np.minimum(np.asarray(feature_errors, dtype=np.float64) / _scales(spec), spec["cap"])
+    k = int(spec["stage_topk"])
+    cols = []
+    for idx in spec["groups"]:
+        sub = normalised[:, idx]
+        kk = min(k, sub.shape[1])
+        cols.append(np.sort(sub, axis=1)[:, -kk:].mean(axis=1))
+    return np.stack(cols, axis=1)
+
+
+def _scales(spec: dict) -> np.ndarray:
+    """Per-sensor normalisers: quantile scales when the spec has them, else validation medians."""
+    return np.asarray(spec.get("feature_scales", spec["feature_medians"]), dtype=np.float64)
 
 
 def fit_score_spec(settings: dict, early_stop_feature_errors: np.ndarray | None = None) -> dict:
@@ -372,7 +654,7 @@ def fit_score_spec(settings: dict, early_stop_feature_errors: np.ndarray | None 
     if method not in SCORE_METHODS:
         raise ValueError(f"Unknown score method {method!r}; expected one of {SCORE_METHODS}")
     spec = {"method": method}
-    if method == "normalized_clipped_mean":
+    if method in ("normalized_clipped_mean", "topk_normalized", "stage_topk_max"):
         if early_stop_feature_errors is None or len(early_stop_feature_errors) == 0:
             raise ValueError("normalized_clipped_mean needs val_early_stop feature errors")
         eps = float(settings["eps"])
@@ -385,6 +667,31 @@ def fit_score_spec(settings: dict, early_stop_feature_errors: np.ndarray | None 
                 "feature_medians": [float(m) for m in medians],
             }
         )
+        q = settings.get("norm_quantile")
+        if method == "stage_topk_max":  # needs the quantile scales: force them on
+            q = q or 0.99
+        if method in ("topk_normalized", "stage_topk_max") and q:  # STEP 1: robust per-sensor scale (see V3_SETTINGS note)
+            floor = float(settings.get("norm_floor", eps))
+            scales = np.maximum(np.quantile(early_stop_feature_errors, float(q), axis=0), floor)
+            spec.update({"norm_quantile": float(q), "norm_floor": floor,
+                         "feature_scales": [float(v) for v in scales]})
+    if method == "topk_normalized":  # STEP 1
+        k = int(settings.get("topk") or 0)
+        if k < 1:
+            raise ValueError("topk_normalized needs settings['topk'] >= 1")
+        spec["topk"] = k
+    if method == "stage_topk_max":  # subsystem score: worst plant stage, each stage scaled to ~1 on normal data
+        groups = settings.get("groups")
+        if not groups or int(settings.get("stage_topk") or 0) < 1:
+            raise ValueError("stage_topk_max needs settings['groups'] and settings['stage_topk'] >= 1")
+        spec.update({"stage_topk": int(settings["stage_topk"]), "groups": [list(map(int, g)) for g in groups],
+                     "stage_names": list(settings.get("stage_names", range(len(groups))))})
+        ss = _stage_scores(early_stop_feature_errors, spec)
+        floor = float(settings.get("stage_norm_floor", 0.1))
+        spec["stage_scales"] = [float(v) for v in np.maximum(np.quantile(ss, float(q), axis=0), floor)]
+    for key in ("smooth_windows", "persist_windows"):  # STEP 4
+        if settings.get(key, 1) > 1:
+            spec[key] = int(settings[key])
     return spec
 
 
@@ -399,6 +706,15 @@ def aggregate_scores(feature_errors: np.ndarray, spec: dict | None = None) -> np
         if medians.shape != (feature_errors.shape[1],):
             raise ValueError("Score normalisers do not match the feature count")
         scores = feature_contributions(feature_errors, spec).mean(axis=1)
+    elif spec["method"] == "topk_normalized":  # STEP 1
+        medians = _scales(spec)
+        if medians.shape != (feature_errors.shape[1],):
+            raise ValueError("Score normalisers do not match the feature count")
+        normalised = np.minimum(feature_errors / medians, spec["cap"])
+        k = min(int(spec["topk"]), normalised.shape[1])
+        scores = np.sort(normalised, axis=1)[:, -k:].mean(axis=1)
+    elif spec["method"] == "stage_topk_max":  # subsystem score
+        scores = (_stage_scores(feature_errors, spec) / np.asarray(spec["stage_scales"])).max(axis=1)
     else:
         raise ValueError(f"Unknown score method {spec['method']!r}")
     if not np.isfinite(scores).all():
@@ -412,16 +728,91 @@ def feature_contributions(feature_errors: np.ndarray, spec: dict | None = None) 
     feature_errors = np.asarray(feature_errors, dtype=np.float64)
     if spec["method"] == "mean_mse":
         return feature_errors
-    medians = np.asarray(spec["feature_medians"], dtype=np.float64)
-    return np.minimum(feature_errors / medians, spec["cap"])
+    medians = _scales(spec)
+    normalised = np.minimum(feature_errors / medians, spec["cap"])
+    if spec["method"] == "stage_topk_max":  # attribute the score to the worst stage's top sensors
+        ss = _stage_scores(feature_errors, spec) / np.asarray(spec["stage_scales"])
+        score, worst = ss.max(axis=1), ss.argmax(axis=1)
+        n_feat, k = normalised.shape[1], int(spec["stage_topk"])
+        out = np.zeros_like(normalised)
+        for r in range(len(normalised)):
+            idx = np.asarray(spec["groups"][worst[r]])
+            top = idx[np.argsort(normalised[r, idx])[-min(k, len(idx)):]]
+            w = normalised[r, top]
+            out[r, top] = (w / w.sum() if w.sum() > 0 else 1 / len(top)) * score[r] * n_feat
+        return out
+    if spec["method"] == "topk_normalized":  # STEP 1: keep only the top-k sensors, rescaled so that
+        k = min(int(spec["topk"]), normalised.shape[1])  # the mean over features equals the score
+        keep = np.zeros_like(normalised, dtype=bool)
+        top = np.argpartition(normalised, -k, axis=1)[:, -k:]
+        np.put_along_axis(keep, top, True, axis=1)
+        return np.where(keep, normalised, 0.0) * (normalised.shape[1] / k)
+    return normalised
 
 
 def describe_score(spec: dict) -> str:
     if spec["method"] == "mean_mse":
         return "mean squared error over all timesteps and features"
-    return (
-        f"mean over features of min(feature_error / max(median_val_early_stop, {spec['eps']:g}), {spec['cap']:g})"
-    )
+    if "feature_scales" in spec:
+        base = (f"min(feature_error / max(p{spec['norm_quantile'] * 100:g}_val_early_stop, "
+                f"{spec['norm_floor']:g}), {spec['cap']:g})")
+    else:
+        base = f"min(feature_error / max(median_val_early_stop, {spec['eps']:g}), {spec['cap']:g})"
+    if spec["method"] == "stage_topk_max":
+        text = (f"max over plant stages of (mean of the stage's {spec['stage_topk']} largest per-sensor values of "
+                f"{base}, divided by its validation p99)")
+    elif spec["method"] == "topk_normalized":
+        text = f"mean of the {spec['topk']} largest per-sensor values of {base}"
+    else:
+        text = f"mean over features of {base}"
+    if spec.get("smooth_windows", 1) > 1:
+        text += f"; trailing mean over {spec['smooth_windows']} windows"
+    if spec.get("persist_windows", 1) > 1:
+        text += f"; trailing minimum over {spec['persist_windows']} windows (persistence)"
+    return text
+
+
+def temporal_scores(
+    scores: np.ndarray,
+    ends: pd.DatetimeIndex,
+    smooth: int = 1,
+    persist: int = 1,
+    step_seconds: int = STEP_SECONDS,
+) -> np.ndarray:
+    """STEP 4: smooth the score, then require it to stay high.
+
+    Trailing mean over `smooth` windows, then trailing minimum over `persist` windows,
+    both restricted to runs of consecutive windows (no averaging across data gaps).
+    Because the minimum of the smoothed score is >= t exactly when every one of the last
+    `persist` smoothed scores is >= t, thresholding the result *is* "alert only after N
+    consecutive high windows", so thresholds and ROC/PR metrics need no changes.
+    """
+    scores = np.asarray(scores, dtype=np.float64)
+    if smooth <= 1 and persist <= 1:
+        return scores.copy()
+    ends = pd.DatetimeIndex(ends)
+    if len(ends) != len(scores):
+        raise ValueError("ends and scores must have the same length")
+    if len(scores) == 0:
+        return scores.copy()
+    ns = ends.values.astype("datetime64[ns]").astype(np.int64)  # unit-independent (pandas 3 may use us)
+    gap = np.diff(ns) != int(step_seconds) * 1_000_000_000
+    run_id = np.concatenate([[0], np.cumsum(gap)])
+    out = np.empty_like(scores)
+    for run in np.unique(run_id):
+        idx = np.flatnonzero(run_id == run)
+        series = pd.Series(scores[idx])
+        series = series.rolling(max(smooth, 1), min_periods=1).mean()
+        series = series.rolling(max(persist, 1), min_periods=1).min()
+        out[idx] = series.to_numpy()
+    return out
+
+
+def score_windows(feature_errors: np.ndarray, ends: pd.DatetimeIndex, spec: dict | None = None) -> np.ndarray:
+    """Final per-window alert score: aggregate sensors (STEP 1), then smooth/persist (STEP 4)."""
+    spec = spec or {"method": "mean_mse"}
+    raw = aggregate_scores(feature_errors, spec)
+    return temporal_scores(raw, ends, spec.get("smooth_windows", 1), spec.get("persist_windows", 1))
 
 
 @torch.no_grad()
@@ -437,7 +828,10 @@ def reconstruct_last_step(
     out = []
     for start in range(0, len(X), batch_size):
         batch = torch.from_numpy(np.ascontiguousarray(X[start:start + batch_size])).to(device)
-        out.append(model(batch)[:, -1, :].cpu().numpy())
+        recon = model(batch)
+        if hasattr(model, "decode"):  # STEP 2: binary logits -> expected standardised value
+            recon = model.decode(recon)
+        out.append(recon[:, -1, :].cpu().numpy())
     return np.concatenate(out).astype(np.float64)
 
 
@@ -482,6 +876,31 @@ def calibrate_threshold(scores: np.ndarray, method: str = "percentile", param: f
     median = np.median(scores)
     mad = np.median(np.abs(scores - median)) * MAD_NORMAL_SCALE
     return float(median + param * mad)
+
+
+BLOCK_AGGREGATIONS = ("max", "median", "mean")
+
+
+def calibrate_threshold_blocks(
+    scores: np.ndarray,
+    n_blocks: int,
+    method: str = "percentile",
+    param: float | None = None,
+    aggregate: str = "max",
+) -> tuple[float, list[float]]:
+    """STEP 3: one threshold per chronological block of normal scores, then combine.
+
+    A single slice can miss an operating mode; with several blocks the threshold has to
+    cover the noisiest one (`max`). Returns (threshold, per-block thresholds).
+    """
+    scores = np.asarray(scores, dtype=np.float64)
+    if aggregate not in BLOCK_AGGREGATIONS:
+        raise ValueError(f"Unknown block aggregation {aggregate!r}; expected one of {BLOCK_AGGREGATIONS}")
+    if n_blocks < 1 or n_blocks > len(scores):
+        raise ValueError("n_blocks must be between 1 and the number of validation scores")
+    per_block = [calibrate_threshold(b, method, param) for b in np.array_split(scores, n_blocks)]
+    combine = {"max": np.max, "median": np.median, "mean": np.mean}[aggregate]
+    return float(combine(per_block)), [float(t) for t in per_block]
 
 
 # --------------------------------------------------------------------------- #

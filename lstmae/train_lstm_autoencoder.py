@@ -44,6 +44,13 @@ DEFAULTS = {
     "val_early_stop_fraction": 0.7,
     "loss": "mse",
     "rare_discrete_std_cutoff": 0.05,
+    # v3 knobs; the defaults below reproduce v1/v2 exactly
+    "clip_sigma": None,             # STEP 0
+    "binary_actuators": False,      # STEP 2
+    "threshold_blocks": 1,          # STEP 3
+    "threshold_block_agg": "max",   # STEP 3
+    "weight_decay": 0.0,            # STEP 5
+    "input_noise": 0.0,             # STEP 5
 }
 
 FREEZE_DEPENDENT_FILES = ("threshold.json", "val_scores.csv", "test_scores.csv", "evaluation.json", "episodes.csv")
@@ -74,16 +81,19 @@ def rare_discrete_features(experiment: lae.Experiment, feature_names: list[str],
     ]
 
 
-def run_epoch(model, loader, device, optimizer=None, clip=None) -> float:
+def run_epoch(model, loader, device, optimizer=None, clip=None, input_noise=0.0) -> float:
     training = optimizer is not None
     model.train(training)
     total, count = 0.0, 0
-    loss_fn = nn.MSELoss()
     with torch.set_grad_enabled(training):
         for (batch,) in loader:
             batch = batch.to(device)
-            recon = model(batch)
-            loss = loss_fn(recon, batch)  # mean over (batch, T, F); labels never used
+            # STEP 5: denoising-style regularisation (training only): reconstruct the clean
+            # window from a noisy copy, so the model cannot just copy its input.
+            noisy = batch + input_noise * torch.randn_like(batch) if training and input_noise > 0 else batch
+            recon = model(noisy)
+            # STEP 2: MSE on continuous features, BCE on binary ones (== plain MSE if none).
+            loss = model.reconstruction_loss(recon, batch)  # labels never used
             if training:
                 optimizer.zero_grad(set_to_none=True)
                 loss.backward()
@@ -109,7 +119,7 @@ def main(argv: list[str] | None = None) -> dict:
     args = parser.parse_args(argv)
 
     root = args.root.resolve()
-    experiment = lae.get_experiment(args.experiment, root)
+    experiment = lae.get_experiment(args.experiment, root, args.seed)
     out = experiment.artifact_dir
     out.mkdir(parents=True, exist_ok=True)
     checkpoint_path = out / "checkpoint.pt"
@@ -117,6 +127,7 @@ def main(argv: list[str] | None = None) -> dict:
 
     cfg = dict(DEFAULTS)
     cfg["max_epochs"] = experiment.max_epochs
+    cfg.update(experiment.config_overrides())  # v3: STEPs 0, 2, 3, 5 (empty for v1/v2)
     for key, value in (("max_epochs", args.max_epochs), ("batch_size", args.batch_size), ("seed", args.seed)):
         if value is not None:
             cfg[key] = value
@@ -125,14 +136,19 @@ def main(argv: list[str] | None = None) -> dict:
 
     # ---- data (train + validation only; the test split is never opened here)
     feature_names = lae.load_feature_names(experiment.feature_names_path)
-    train_df = lae.load_split(experiment.processed_dir, "train", feature_names)
-    val_df = lae.load_split(experiment.processed_dir, "val", feature_names)
+    # STEP 0: clipping is applied on load, with the same +/- sigma for every sensor and split.
+    train_df = lae.load_split(experiment.processed_dir, "train", feature_names, cfg["clip_sigma"])
+    val_df = lae.load_split(experiment.processed_dir, "val", feature_names, cfg["clip_sigma"])
     if (train_df["label"] != 0).any():
         raise ValueError("Train split contains attack-labelled rows")
     size, stride = cfg["window_size"], cfg["window_stride"]
-    early_df, thresh_df, split_info = lae.split_validation(
-        val_df, size=size, early_stop_fraction=cfg["val_early_stop_fraction"]
-    )
+    if cfg.get("val_split") == "interleaved":  # wide_cal: held-out blocks spread over all 14 normal days
+        train_df, early_df, thresh_df, split_info = lae.interleaved_split(train_df, val_df, size=size)
+        split_info.update({"val_early_stop": {"rows": len(early_df)}, "val_threshold": {"rows": len(thresh_df)}})
+    else:
+        early_df, thresh_df, split_info = lae.split_validation(
+            val_df, size=size, early_stop_fraction=cfg["val_early_stop_fraction"]
+        )
     train_w = lae.build_windows(train_df, feature_names, size, stride, "train")
     early_w = lae.build_windows(early_df, feature_names, size, stride, "val_early_stop")
     thresh_w = lae.build_windows(thresh_df, feature_names, size, stride, "val_threshold")
@@ -141,6 +157,22 @@ def main(argv: list[str] | None = None) -> dict:
             raise ValueError(f"{name} contains attack windows")
     split_info["val_early_stop"]["windows"] = int(len(early_w.X))
     split_info["val_threshold"]["windows"] = int(len(thresh_w.X))
+    # STEP 2: two-valued train columns (on/off status, alarms) get a probability head.
+    binary_idx, binary_levels = [], []
+    if cfg["binary_actuators"]:
+        binary_idx, binary_levels = lae.detect_binary_features(train_df[feature_names].to_numpy())
+        print(f"STEP 2: {len(binary_idx)} binary features modelled with BCE: "
+              + ", ".join(feature_names[i] for i in binary_idx))
+    clip_report = None
+    if cfg["clip_sigma"] is not None:  # STEP 0: how much did the rule actually touch?
+        raw_train = lae.load_split(experiment.processed_dir, "train", feature_names)
+        raw_val = lae.load_split(experiment.processed_dir, "val", feature_names)
+        clip_report = {
+            "sigma": cfg["clip_sigma"],
+            "train_clipped_fraction": lae.clipped_fraction(raw_train, feature_names, cfg["clip_sigma"]),
+            "val_clipped_fraction": lae.clipped_fraction(raw_val, feature_names, cfg["clip_sigma"]),
+        }
+        del raw_train, raw_val
     del train_df, val_df, early_df, thresh_df
 
     n_features = len(feature_names)
@@ -158,6 +190,8 @@ def main(argv: list[str] | None = None) -> dict:
             "torch_version": torch.__version__,
             "train_windows": int(len(train_w.X)),
             "validation_split": split_info,
+            "clip_report": clip_report,
+            "binary_features": [feature_names[i] for i in binary_idx],
             "rare_discrete_features": rare_discrete_features(
                 experiment, feature_names, cfg["rare_discrete_std_cutoff"], root
             ),
@@ -171,8 +205,15 @@ def main(argv: list[str] | None = None) -> dict:
         latent_dim=cfg["latent_dim"],
         decoder_hidden=cfg["decoder_hidden"],
         dropout=cfg["dropout"],
+        binary_idx=binary_idx,
+        binary_levels=binary_levels,
     ).to(device)
-    optimizer = torch.optim.Adam(model.parameters(), lr=cfg["learning_rate"])
+    if cfg["weight_decay"] > 0:  # STEP 5
+        optimizer = torch.optim.AdamW(
+            model.parameters(), lr=cfg["learning_rate"], weight_decay=cfg["weight_decay"]
+        )
+    else:
+        optimizer = torch.optim.Adam(model.parameters(), lr=cfg["learning_rate"])
     scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
         optimizer, mode="min", factor=cfg["lr_scheduler"]["factor"], patience=cfg["lr_scheduler"]["patience"]
     )
@@ -219,7 +260,9 @@ def main(argv: list[str] | None = None) -> dict:
         if stale >= cfg["early_stopping_patience"]:
             break
         e0 = time.perf_counter()
-        train_loss = run_epoch(model, train_loader, device, optimizer, cfg["grad_clip_max_norm"])
+        train_loss = run_epoch(
+            model, train_loader, device, optimizer, cfg["grad_clip_max_norm"], cfg["input_noise"]
+        )
         val_loss = run_epoch(model, early_loader, device)
         lr = optimizer.param_groups[0]["lr"]
         scheduler.step(val_loss)
@@ -262,8 +305,17 @@ def main(argv: list[str] | None = None) -> dict:
         early_errors = lae.reconstruction_errors(model, early_w.X, device=device)["feature_errors"]
     score_spec = lae.fit_score_spec(settings, early_errors)
     errors = lae.reconstruction_errors(model, thresh_w.X, device=device)
-    scores = lae.aggregate_scores(errors["feature_errors"], score_spec)
-    threshold = lae.calibrate_threshold(scores, cfg["threshold_method"], cfg["threshold_param"])
+    # STEPs 1 + 4: top-k sensor score, then smoothing/persistence over consecutive windows
+    scores = lae.score_windows(errors["feature_errors"], thresh_w.ends, score_spec)
+    # STEP 3: one threshold per chronological block of normal windows, combined conservatively
+    block_thresholds = None
+    if cfg["threshold_blocks"] > 1:
+        threshold, block_thresholds = lae.calibrate_threshold_blocks(
+            scores, cfg["threshold_blocks"], cfg["threshold_method"], cfg["threshold_param"],
+            cfg["threshold_block_agg"],
+        )
+    else:
+        threshold = lae.calibrate_threshold(scores, cfg["threshold_method"], cfg["threshold_param"])
     stats = lae.score_statistics(scores)
     reference = None
     if score_spec["method"] != "mean_mse":
@@ -290,6 +342,11 @@ def main(argv: list[str] | None = None) -> dict:
         "score_aggregation": lae.describe_score(score_spec),
         "score": score_spec,
         "reference_mean_mse": reference,
+        "threshold_blocks": (
+            {"n_blocks": cfg["threshold_blocks"], "aggregate": cfg["threshold_block_agg"],
+             "block_thresholds": block_thresholds}
+            if block_thresholds else None
+        ),
         "validation_split": split_info,
         "best_epoch": int(checkpoint["epoch"]),
         "best_val_early_stop_loss": float(checkpoint["best_val_loss"]),

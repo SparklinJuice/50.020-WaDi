@@ -13,3 +13,5 @@ lstmae/artifacts/**/*.pt.tmp
 lstmae/artifacts/lstm_ae_*/*.csv
 .env
 lstmae/artifacts/**/*.parquet
+
+lstmae/demo/demo.sqlite
