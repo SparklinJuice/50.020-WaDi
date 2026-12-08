@@ -1,8 +1,8 @@
 {
   "experiment": "sensorreg_unsupervised_v1",
   "method": "percentile",
-  "param": 99.0,
-  "threshold": 20.558663604896076,
+  "param": 95.0,
+  "threshold": 3.3415044283999262,
   "calibration_split": "val_threshold",
   "validation_scores": {
     "count": 7808,
@@ -13,7 +13,7 @@
     "min": 0.34991142902023453,
     "max": 22.6805876255351
   },
-  "validation_alert_rate": 0.0025614754098360654,
+  "validation_alert_rate": 0.03983094262295082,
   "window_size": 20,
   "window_stride": 1,
   "feature_count": 85,
@@ -226,10 +226,10 @@
     "n_blocks": 4,
     "aggregate": "max",
     "block_thresholds": [
-      6.703990032769608,
-      20.558663604896076,
-      4.227170030567328,
-      4.7524323882165955
+      3.3415044283999262,
+      3.0191123340617794,
+      2.315773050829018,
+      2.9977241780656634
     ]
   },
   "freeze": {

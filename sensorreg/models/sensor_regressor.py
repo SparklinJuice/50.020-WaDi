@@ -32,6 +32,9 @@ from shared import ROOT, lae
 EXPERIMENT_NAMES = ("sensorreg_unsupervised_v1",)
 WINDOW_SIZE = 20                 # same windowing as the autoencoder (no +1 target: Ridge is contemporaneous)
 ALPHA_GRID = (0.1, 1.0, 10.0)    # per-sensor regularisation grid; default 1.0
+THRESHOLD_PARAM = 95.0           # STEP 3 percentile frozen on normal val scores (4-block block-max).
+                                 # 99.0 was too conservative here (3/14 episodes); 95.0 is the chosen
+                                 # operating point (best F1 of the project's models) -- see root README.
 
 
 def get_experiment(name: str, root: Path | None = None) -> "lae.Experiment":

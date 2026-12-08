@@ -100,7 +100,7 @@
     "TOTAL_CONS_REQUIRED_FLOW": 10.0
   },
   "threshold_method": "percentile",
-  "threshold_param": 99.0,
+  "threshold_param": 95.0,
   "threshold_blocks": 4,
   "threshold_block_agg": "max",
   "val_early_stop_fraction": 0.5,

@@ -73,16 +73,16 @@ def main(argv: list[str] | None = None) -> dict:
     scores = lae.score_windows(thresh_err, thresh_w.ends, spec)                        # STEPs 1 + 4
     if exp.threshold_blocks > 1:
         threshold, block_thresholds = lae.calibrate_threshold_blocks(
-            scores, exp.threshold_blocks, "percentile", 99.0, exp.threshold_block_agg)
+            scores, exp.threshold_blocks, "percentile", sr.THRESHOLD_PARAM, exp.threshold_block_agg)
     else:
-        threshold, block_thresholds = lae.calibrate_threshold(scores, "percentile", 99.0), None
+        threshold, block_thresholds = lae.calibrate_threshold(scores, "percentile", sr.THRESHOLD_PARAM), None
 
     cfg = {
         "framework": "scikit-learn", "model": "sensor_regressor", "experiment": exp.name,
         "version": exp.version, "window_size": size, "window_stride": 1, "clip_sigma": clip_sigma,
         "alpha_grid": list(sr.ALPHA_GRID), "alpha_default": 1.0,
         "per_sensor_alpha": {features[i]: float(model.alphas_[i]) for i in range(len(features))},
-        "threshold_method": "percentile", "threshold_param": 99.0,
+        "threshold_method": "percentile", "threshold_param": sr.THRESHOLD_PARAM,
         "threshold_blocks": exp.threshold_blocks, "threshold_block_agg": exp.threshold_block_agg,
         "val_early_stop_fraction": exp.val_early_stop_fraction,
         "score": spec, "feature_count": len(features), "feature_names": features,
@@ -93,7 +93,7 @@ def main(argv: list[str] | None = None) -> dict:
     }
     (out / "config.json").write_text(json.dumps(cfg, indent=2), encoding="utf-8")
 
-    info = {"experiment": exp.name, "method": "percentile", "param": 99.0,
+    info = {"experiment": exp.name, "method": "percentile", "param": sr.THRESHOLD_PARAM,
             "threshold": threshold, "calibration_split": "val_threshold",
             "validation_scores": lae.score_statistics(scores),
             "validation_alert_rate": float(np.mean(scores >= threshold)),
@@ -107,7 +107,7 @@ def main(argv: list[str] | None = None) -> dict:
     (out / "threshold.json").write_text(json.dumps(info, indent=2), encoding="utf-8")
     lae.scores_frame(thresh_w.ends, thresh_w.labels, scores, thresh_err, features).to_csv(
         out / "val_scores.csv", index=False)
-    print(f"Threshold (percentile 99.0, {exp.threshold_blocks} blocks) = {threshold:.6f}; "
+    print(f"Threshold (percentile {sr.THRESHOLD_PARAM}, {exp.threshold_blocks} blocks) = {threshold:.6f}; "
           f"frozen in {out / 'threshold.json'}")
     return info
 
