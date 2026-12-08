@@ -1,0 +1,48 @@
+# Live-replay demo
+
+Replays the recorded WaDi **test** split as if it were a live feed, scores it with the frozen
+LSTM-AE (same pipeline as `evaluate_lstm_autoencoder.py`), stores windows/alerts in SQLite,
+asks OpenRouter for a plain-English explanation of each alert, and streams everything to a browser.
+Say clearly in the video that this is a *replay of recorded data*; the dashboard shows that badge.
+
+## One-time setup (your Mac, inside the repo `.venv`)
+```bash
+source .venv/bin/activate
+pip install -r lstmae/demo/requirements.txt      # plus torch/pandas/etc. you already have
+```
+Put your key in the repo-root `.env` (already git-ignored):
+```
+OPENROUTER_API_KEY=sk-or-...
+OPENROUTER_MODEL=openai/gpt-4o-mini     # any OpenRouter model id; this is the default if blank
+```
+Without a key the demo still runs and uses a template explanation.
+
+## Run
+```bash
+cd lstmae
+DEMO_EXPERIMENT=lstm_ae_unsupervised_v3 uvicorn demo.server:app --port 8000
+# open http://localhost:8000 and press "Start replay"
+```
+`DEMO_EXPERIMENT` can be any trained experiment (`..._v2`, `..._v3`, attack-informed); `DEMO_SPEED`,
+`DEMO_DB`, `DEMO_DEVICE` (`cpu`/`mps`) are optional.
+
+## API (for your teammate's GUI)
+| | |
+|---|---|
+| `GET /api/meta` | model, threshold, feature list, first attack time, whether OpenRouter is configured |
+| `POST /api/replay/start` | `{"start_timestamp": "2017-10-10 11:15:00", "speed": 40, "eval_mode": false}` (or `lead_seconds` before first attack) |
+| `POST /api/replay/pause` / `resume` / `speed` / `eval_mode` | controls |
+| `GET /api/alerts`, `/api/alerts/{id}` | alerts with `context` (same shape as `llm_context` in `ui/alerts.json`) and `explanation` |
+| `GET /api/windows?limit=500` | recent scored windows |
+| `WS /ws` | pushes `reading`, `alert_open`, `alert_update`, `alert_close`, `explanation`, `finished` |
+
+Rules kept from `specs/ui-interface.md`: only the detector's context goes to the LLM; the ground-truth
+label appears only when `eval_mode` is on, and is never sent to the LLM.
+
+## Database
+SQLite file `demo/demo.sqlite` (created automatically; tables `runs`, `windows`, `alerts`). No server needed.
+Delete the file to reset.
+
+## Good clips
+Attack windows the detector catches depend on the experiment: check `artifacts/<experiment>/episodes.csv`
+(`detected=True` rows) and start ~10 minutes before one, e.g. `"start_timestamp": "2017-10-10 11:20:00"`.

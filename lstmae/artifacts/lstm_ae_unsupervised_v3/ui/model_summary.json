@@ -1,0 +1,40 @@
+{
+  "detector": "lstm_ae_unsupervised_v3",
+  "version": "v3",
+  "attack_informed": false,
+  "score_aggregation": "mean of the 5 largest per-sensor values of min(feature_error / max(p99_val_early_stop, 0.001), 100); trailing mean over 6 windows; trailing minimum over 3 windows (persistence)",
+  "threshold": 13.65730903620971,
+  "validation_false_alarm_rate": 0.0025614754098360654,
+  "window_size_s": 200,
+  "step_s": 10,
+  "feature_count": 85,
+  "alert_count": 17,
+  "alerts_flagged_possible_sensor_fault": 0,
+  "evaluation": {
+    "window_metrics": {
+      "windows": 17262,
+      "attack_windows": 1276,
+      "normal_windows": 15986,
+      "roc_auc": 0.7234526233181306,
+      "pr_auc": 0.3023867910389209,
+      "precision": 0.46096654275092935,
+      "recall": 0.29153605015673983,
+      "attack_window_recall": 0.29153605015673983,
+      "f1": 0.357177148343735,
+      "false_positive_rate": 0.02721130989615914,
+      "alert_count": 807,
+      "tp": 372,
+      "fp": 435,
+      "fn": 904,
+      "tn": 15551,
+      "point_adjust": false
+    },
+    "episodes": {
+      "labelled_episodes": 14,
+      "detected": 7,
+      "detection_rate": 0.5,
+      "mean_detection_delay_s": 137.14285714285714,
+      "median_detection_delay_s": 0.0
+    }
+  }
+}

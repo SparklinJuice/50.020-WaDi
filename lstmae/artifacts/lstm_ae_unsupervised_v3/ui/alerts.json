@@ -1,0 +1,5028 @@
+[
+  {
+    "alert_id": 1,
+    "llm_context": {
+      "detector": "lstm_ae_unsupervised_v3",
+      "start_timestamp": "2017-10-10 11:09:10",
+      "end_timestamp": "2017-10-10 11:15:20",
+      "duration_s": 380.0,
+      "window_count": 38,
+      "alerted_window_count": 38,
+      "peak_timestamp": "2017-10-10 11:11:50",
+      "peak_score": 16.305683,
+      "peak_severity": 1.193916,
+      "mean_severity": 1.100533,
+      "top_sensors": [
+        {
+          "tag": "2_PIT_001_PV",
+          "stage": "2",
+          "instrument_name": "pressure transmitter",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 10.716204,
+          "error_vs_normal_p99_peak": 11.523056,
+          "actual_at_peak": 138.4847,
+          "expected_at_peak": 148.309893,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            147.52916,
+            155.583537
+          ],
+          "outside_typical_range": true
+        },
+        {
+          "tag": "1_AIT_001_PV",
+          "stage": "1",
+          "instrument_name": "analyser (water quality)",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 7.785446,
+          "error_vs_normal_p99_peak": 10.956071,
+          "actual_at_peak": 631.043019,
+          "expected_at_peak": 176.931758,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            152.816865,
+            208.982642
+          ],
+          "outside_typical_range": true
+        },
+        {
+          "tag": "2_LT_002_PV",
+          "stage": "2",
+          "instrument_name": "level transmitter",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 3.250285,
+          "error_vs_normal_p99_peak": 4.206432,
+          "actual_at_peak": 74.09829,
+          "expected_at_peak": 68.9356,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            68.849255,
+            81.671542
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2_MV_003_STATUS",
+          "stage": "2",
+          "instrument_name": "motorised valve",
+          "signal_name": "state",
+          "kind": "discrete",
+          "error_vs_normal_p99_mean": 2.755936,
+          "error_vs_normal_p99_peak": 1.165552,
+          "actual_at_peak": 1.0,
+          "expected_at_peak": 2.0,
+          "actual_state": "CLOSED",
+          "expected_state": "OPEN",
+          "training_states": [
+            "MOVING",
+            "CLOSED",
+            "OPEN"
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "1_P_005_STATUS",
+          "stage": "1",
+          "instrument_name": "pump",
+          "signal_name": "state",
+          "kind": "discrete",
+          "error_vs_normal_p99_mean": 2.749646,
+          "error_vs_normal_p99_peak": 1.287557,
+          "actual_at_peak": 1.0,
+          "expected_at_peak": 2.0,
+          "actual_state": "OFF",
+          "expected_state": "ON",
+          "training_states": [
+            "OFF",
+            "ON"
+          ],
+          "outside_typical_range": false
+        }
+      ],
+      "stage_summary": [
+        {
+          "stage": "1",
+          "mean_error_vs_normal_p99": 1.129872,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2",
+          "mean_error_vs_normal_p99": 0.416203,
+          "sensors_over_10x": 1
+        },
+        {
+          "stage": "2A",
+          "mean_error_vs_normal_p99": 0.355097,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2B",
+          "mean_error_vs_normal_p99": 0.198266,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "3",
+          "mean_error_vs_normal_p99": 0.144343,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "plant",
+          "mean_error_vs_normal_p99": 0.036797,
+          "sensors_over_10x": 0
+        }
+      ],
+      "actuator_changes": [
+        {
+          "timestamp": "2017-10-10 11:07:00",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-10 11:07:00",
+          "tag": "2_MV_003_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 11:07:10",
+          "tag": "2_MV_401_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 11:07:10",
+          "tag": "2_MV_501_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 11:07:20",
+          "tag": "2_MV_401_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-10 11:07:20",
+          "tag": "2_MV_501_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-10 11:07:40",
+          "tag": "2_MV_401_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 11:07:50",
+          "tag": "2_MV_401_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-10 11:08:00",
+          "tag": "1_P_005_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-10 11:08:00",
+          "tag": "2_MV_003_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-10 11:13:10",
+          "tag": "2_MV_401_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 11:13:10",
+          "tag": "2_MV_501_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 11:13:30",
+          "tag": "2_MV_401_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-10 11:13:30",
+          "tag": "2_MV_501_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-10 11:14:40",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-10 11:14:40",
+          "tag": "2_MV_003_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        }
+      ],
+      "possible_sensor_fault": {
+        "flag": false,
+        "sensor": null,
+        "share_of_error": 0.279721,
+        "note": "heuristic: one sensor dominates the error while far outside its training range"
+      }
+    },
+    "ground_truth_overlay": {
+      "labelled_attack_window_fraction": 1.0,
+      "matched_attacks": [
+        {
+          "attack": "A3",
+          "official_id": null,
+          "description": null,
+          "attack_start": "2017-10-10 10:55:03",
+          "attack_end": "2017-10-10 11:24:04",
+          "overlap_ratio_of_alert": 1.0,
+          "overlap_ratio_of_attack": 0.321654
+        }
+      ]
+    }
+  },
+  {
+    "alert_id": 2,
+    "llm_context": {
+      "detector": "lstm_ae_unsupervised_v3",
+      "start_timestamp": "2017-10-10 11:19:30",
+      "end_timestamp": "2017-10-10 11:21:20",
+      "duration_s": 120.0,
+      "window_count": 12,
+      "alerted_window_count": 12,
+      "peak_timestamp": "2017-10-10 11:20:30",
+      "peak_score": 14.539896,
+      "peak_severity": 1.064624,
+      "mean_severity": 1.041813,
+      "top_sensors": [
+        {
+          "tag": "2_PIT_001_PV",
+          "stage": "2",
+          "instrument_name": "pressure transmitter",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 15.088175,
+          "error_vs_normal_p99_peak": 14.93247,
+          "actual_at_peak": 134.299894,
+          "expected_at_peak": 149.56402,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            147.52916,
+            155.583537
+          ],
+          "outside_typical_range": true
+        },
+        {
+          "tag": "2_LT_002_PV",
+          "stage": "2",
+          "instrument_name": "level transmitter",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 6.688164,
+          "error_vs_normal_p99_peak": 7.130411,
+          "actual_at_peak": 77.295621,
+          "expected_at_peak": 72.052321,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            68.849255,
+            81.671542
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2_PIT_002_PV",
+          "stage": "2",
+          "instrument_name": "pressure transmitter",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 5.39308,
+          "error_vs_normal_p99_peak": 5.478135,
+          "actual_at_peak": 62.732001,
+          "expected_at_peak": 78.917584,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            63.781121,
+            95.788619
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2_DPIT_001_PV",
+          "stage": "2",
+          "instrument_name": "differential pressure transmitter",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 5.234614,
+          "error_vs_normal_p99_peak": 5.311209,
+          "actual_at_peak": 2059.526045,
+          "expected_at_peak": 2337.485787,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            2062.910682,
+            2619.328883
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "1_LT_001_PV",
+          "stage": "1",
+          "instrument_name": "level transmitter",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 1.984832,
+          "error_vs_normal_p99_peak": 1.986803,
+          "actual_at_peak": 46.59193,
+          "expected_at_peak": 59.753384,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            40.392428,
+            70.113364
+          ],
+          "outside_typical_range": false
+        }
+      ],
+      "stage_summary": [
+        {
+          "stage": "2A",
+          "mean_error_vs_normal_p99": 0.647928,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2",
+          "mean_error_vs_normal_p99": 0.600559,
+          "sensors_over_10x": 1
+        },
+        {
+          "stage": "1",
+          "mean_error_vs_normal_p99": 0.372307,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2B",
+          "mean_error_vs_normal_p99": 0.167311,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "3",
+          "mean_error_vs_normal_p99": 0.14066,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "plant",
+          "mean_error_vs_normal_p99": 0.08215,
+          "sensors_over_10x": 0
+        }
+      ],
+      "actuator_changes": [
+        {
+          "timestamp": "2017-10-10 11:17:30",
+          "tag": "1_P_005_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-10 11:17:30",
+          "tag": "2_MV_003_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-10 11:18:40",
+          "tag": "2_MV_401_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 11:19:00",
+          "tag": "2_MV_401_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-10 11:20:20",
+          "tag": "2_MV_401_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 11:20:20",
+          "tag": "2_MV_501_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 11:20:40",
+          "tag": "2_MV_401_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-10 11:20:40",
+          "tag": "2_MV_501_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        }
+      ],
+      "possible_sensor_fault": {
+        "flag": false,
+        "sensor": null,
+        "share_of_error": 0.254087,
+        "note": "heuristic: one sensor dominates the error while far outside its training range"
+      }
+    },
+    "ground_truth_overlay": {
+      "labelled_attack_window_fraction": 1.0,
+      "matched_attacks": [
+        {
+          "attack": "A3",
+          "official_id": null,
+          "description": null,
+          "attack_start": "2017-10-10 10:55:03",
+          "attack_end": "2017-10-10 11:24:04",
+          "overlap_ratio_of_alert": 1.0,
+          "overlap_ratio_of_attack": 0.172315
+        }
+      ]
+    }
+  },
+  {
+    "alert_id": 3,
+    "llm_context": {
+      "detector": "lstm_ae_unsupervised_v3",
+      "start_timestamp": "2017-10-10 11:25:40",
+      "end_timestamp": "2017-10-10 12:07:30",
+      "duration_s": 2520.0,
+      "window_count": 252,
+      "alerted_window_count": 252,
+      "peak_timestamp": "2017-10-10 11:33:50",
+      "peak_score": 43.875068,
+      "peak_severity": 3.21257,
+      "mean_severity": 2.200029,
+      "top_sensors": [
+        {
+          "tag": "2_LS_301_AL",
+          "stage": "2",
+          "instrument_name": "level switch",
+          "signal_name": "low-level alarm",
+          "kind": "discrete",
+          "error_vs_normal_p99_mean": 358.826327,
+          "error_vs_normal_p99_peak": 0.000189,
+          "actual_at_peak": 0.0,
+          "expected_at_peak": 0.0,
+          "actual_state": "NORMAL",
+          "expected_state": "NORMAL",
+          "training_states": [
+            "NORMAL",
+            "ALARM"
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2_LT_002_PV",
+          "stage": "2",
+          "instrument_name": "level transmitter",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 34.752518,
+          "error_vs_normal_p99_peak": 38.59185,
+          "actual_at_peak": 26.18496,
+          "expected_at_peak": 70.294986,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            68.849255,
+            81.671542
+          ],
+          "outside_typical_range": true
+        },
+        {
+          "tag": "2_PIT_001_PV",
+          "stage": "2",
+          "instrument_name": "pressure transmitter",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 10.24554,
+          "error_vs_normal_p99_peak": 16.806882,
+          "actual_at_peak": 134.151193,
+          "expected_at_peak": 150.205883,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            147.52916,
+            155.583537
+          ],
+          "outside_typical_range": true
+        },
+        {
+          "tag": "2_FIT_002_PV",
+          "stage": "2",
+          "instrument_name": "flow transmitter",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 6.105767,
+          "error_vs_normal_p99_peak": 11.634737,
+          "actual_at_peak": 0.138945,
+          "expected_at_peak": 0.966033,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            0.0,
+            0.80997
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2_FIT_001_PV",
+          "stage": "2",
+          "instrument_name": "flow transmitter",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 4.836448,
+          "error_vs_normal_p99_peak": 7.271778,
+          "actual_at_peak": 2.249836,
+          "expected_at_peak": 2.112529,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            0.0,
+            2.281996
+          ],
+          "outside_typical_range": false
+        }
+      ],
+      "stage_summary": [
+        {
+          "stage": "2",
+          "mean_error_vs_normal_p99": 7.657264,
+          "sensors_over_10x": 3
+        },
+        {
+          "stage": "plant",
+          "mean_error_vs_normal_p99": 0.972973,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "1",
+          "mean_error_vs_normal_p99": 0.715034,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2A",
+          "mean_error_vs_normal_p99": 0.449621,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "3",
+          "mean_error_vs_normal_p99": 0.390882,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2B",
+          "mean_error_vs_normal_p99": 0.245151,
+          "sensors_over_10x": 0
+        }
+      ],
+      "actuator_changes": [
+        {
+          "timestamp": "2017-10-10 11:24:10",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-10 11:24:10",
+          "tag": "2_MV_003_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 11:24:50",
+          "tag": "2_MV_401_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 11:24:50",
+          "tag": "2_MV_501_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 11:25:10",
+          "tag": "2_MV_401_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-10 11:25:10",
+          "tag": "2_MV_501_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-10 11:26:20",
+          "tag": "2_MV_301_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-10 11:27:20",
+          "tag": "1_P_005_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-10 11:27:20",
+          "tag": "2_MV_003_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-10 11:27:20",
+          "tag": "2_MV_401_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 11:27:20",
+          "tag": "2_MV_501_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 11:27:40",
+          "tag": "2_MV_401_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-10 11:27:40",
+          "tag": "2_MV_501_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-10 11:28:10",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-10 11:28:10",
+          "tag": "2_MV_003_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 11:30:20",
+          "tag": "1_P_005_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-10 11:30:20",
+          "tag": "2_MV_003_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-10 11:30:40",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-10 11:30:40",
+          "tag": "2_MV_003_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 11:30:50",
+          "tag": "2_MV_006_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-10 11:30:50",
+          "tag": "2_P_003_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-10 11:32:40",
+          "tag": "1_P_005_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-10 11:32:40",
+          "tag": "2_MV_003_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-10 11:32:50",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-10 11:32:50",
+          "tag": "2_MV_003_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 11:34:50",
+          "tag": "1_P_005_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-10 11:34:50",
+          "tag": "2_MV_003_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-10 11:35:10",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-10 11:35:10",
+          "tag": "2_MV_003_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 11:37:10",
+          "tag": "1_P_005_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-10 11:37:10",
+          "tag": "2_MV_003_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-10 11:37:30",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-10 11:37:30",
+          "tag": "2_MV_003_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 11:39:00",
+          "tag": "1_P_005_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-10 11:39:00",
+          "tag": "2_MV_003_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-10 11:39:10",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-10 11:39:10",
+          "tag": "2_MV_003_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 11:40:30",
+          "tag": "2_MV_006_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 11:41:00",
+          "tag": "1_P_005_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-10 11:41:00",
+          "tag": "2_MV_003_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-10 11:41:20",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-10 11:41:20",
+          "tag": "2_MV_003_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 11:44:30",
+          "tag": "2_P_003_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-10 11:45:00",
+          "tag": "1_P_005_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-10 11:45:00",
+          "tag": "2_MV_003_STATUS",
+          "from": "OPEN",
+          "to": "MOVING"
+        },
+        {
+          "timestamp": "2017-10-10 11:45:10",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-10 11:45:10",
+          "tag": "2_MV_003_STATUS",
+          "from": "MOVING",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 11:46:10",
+          "tag": "2_MV_401_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 11:46:50",
+          "tag": "1_P_005_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-10 11:46:50",
+          "tag": "2_MV_003_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-10 11:47:00",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-10 11:47:00",
+          "tag": "2_MV_003_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 11:50:00",
+          "tag": "1_P_005_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-10 11:50:00",
+          "tag": "2_MV_003_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-10 11:50:10",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-10 11:50:10",
+          "tag": "2_MV_003_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 11:51:40",
+          "tag": "1_P_005_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-10 11:51:40",
+          "tag": "2_MV_003_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-10 11:51:50",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-10 11:51:50",
+          "tag": "2_MV_003_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 11:52:40",
+          "tag": "2_MV_501_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 11:53:00",
+          "tag": "2_MV_501_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-10 11:53:40",
+          "tag": "1_P_005_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-10 11:53:40",
+          "tag": "2_MV_003_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-10 11:53:50",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-10 11:53:50",
+          "tag": "2_MV_003_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 11:56:00",
+          "tag": "1_P_005_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-10 11:56:00",
+          "tag": "2_MV_003_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-10 11:56:10",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-10 11:56:10",
+          "tag": "2_MV_003_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 11:56:20",
+          "tag": "2_MV_501_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 11:57:50",
+          "tag": "1_P_005_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-10 11:57:50",
+          "tag": "2_MV_003_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-10 11:58:00",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-10 11:58:00",
+          "tag": "2_MV_003_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 11:59:40",
+          "tag": "2_MV_101_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 12:00:00",
+          "tag": "1_P_005_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-10 12:00:00",
+          "tag": "2_MV_003_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-10 12:00:10",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-10 12:00:10",
+          "tag": "2_MV_003_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 12:02:10",
+          "tag": "1_P_005_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-10 12:02:10",
+          "tag": "2_MV_003_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-10 12:02:30",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-10 12:02:30",
+          "tag": "2_MV_003_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 12:04:30",
+          "tag": "1_P_005_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-10 12:04:30",
+          "tag": "2_MV_003_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-10 12:04:40",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-10 12:04:40",
+          "tag": "2_MV_003_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 12:07:00",
+          "tag": "1_P_005_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-10 12:07:00",
+          "tag": "2_MV_003_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-10 12:07:10",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-10 12:07:10",
+          "tag": "2_MV_003_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        }
+      ],
+      "possible_sensor_fault": {
+        "flag": false,
+        "sensor": null,
+        "share_of_error": 0.179014,
+        "note": "heuristic: one sensor dominates the error while far outside its training range"
+      }
+    },
+    "ground_truth_overlay": {
+      "labelled_attack_window_fraction": 0.456349,
+      "matched_attacks": [
+        {
+          "attack": "A3",
+          "official_id": null,
+          "description": null,
+          "attack_start": "2017-10-10 10:55:03",
+          "attack_end": "2017-10-10 11:24:04",
+          "overlap_ratio_of_alert": 0.034815,
+          "overlap_ratio_of_attack": 0.053992
+        },
+        {
+          "attack": "A4",
+          "official_id": null,
+          "description": null,
+          "attack_start": "2017-10-10 11:30:43",
+          "attack_end": "2017-10-10 11:44:54",
+          "overlap_ratio_of_alert": 0.315185,
+          "overlap_ratio_of_attack": 1.0
+        }
+      ]
+    }
+  },
+  {
+    "alert_id": 4,
+    "llm_context": {
+      "detector": "lstm_ae_unsupervised_v3",
+      "start_timestamp": "2017-10-10 13:16:00",
+      "end_timestamp": "2017-10-10 13:42:00",
+      "duration_s": 1570.0,
+      "window_count": 157,
+      "alerted_window_count": 157,
+      "peak_timestamp": "2017-10-10 13:22:20",
+      "peak_score": 26.889248,
+      "peak_severity": 1.968854,
+      "mean_severity": 1.810787,
+      "top_sensors": [
+        {
+          "tag": "2_PIC_003_CO",
+          "stage": "2",
+          "instrument_name": "pressure indicator controller",
+          "signal_name": "controller output",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 30.491003,
+          "error_vs_normal_p99_peak": 33.414414,
+          "actual_at_peak": 19.3519,
+          "expected_at_peak": 47.540281,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            22.071097,
+            50.0
+          ],
+          "outside_typical_range": true
+        },
+        {
+          "tag": "2_PIT_003_PV",
+          "stage": "2",
+          "instrument_name": "pressure transmitter",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 10.756401,
+          "error_vs_normal_p99_peak": 11.625436,
+          "actual_at_peak": 1.01134,
+          "expected_at_peak": -0.009985,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            0.014327,
+            1.704067
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2_PIC_003_PV",
+          "stage": "2",
+          "instrument_name": "pressure indicator controller",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 10.526444,
+          "error_vs_normal_p99_peak": 11.378071,
+          "actual_at_peak": 1.01134,
+          "expected_at_peak": -0.009027,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            0.014329,
+            1.703723
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2A_AIT_004_PV",
+          "stage": "2A",
+          "instrument_name": "analyser (water quality)",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 1.373567,
+          "error_vs_normal_p99_peak": 1.376331,
+          "actual_at_peak": 468.941009,
+          "expected_at_peak": 478.166619,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            476.167727,
+            501.348872
+          ],
+          "outside_typical_range": true
+        },
+        {
+          "tag": "1_AIT_003_PV",
+          "stage": "1",
+          "instrument_name": "analyser (water quality)",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 0.821255,
+          "error_vs_normal_p99_peak": 0.811549,
+          "actual_at_peak": 11.94655,
+          "expected_at_peak": 11.64061,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            11.428683,
+            11.894
+          ],
+          "outside_typical_range": true
+        }
+      ],
+      "stage_summary": [
+        {
+          "stage": "2",
+          "mean_error_vs_normal_p99": 0.933546,
+          "sensors_over_10x": 3
+        },
+        {
+          "stage": "2A",
+          "mean_error_vs_normal_p99": 0.475901,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "1",
+          "mean_error_vs_normal_p99": 0.379635,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "3",
+          "mean_error_vs_normal_p99": 0.269925,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2B",
+          "mean_error_vs_normal_p99": 0.155695,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "plant",
+          "mean_error_vs_normal_p99": 0.032061,
+          "sensors_over_10x": 0
+        }
+      ],
+      "actuator_changes": [
+        {
+          "timestamp": "2017-10-10 13:14:10",
+          "tag": "2_MV_601_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 13:14:10",
+          "tag": "2_P_003_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-10 13:14:30",
+          "tag": "2_MV_006_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        }
+      ],
+      "possible_sensor_fault": {
+        "flag": false,
+        "sensor": null,
+        "share_of_error": 0.170227,
+        "note": "heuristic: one sensor dominates the error while far outside its training range"
+      }
+    },
+    "ground_truth_overlay": {
+      "labelled_attack_window_fraction": 0.101911,
+      "matched_attacks": [
+        {
+          "attack": "A5",
+          "official_id": null,
+          "description": null,
+          "attack_start": "2017-10-10 13:39:33",
+          "attack_end": "2017-10-10 13:50:44",
+          "overlap_ratio_of_alert": 0.084,
+          "overlap_ratio_of_attack": 0.219076
+        }
+      ]
+    }
+  },
+  {
+    "alert_id": 5,
+    "llm_context": {
+      "detector": "lstm_ae_unsupervised_v3",
+      "start_timestamp": "2017-10-10 19:36:40",
+      "end_timestamp": "2017-10-10 19:37:30",
+      "duration_s": 60.0,
+      "window_count": 6,
+      "alerted_window_count": 6,
+      "peak_timestamp": "2017-10-10 19:37:20",
+      "peak_score": 15.124867,
+      "peak_severity": 1.107456,
+      "mean_severity": 1.058925,
+      "top_sensors": [
+        {
+          "tag": "1_FIT_001_PV",
+          "stage": "1",
+          "instrument_name": "flow transmitter",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 4.518332,
+          "error_vs_normal_p99_peak": 4.487907,
+          "actual_at_peak": 0.001036,
+          "expected_at_peak": 1.895735,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            0.001014,
+            1.97114
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "1_MV_001_STATUS",
+          "stage": "1",
+          "instrument_name": "motorised valve",
+          "signal_name": "state",
+          "kind": "discrete",
+          "error_vs_normal_p99_mean": 4.206659,
+          "error_vs_normal_p99_peak": 4.16893,
+          "actual_at_peak": 1.0,
+          "expected_at_peak": 2.0,
+          "actual_state": "CLOSED",
+          "expected_state": "OPEN",
+          "training_states": [
+            "MOVING",
+            "CLOSED",
+            "OPEN"
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "3_AIT_002_PV",
+          "stage": "3",
+          "instrument_name": "analyser (water quality)",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 3.903661,
+          "error_vs_normal_p99_peak": 0.088467,
+          "actual_at_peak": 8279.099576,
+          "expected_at_peak": 8254.999666,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            -0.000359,
+            8279.099576
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "1_P_001_STATUS",
+          "stage": "1",
+          "instrument_name": "pump",
+          "signal_name": "state",
+          "kind": "discrete",
+          "error_vs_normal_p99_mean": 3.656269,
+          "error_vs_normal_p99_peak": 3.661477,
+          "actual_at_peak": 1.0,
+          "expected_at_peak": 2.0,
+          "actual_state": "OFF",
+          "expected_state": "ON",
+          "training_states": [
+            "OFF",
+            "ON"
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "1_P_003_STATUS",
+          "stage": "1",
+          "instrument_name": "pump",
+          "signal_name": "state",
+          "kind": "discrete",
+          "error_vs_normal_p99_mean": 3.653155,
+          "error_vs_normal_p99_peak": 3.65829,
+          "actual_at_peak": 1.0,
+          "expected_at_peak": 2.0,
+          "actual_state": "OFF",
+          "expected_state": "ON",
+          "training_states": [
+            "OFF",
+            "ON"
+          ],
+          "outside_typical_range": false
+        }
+      ],
+      "stage_summary": [
+        {
+          "stage": "1",
+          "mean_error_vs_normal_p99": 1.765207,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2B",
+          "mean_error_vs_normal_p99": 0.948034,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "3",
+          "mean_error_vs_normal_p99": 0.800034,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2A",
+          "mean_error_vs_normal_p99": 0.474983,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2",
+          "mean_error_vs_normal_p99": 0.034378,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "plant",
+          "mean_error_vs_normal_p99": 0.018435,
+          "sensors_over_10x": 0
+        }
+      ],
+      "actuator_changes": [],
+      "possible_sensor_fault": {
+        "flag": false,
+        "sensor": null,
+        "share_of_error": 0.220656,
+        "note": "heuristic: one sensor dominates the error while far outside its training range"
+      }
+    },
+    "ground_truth_overlay": {
+      "labelled_attack_window_fraction": 0.0,
+      "matched_attacks": []
+    }
+  },
+  {
+    "alert_id": 6,
+    "llm_context": {
+      "detector": "lstm_ae_unsupervised_v3",
+      "start_timestamp": "2017-10-10 19:41:50",
+      "end_timestamp": "2017-10-10 19:44:40",
+      "duration_s": 180.0,
+      "window_count": 18,
+      "alerted_window_count": 18,
+      "peak_timestamp": "2017-10-10 19:42:50",
+      "peak_score": 29.237839,
+      "peak_severity": 2.14082,
+      "mean_severity": 1.78524,
+      "top_sensors": [
+        {
+          "tag": "3_AIT_002_PV",
+          "stage": "3",
+          "instrument_name": "analyser (water quality)",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 11.995784,
+          "error_vs_normal_p99_peak": 15.701184,
+          "actual_at_peak": 8279.099576,
+          "expected_at_peak": 7522.378866,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            -0.000359,
+            8279.099576
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "1_FIT_001_PV",
+          "stage": "1",
+          "instrument_name": "flow transmitter",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 4.384641,
+          "error_vs_normal_p99_peak": 4.536332,
+          "actual_at_peak": 0.001181,
+          "expected_at_peak": 1.918551,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            0.001014,
+            1.97114
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "1_MV_001_STATUS",
+          "stage": "1",
+          "instrument_name": "motorised valve",
+          "signal_name": "state",
+          "kind": "discrete",
+          "error_vs_normal_p99_mean": 4.103653,
+          "error_vs_normal_p99_peak": 4.259394,
+          "actual_at_peak": 1.0,
+          "expected_at_peak": 2.0,
+          "actual_state": "CLOSED",
+          "expected_state": "OPEN",
+          "training_states": [
+            "MOVING",
+            "CLOSED",
+            "OPEN"
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2B_AIT_002_PV",
+          "stage": "2B",
+          "instrument_name": "analyser (water quality)",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 3.679038,
+          "error_vs_normal_p99_peak": 4.213978,
+          "actual_at_peak": 8122.446268,
+          "expected_at_peak": 9.248452,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            8.775609,
+            9.390493
+          ],
+          "outside_typical_range": true
+        },
+        {
+          "tag": "1_P_001_STATUS",
+          "stage": "1",
+          "instrument_name": "pump",
+          "signal_name": "state",
+          "kind": "discrete",
+          "error_vs_normal_p99_mean": 3.624465,
+          "error_vs_normal_p99_peak": 3.608103,
+          "actual_at_peak": 1.0,
+          "expected_at_peak": 2.0,
+          "actual_state": "OFF",
+          "expected_state": "ON",
+          "training_states": [
+            "OFF",
+            "ON"
+          ],
+          "outside_typical_range": false
+        }
+      ],
+      "stage_summary": [
+        {
+          "stage": "3",
+          "mean_error_vs_normal_p99": 2.058397,
+          "sensors_over_10x": 1
+        },
+        {
+          "stage": "1",
+          "mean_error_vs_normal_p99": 1.733935,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2B",
+          "mean_error_vs_normal_p99": 1.034979,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2A",
+          "mean_error_vs_normal_p99": 0.30594,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "plant",
+          "mean_error_vs_normal_p99": 0.140246,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2",
+          "mean_error_vs_normal_p99": 0.123254,
+          "sensors_over_10x": 0
+        }
+      ],
+      "actuator_changes": [
+        {
+          "timestamp": "2017-10-10 19:39:30",
+          "tag": "2_MV_006_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 19:39:30",
+          "tag": "2_P_003_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-10 19:40:10",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-10 19:40:10",
+          "tag": "2_MV_003_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 19:40:40",
+          "tag": "2_MV_006_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-10 19:40:40",
+          "tag": "2_P_003_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-10 19:44:20",
+          "tag": "2_MV_003_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-10 19:44:30",
+          "tag": "1_P_005_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        }
+      ],
+      "possible_sensor_fault": {
+        "flag": false,
+        "sensor": null,
+        "share_of_error": 0.235501,
+        "note": "heuristic: one sensor dominates the error while far outside its training range"
+      }
+    },
+    "ground_truth_overlay": {
+      "labelled_attack_window_fraction": 0.0,
+      "matched_attacks": []
+    }
+  },
+  {
+    "alert_id": 7,
+    "llm_context": {
+      "detector": "lstm_ae_unsupervised_v3",
+      "start_timestamp": "2017-10-10 19:54:10",
+      "end_timestamp": "2017-10-10 19:54:30",
+      "duration_s": 30.0,
+      "window_count": 3,
+      "alerted_window_count": 3,
+      "peak_timestamp": "2017-10-10 19:54:20",
+      "peak_score": 15.770368,
+      "peak_severity": 1.15472,
+      "mean_severity": 1.154134,
+      "top_sensors": [
+        {
+          "tag": "1_FIT_001_PV",
+          "stage": "1",
+          "instrument_name": "flow transmitter",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 4.517463,
+          "error_vs_normal_p99_peak": 4.518047,
+          "actual_at_peak": 0.001112,
+          "expected_at_peak": 1.910453,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            0.001014,
+            1.97114
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "1_MV_001_STATUS",
+          "stage": "1",
+          "instrument_name": "motorised valve",
+          "signal_name": "state",
+          "kind": "discrete",
+          "error_vs_normal_p99_mean": 4.178943,
+          "error_vs_normal_p99_peak": 4.180509,
+          "actual_at_peak": 1.0,
+          "expected_at_peak": 2.0,
+          "actual_state": "CLOSED",
+          "expected_state": "OPEN",
+          "training_states": [
+            "MOVING",
+            "CLOSED",
+            "OPEN"
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "1_P_001_STATUS",
+          "stage": "1",
+          "instrument_name": "pump",
+          "signal_name": "state",
+          "kind": "discrete",
+          "error_vs_normal_p99_mean": 3.661982,
+          "error_vs_normal_p99_peak": 3.661986,
+          "actual_at_peak": 1.0,
+          "expected_at_peak": 2.0,
+          "actual_state": "OFF",
+          "expected_state": "ON",
+          "training_states": [
+            "OFF",
+            "ON"
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "1_P_003_STATUS",
+          "stage": "1",
+          "instrument_name": "pump",
+          "signal_name": "state",
+          "kind": "discrete",
+          "error_vs_normal_p99_mean": 3.658806,
+          "error_vs_normal_p99_peak": 3.65881,
+          "actual_at_peak": 1.0,
+          "expected_at_peak": 2.0,
+          "actual_state": "OFF",
+          "expected_state": "ON",
+          "training_states": [
+            "OFF",
+            "ON"
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2B_AIT_002_PV",
+          "stage": "2B",
+          "instrument_name": "analyser (water quality)",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 2.212498,
+          "error_vs_normal_p99_peak": 2.036146,
+          "actual_at_peak": 8106.747947,
+          "expected_at_peak": 9.388183,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            8.775609,
+            9.390493
+          ],
+          "outside_typical_range": true
+        }
+      ],
+      "stage_summary": [
+        {
+          "stage": "1",
+          "mean_error_vs_normal_p99": 1.639598,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2B",
+          "mean_error_vs_normal_p99": 0.845418,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2A",
+          "mean_error_vs_normal_p99": 0.525502,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "3",
+          "mean_error_vs_normal_p99": 0.147253,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "plant",
+          "mean_error_vs_normal_p99": 0.129164,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2",
+          "mean_error_vs_normal_p99": 0.020418,
+          "sensors_over_10x": 0
+        }
+      ],
+      "actuator_changes": [
+        {
+          "timestamp": "2017-10-10 19:50:40",
+          "tag": "2_MV_006_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-10 19:50:40",
+          "tag": "2_P_003_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-10 19:50:50",
+          "tag": "2_MV_006_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-10 19:50:50",
+          "tag": "2_P_003_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        }
+      ],
+      "possible_sensor_fault": {
+        "flag": false,
+        "sensor": null,
+        "share_of_error": 0.189816,
+        "note": "heuristic: one sensor dominates the error while far outside its training range"
+      }
+    },
+    "ground_truth_overlay": {
+      "labelled_attack_window_fraction": 0.0,
+      "matched_attacks": []
+    }
+  },
+  {
+    "alert_id": 8,
+    "llm_context": {
+      "detector": "lstm_ae_unsupervised_v3",
+      "start_timestamp": "2017-10-11 02:58:30",
+      "end_timestamp": "2017-10-11 02:59:30",
+      "duration_s": 70.0,
+      "window_count": 7,
+      "alerted_window_count": 7,
+      "peak_timestamp": "2017-10-11 02:58:50",
+      "peak_score": 18.254357,
+      "peak_severity": 1.3366,
+      "mean_severity": 1.161109,
+      "top_sensors": [
+        {
+          "tag": "3_AIT_002_PV",
+          "stage": "3",
+          "instrument_name": "analyser (water quality)",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 9.42082,
+          "error_vs_normal_p99_peak": 10.45946,
+          "actual_at_peak": 8279.099576,
+          "expected_at_peak": 8074.180785,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            -0.000359,
+            8279.099576
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2B_AIT_002_PV",
+          "stage": "2B",
+          "instrument_name": "analyser (water quality)",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 1.849357,
+          "error_vs_normal_p99_peak": 1.811941,
+          "actual_at_peak": 8108.854676,
+          "expected_at_peak": 9.410968,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            8.775609,
+            9.390493
+          ],
+          "outside_typical_range": true
+        },
+        {
+          "tag": "2_P_004_SPEED",
+          "stage": "2",
+          "instrument_name": "pump",
+          "signal_name": "speed",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 1.144818,
+          "error_vs_normal_p99_peak": 1.149894,
+          "actual_at_peak": 0.035844,
+          "expected_at_peak": 0.030953,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            -0.010098,
+            0.0377
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2A_AIT_001_PV",
+          "stage": "2A",
+          "instrument_name": "analyser (water quality)",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 0.991108,
+          "error_vs_normal_p99_peak": 0.984301,
+          "actual_at_peak": 0.18457,
+          "expected_at_peak": 0.160698,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            0.15625,
+            0.208008
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "1_AIT_001_PV",
+          "stage": "1",
+          "instrument_name": "analyser (water quality)",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 0.85686,
+          "error_vs_normal_p99_peak": 0.863053,
+          "actual_at_peak": 180.567097,
+          "expected_at_peak": 160.233957,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            152.816865,
+            208.982642
+          ],
+          "outside_typical_range": false
+        }
+      ],
+      "stage_summary": [
+        {
+          "stage": "3",
+          "mean_error_vs_normal_p99": 1.612485,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2B",
+          "mean_error_vs_normal_p99": 0.837317,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2A",
+          "mean_error_vs_normal_p99": 0.489448,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "plant",
+          "mean_error_vs_normal_p99": 0.218693,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "1",
+          "mean_error_vs_normal_p99": 0.198546,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2",
+          "mean_error_vs_normal_p99": 0.135432,
+          "sensors_over_10x": 0
+        }
+      ],
+      "actuator_changes": [
+        {
+          "timestamp": "2017-10-11 02:55:50",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 02:55:50",
+          "tag": "2_MV_003_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 02:57:10",
+          "tag": "2_MV_006_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 02:57:10",
+          "tag": "2_P_003_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 02:58:20",
+          "tag": "2_MV_006_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 02:58:20",
+          "tag": "2_P_003_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        }
+      ],
+      "possible_sensor_fault": {
+        "flag": false,
+        "sensor": null,
+        "share_of_error": 0.203662,
+        "note": "heuristic: one sensor dominates the error while far outside its training range"
+      }
+    },
+    "ground_truth_overlay": {
+      "labelled_attack_window_fraction": 0.0,
+      "matched_attacks": []
+    }
+  },
+  {
+    "alert_id": 9,
+    "llm_context": {
+      "detector": "lstm_ae_unsupervised_v3",
+      "start_timestamp": "2017-10-11 03:22:40",
+      "end_timestamp": "2017-10-11 03:23:30",
+      "duration_s": 60.0,
+      "window_count": 6,
+      "alerted_window_count": 6,
+      "peak_timestamp": "2017-10-11 03:23:10",
+      "peak_score": 21.395044,
+      "peak_severity": 1.566564,
+      "mean_severity": 1.335218,
+      "top_sensors": [
+        {
+          "tag": "3_AIT_002_PV",
+          "stage": "3",
+          "instrument_name": "analyser (water quality)",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 10.635598,
+          "error_vs_normal_p99_peak": 15.18948,
+          "actual_at_peak": 8279.099576,
+          "expected_at_peak": 573.648868,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            -0.000359,
+            8279.099576
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2B_AIT_002_PV",
+          "stage": "2B",
+          "instrument_name": "analyser (water quality)",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 2.121055,
+          "error_vs_normal_p99_peak": 2.00853,
+          "actual_at_peak": 8108.346251,
+          "expected_at_peak": 9.400926,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            8.775609,
+            9.390493
+          ],
+          "outside_typical_range": true
+        },
+        {
+          "tag": "1_LT_001_PV",
+          "stage": "1",
+          "instrument_name": "level transmitter",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 1.541787,
+          "error_vs_normal_p99_peak": 1.432833,
+          "actual_at_peak": 57.78912,
+          "expected_at_peak": 65.907441,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            40.392428,
+            70.113364
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2A_AIT_001_PV",
+          "stage": "2A",
+          "instrument_name": "analyser (water quality)",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 1.08842,
+          "error_vs_normal_p99_peak": 1.073002,
+          "actual_at_peak": 0.18457,
+          "expected_at_peak": 0.160095,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            0.15625,
+            0.208008
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "1_MV_004_STATUS",
+          "stage": "1",
+          "instrument_name": "motorised valve",
+          "signal_name": "state",
+          "kind": "discrete",
+          "error_vs_normal_p99_mean": 1.050165,
+          "error_vs_normal_p99_peak": 0.968486,
+          "actual_at_peak": 1.0,
+          "expected_at_peak": 1.0,
+          "actual_state": "CLOSED",
+          "expected_state": "CLOSED",
+          "training_states": [
+            "MOVING",
+            "CLOSED",
+            "OPEN"
+          ],
+          "outside_typical_range": false
+        }
+      ],
+      "stage_summary": [
+        {
+          "stage": "3",
+          "mean_error_vs_normal_p99": 1.824099,
+          "sensors_over_10x": 1
+        },
+        {
+          "stage": "2B",
+          "mean_error_vs_normal_p99": 0.915164,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "1",
+          "mean_error_vs_normal_p99": 0.723165,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2A",
+          "mean_error_vs_normal_p99": 0.554112,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "plant",
+          "mean_error_vs_normal_p99": 0.264101,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2",
+          "mean_error_vs_normal_p99": 0.105037,
+          "sensors_over_10x": 0
+        }
+      ],
+      "actuator_changes": [
+        {
+          "timestamp": "2017-10-11 03:19:40",
+          "tag": "2_MV_006_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 03:19:40",
+          "tag": "2_P_003_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 03:21:10",
+          "tag": "2_MV_006_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 03:21:10",
+          "tag": "2_P_003_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-11 03:21:30",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 03:21:30",
+          "tag": "2_MV_003_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 03:22:00",
+          "tag": "1_MV_004_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        }
+      ],
+      "possible_sensor_fault": {
+        "flag": false,
+        "sensor": null,
+        "share_of_error": 0.183952,
+        "note": "heuristic: one sensor dominates the error while far outside its training range"
+      }
+    },
+    "ground_truth_overlay": {
+      "labelled_attack_window_fraction": 0.0,
+      "matched_attacks": []
+    }
+  },
+  {
+    "alert_id": 10,
+    "llm_context": {
+      "detector": "lstm_ae_unsupervised_v3",
+      "start_timestamp": "2017-10-11 03:32:20",
+      "end_timestamp": "2017-10-11 03:35:10",
+      "duration_s": 180.0,
+      "window_count": 18,
+      "alerted_window_count": 18,
+      "peak_timestamp": "2017-10-11 03:34:20",
+      "peak_score": 26.259785,
+      "peak_severity": 1.922764,
+      "mean_severity": 1.578409,
+      "top_sensors": [
+        {
+          "tag": "3_AIT_002_PV",
+          "stage": "3",
+          "instrument_name": "analyser (water quality)",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 12.045002,
+          "error_vs_normal_p99_peak": 16.236796,
+          "actual_at_peak": 8279.099576,
+          "expected_at_peak": 1215.895969,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            -0.000359,
+            8279.099576
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "1_LT_001_PV",
+          "stage": "1",
+          "instrument_name": "level transmitter",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 3.76177,
+          "error_vs_normal_p99_peak": 3.361221,
+          "actual_at_peak": 55.806059,
+          "expected_at_peak": 66.933889,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            40.392428,
+            70.113364
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "1_FIT_001_PV",
+          "stage": "1",
+          "instrument_name": "flow transmitter",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 3.181208,
+          "error_vs_normal_p99_peak": 3.294843,
+          "actual_at_peak": 0.001018,
+          "expected_at_peak": 0.116609,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            0.001014,
+            1.97114
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "1_MV_001_STATUS",
+          "stage": "1",
+          "instrument_name": "motorised valve",
+          "signal_name": "state",
+          "kind": "discrete",
+          "error_vs_normal_p99_mean": 2.953858,
+          "error_vs_normal_p99_peak": 3.063606,
+          "actual_at_peak": 1.0,
+          "expected_at_peak": 1.0,
+          "actual_state": "CLOSED",
+          "expected_state": "CLOSED",
+          "training_states": [
+            "MOVING",
+            "CLOSED",
+            "OPEN"
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "1_P_001_STATUS",
+          "stage": "1",
+          "instrument_name": "pump",
+          "signal_name": "state",
+          "kind": "discrete",
+          "error_vs_normal_p99_mean": 2.843798,
+          "error_vs_normal_p99_peak": 2.943552,
+          "actual_at_peak": 1.0,
+          "expected_at_peak": 1.0,
+          "actual_state": "OFF",
+          "expected_state": "OFF",
+          "training_states": [
+            "OFF",
+            "ON"
+          ],
+          "outside_typical_range": false
+        }
+      ],
+      "stage_summary": [
+        {
+          "stage": "3",
+          "mean_error_vs_normal_p99": 2.042547,
+          "sensors_over_10x": 1
+        },
+        {
+          "stage": "1",
+          "mean_error_vs_normal_p99": 1.451709,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2B",
+          "mean_error_vs_normal_p99": 0.912876,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2A",
+          "mean_error_vs_normal_p99": 0.618042,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "plant",
+          "mean_error_vs_normal_p99": 0.183231,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2",
+          "mean_error_vs_normal_p99": 0.127272,
+          "sensors_over_10x": 0
+        }
+      ],
+      "actuator_changes": [
+        {
+          "timestamp": "2017-10-11 03:31:00",
+          "tag": "2_MV_006_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 03:31:00",
+          "tag": "2_P_003_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 03:32:20",
+          "tag": "2_MV_006_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 03:32:20",
+          "tag": "2_P_003_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-11 03:35:10",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 03:35:10",
+          "tag": "2_MV_003_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        }
+      ],
+      "possible_sensor_fault": {
+        "flag": false,
+        "sensor": null,
+        "share_of_error": 0.157671,
+        "note": "heuristic: one sensor dominates the error while far outside its training range"
+      }
+    },
+    "ground_truth_overlay": {
+      "labelled_attack_window_fraction": 0.0,
+      "matched_attacks": []
+    }
+  },
+  {
+    "alert_id": 11,
+    "llm_context": {
+      "detector": "lstm_ae_unsupervised_v3",
+      "start_timestamp": "2017-10-11 03:43:20",
+      "end_timestamp": "2017-10-11 03:46:20",
+      "duration_s": 190.0,
+      "window_count": 19,
+      "alerted_window_count": 19,
+      "peak_timestamp": "2017-10-11 03:45:40",
+      "peak_score": 27.666753,
+      "peak_severity": 2.025784,
+      "mean_severity": 1.743686,
+      "top_sensors": [
+        {
+          "tag": "3_AIT_002_PV",
+          "stage": "3",
+          "instrument_name": "analyser (water quality)",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 12.549799,
+          "error_vs_normal_p99_peak": 16.913347,
+          "actual_at_peak": 8279.099576,
+          "expected_at_peak": -76.322697,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            -0.000359,
+            8279.099576
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "1_LT_001_PV",
+          "stage": "1",
+          "instrument_name": "level transmitter",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 5.114679,
+          "error_vs_normal_p99_peak": 4.545961,
+          "actual_at_peak": 46.631959,
+          "expected_at_peak": 60.459606,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            40.392428,
+            70.113364
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "1_FIT_001_PV",
+          "stage": "1",
+          "instrument_name": "flow transmitter",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 4.25705,
+          "error_vs_normal_p99_peak": 4.535486,
+          "actual_at_peak": 0.001103,
+          "expected_at_peak": 1.904902,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            0.001014,
+            1.97114
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "1_MV_001_STATUS",
+          "stage": "1",
+          "instrument_name": "motorised valve",
+          "signal_name": "state",
+          "kind": "discrete",
+          "error_vs_normal_p99_mean": 3.946318,
+          "error_vs_normal_p99_peak": 4.212679,
+          "actual_at_peak": 1.0,
+          "expected_at_peak": 2.0,
+          "actual_state": "CLOSED",
+          "expected_state": "OPEN",
+          "training_states": [
+            "MOVING",
+            "CLOSED",
+            "OPEN"
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "1_P_001_STATUS",
+          "stage": "1",
+          "instrument_name": "pump",
+          "signal_name": "state",
+          "kind": "discrete",
+          "error_vs_normal_p99_mean": 3.551738,
+          "error_vs_normal_p99_peak": 3.661101,
+          "actual_at_peak": 1.0,
+          "expected_at_peak": 2.0,
+          "actual_state": "OFF",
+          "expected_state": "ON",
+          "training_states": [
+            "OFF",
+            "ON"
+          ],
+          "outside_typical_range": false
+        }
+      ],
+      "stage_summary": [
+        {
+          "stage": "3",
+          "mean_error_vs_normal_p99": 2.123141,
+          "sensors_over_10x": 1
+        },
+        {
+          "stage": "1",
+          "mean_error_vs_normal_p99": 1.832053,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2B",
+          "mean_error_vs_normal_p99": 0.936845,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2A",
+          "mean_error_vs_normal_p99": 0.593441,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "plant",
+          "mean_error_vs_normal_p99": 0.248684,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2",
+          "mean_error_vs_normal_p99": 0.165128,
+          "sensors_over_10x": 0
+        }
+      ],
+      "actuator_changes": [
+        {
+          "timestamp": "2017-10-11 03:40:20",
+          "tag": "1_P_005_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-11 03:40:20",
+          "tag": "2_MV_003_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 03:42:10",
+          "tag": "2_MV_006_STATUS",
+          "from": "CLOSED",
+          "to": "MOVING"
+        },
+        {
+          "timestamp": "2017-10-11 03:42:20",
+          "tag": "2_MV_006_STATUS",
+          "from": "MOVING",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 03:42:20",
+          "tag": "2_P_003_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 03:42:50",
+          "tag": "2_MV_401_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 03:43:10",
+          "tag": "2_MV_401_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 03:43:30",
+          "tag": "2_MV_401_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 03:43:30",
+          "tag": "2_MV_501_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 03:43:40",
+          "tag": "2_MV_006_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 03:43:40",
+          "tag": "2_MV_401_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 03:43:40",
+          "tag": "2_MV_501_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 03:43:40",
+          "tag": "2_P_003_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        }
+      ],
+      "possible_sensor_fault": {
+        "flag": false,
+        "sensor": null,
+        "share_of_error": 0.147038,
+        "note": "heuristic: one sensor dominates the error while far outside its training range"
+      }
+    },
+    "ground_truth_overlay": {
+      "labelled_attack_window_fraction": 0.0,
+      "matched_attacks": []
+    }
+  },
+  {
+    "alert_id": 12,
+    "llm_context": {
+      "detector": "lstm_ae_unsupervised_v3",
+      "start_timestamp": "2017-10-11 03:54:50",
+      "end_timestamp": "2017-10-11 03:54:50",
+      "duration_s": 10.0,
+      "window_count": 1,
+      "alerted_window_count": 1,
+      "peak_timestamp": "2017-10-11 03:54:50",
+      "peak_score": 14.303777,
+      "peak_severity": 1.047335,
+      "mean_severity": 1.047335,
+      "top_sensors": [
+        {
+          "tag": "2B_AIT_002_PV",
+          "stage": "2B",
+          "instrument_name": "analyser (water quality)",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 1.865458,
+          "error_vs_normal_p99_peak": 1.865458,
+          "actual_at_peak": 8100.208675,
+          "expected_at_peak": 9.426564,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            8.775609,
+            9.390493
+          ],
+          "outside_typical_range": true
+        },
+        {
+          "tag": "2_DPIT_001_PV",
+          "stage": "2",
+          "instrument_name": "differential pressure transmitter",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 1.40474,
+          "error_vs_normal_p99_peak": 1.40474,
+          "actual_at_peak": 2483.387988,
+          "expected_at_peak": 2519.799534,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            2062.910682,
+            2619.328883
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2_PIT_002_PV",
+          "stage": "2",
+          "instrument_name": "pressure transmitter",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 1.302539,
+          "error_vs_normal_p99_peak": 1.302539,
+          "actual_at_peak": 86.915881,
+          "expected_at_peak": 88.920285,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            63.781121,
+            95.788619
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2_PIT_001_PV",
+          "stage": "2",
+          "instrument_name": "pressure transmitter",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 1.231271,
+          "error_vs_normal_p99_peak": 1.231271,
+          "actual_at_peak": 149.812599,
+          "expected_at_peak": 151.610016,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            147.52916,
+            155.583537
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2A_AIT_001_PV",
+          "stage": "2A",
+          "instrument_name": "analyser (water quality)",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 0.987588,
+          "error_vs_normal_p99_peak": 0.987588,
+          "actual_at_peak": 0.18457,
+          "expected_at_peak": 0.161466,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            0.15625,
+            0.208008
+          ],
+          "outside_typical_range": false
+        }
+      ],
+      "stage_summary": [
+        {
+          "stage": "2B",
+          "mean_error_vs_normal_p99": 0.798309,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2A",
+          "mean_error_vs_normal_p99": 0.680409,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "1",
+          "mean_error_vs_normal_p99": 0.359686,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2",
+          "mean_error_vs_normal_p99": 0.179291,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "3",
+          "mean_error_vs_normal_p99": 0.172607,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "plant",
+          "mean_error_vs_normal_p99": 0.163196,
+          "sensors_over_10x": 0
+        }
+      ],
+      "actuator_changes": [
+        {
+          "timestamp": "2017-10-11 03:52:10",
+          "tag": "1_MV_001_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 03:52:10",
+          "tag": "1_P_001_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 03:52:10",
+          "tag": "1_P_003_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 03:52:20",
+          "tag": "1_P_005_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-11 03:52:20",
+          "tag": "2_MV_003_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 03:53:40",
+          "tag": "2_MV_006_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 03:53:40",
+          "tag": "2_MV_401_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 03:53:40",
+          "tag": "2_MV_501_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 03:53:40",
+          "tag": "2_P_003_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 03:54:00",
+          "tag": "2_MV_006_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 03:54:00",
+          "tag": "2_MV_401_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 03:54:00",
+          "tag": "2_MV_501_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 03:54:00",
+          "tag": "2_P_003_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        }
+      ],
+      "possible_sensor_fault": {
+        "flag": false,
+        "sensor": null,
+        "share_of_error": 0.184254,
+        "note": "heuristic: one sensor dominates the error while far outside its training range"
+      }
+    },
+    "ground_truth_overlay": {
+      "labelled_attack_window_fraction": 0.0,
+      "matched_attacks": []
+    }
+  },
+  {
+    "alert_id": 13,
+    "llm_context": {
+      "detector": "lstm_ae_unsupervised_v3",
+      "start_timestamp": "2017-10-11 08:11:00",
+      "end_timestamp": "2017-10-11 08:11:50",
+      "duration_s": 60.0,
+      "window_count": 6,
+      "alerted_window_count": 6,
+      "peak_timestamp": "2017-10-11 08:11:20",
+      "peak_score": 14.866019,
+      "peak_severity": 1.088503,
+      "mean_severity": 1.054298,
+      "top_sensors": [
+        {
+          "tag": "2B_AIT_002_PV",
+          "stage": "2B",
+          "instrument_name": "analyser (water quality)",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 4.852482,
+          "error_vs_normal_p99_peak": 5.60344,
+          "actual_at_peak": 8127.627582,
+          "expected_at_peak": 9.203326,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            8.775609,
+            9.390493
+          ],
+          "outside_typical_range": true
+        },
+        {
+          "tag": "2_FIC_501_PV",
+          "stage": "2",
+          "instrument_name": "flow indicator controller",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 3.204136,
+          "error_vs_normal_p99_peak": 3.616716,
+          "actual_at_peak": 0.276265,
+          "expected_at_peak": 0.499231,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            0.017249,
+            0.498785
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2_FQ_501_PV",
+          "stage": "2",
+          "instrument_name": "flow totaliser",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 3.197963,
+          "error_vs_normal_p99_peak": 3.607575,
+          "actual_at_peak": 0.276452,
+          "expected_at_peak": 0.49905,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            0.017249,
+            0.499272
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2_P_004_SPEED",
+          "stage": "2",
+          "instrument_name": "pump",
+          "signal_name": "speed",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 1.452455,
+          "error_vs_normal_p99_peak": 1.393803,
+          "actual_at_peak": 0.003574,
+          "expected_at_peak": -0.005529,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            -0.010098,
+            0.0377
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2_FIC_601_CO",
+          "stage": "2",
+          "instrument_name": "flow indicator controller",
+          "signal_name": "controller output",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 1.449207,
+          "error_vs_normal_p99_peak": 1.48586,
+          "actual_at_peak": 99.999999,
+          "expected_at_peak": 12.862924,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            8.773483,
+            99.999999
+          ],
+          "outside_typical_range": false
+        }
+      ],
+      "stage_summary": [
+        {
+          "stage": "2B",
+          "mean_error_vs_normal_p99": 1.662447,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "plant",
+          "mean_error_vs_normal_p99": 1.021486,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2A",
+          "mean_error_vs_normal_p99": 0.462627,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2",
+          "mean_error_vs_normal_p99": 0.434695,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "1",
+          "mean_error_vs_normal_p99": 0.32717,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "3",
+          "mean_error_vs_normal_p99": 0.218027,
+          "sensors_over_10x": 0
+        }
+      ],
+      "actuator_changes": [
+        {
+          "timestamp": "2017-10-11 08:08:20",
+          "tag": "1_MV_001_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 08:08:20",
+          "tag": "1_MV_004_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 08:08:20",
+          "tag": "2_MV_101_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 08:08:30",
+          "tag": "1_P_001_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-11 08:08:30",
+          "tag": "1_P_003_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-11 08:08:50",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 08:08:50",
+          "tag": "2_MV_003_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 08:10:10",
+          "tag": "2_MV_401_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 08:10:20",
+          "tag": "2_MV_401_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        }
+      ],
+      "possible_sensor_fault": {
+        "flag": false,
+        "sensor": null,
+        "share_of_error": 0.158628,
+        "note": "heuristic: one sensor dominates the error while far outside its training range"
+      }
+    },
+    "ground_truth_overlay": {
+      "labelled_attack_window_fraction": 0.0,
+      "matched_attacks": []
+    }
+  },
+  {
+    "alert_id": 14,
+    "llm_context": {
+      "detector": "lstm_ae_unsupervised_v3",
+      "start_timestamp": "2017-10-11 08:27:40",
+      "end_timestamp": "2017-10-11 08:27:50",
+      "duration_s": 20.0,
+      "window_count": 2,
+      "alerted_window_count": 2,
+      "peak_timestamp": "2017-10-11 08:27:50",
+      "peak_score": 14.109264,
+      "peak_severity": 1.033093,
+      "mean_severity": 1.019744,
+      "top_sensors": [
+        {
+          "tag": "2B_AIT_002_PV",
+          "stage": "2B",
+          "instrument_name": "analyser (water quality)",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 5.212545,
+          "error_vs_normal_p99_peak": 5.208658,
+          "actual_at_peak": 8116.069692,
+          "expected_at_peak": 9.187017,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            8.775609,
+            9.390493
+          ],
+          "outside_typical_range": true
+        },
+        {
+          "tag": "1_FIT_001_PV",
+          "stage": "1",
+          "instrument_name": "flow transmitter",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 4.275971,
+          "error_vs_normal_p99_peak": 4.259052,
+          "actual_at_peak": 0.001136,
+          "expected_at_peak": 1.864783,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            0.001014,
+            1.97114
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "1_MV_001_STATUS",
+          "stage": "1",
+          "instrument_name": "motorised valve",
+          "signal_name": "state",
+          "kind": "discrete",
+          "error_vs_normal_p99_mean": 3.995689,
+          "error_vs_normal_p99_peak": 3.980548,
+          "actual_at_peak": 1.0,
+          "expected_at_peak": 2.0,
+          "actual_state": "CLOSED",
+          "expected_state": "OPEN",
+          "training_states": [
+            "MOVING",
+            "CLOSED",
+            "OPEN"
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "1_P_001_STATUS",
+          "stage": "1",
+          "instrument_name": "pump",
+          "signal_name": "state",
+          "kind": "discrete",
+          "error_vs_normal_p99_mean": 3.65967,
+          "error_vs_normal_p99_peak": 3.659422,
+          "actual_at_peak": 1.0,
+          "expected_at_peak": 2.0,
+          "actual_state": "OFF",
+          "expected_state": "ON",
+          "training_states": [
+            "OFF",
+            "ON"
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "1_P_003_STATUS",
+          "stage": "1",
+          "instrument_name": "pump",
+          "signal_name": "state",
+          "kind": "discrete",
+          "error_vs_normal_p99_mean": 3.656507,
+          "error_vs_normal_p99_peak": 3.656261,
+          "actual_at_peak": 1.0,
+          "expected_at_peak": 2.0,
+          "actual_state": "OFF",
+          "expected_state": "ON",
+          "training_states": [
+            "OFF",
+            "ON"
+          ],
+          "outside_typical_range": false
+        }
+      ],
+      "stage_summary": [
+        {
+          "stage": "1",
+          "mean_error_vs_normal_p99": 1.656231,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2B",
+          "mean_error_vs_normal_p99": 1.529592,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "plant",
+          "mean_error_vs_normal_p99": 0.31023,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2",
+          "mean_error_vs_normal_p99": 0.287015,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2A",
+          "mean_error_vs_normal_p99": 0.202315,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "3",
+          "mean_error_vs_normal_p99": 0.138687,
+          "sensors_over_10x": 0
+        }
+      ],
+      "actuator_changes": [
+        {
+          "timestamp": "2017-10-11 08:25:40",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 08:25:40",
+          "tag": "2_MV_003_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 08:26:00",
+          "tag": "2_MV_006_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 08:26:00",
+          "tag": "2_P_003_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        }
+      ],
+      "possible_sensor_fault": {
+        "flag": false,
+        "sensor": null,
+        "share_of_error": 0.206272,
+        "note": "heuristic: one sensor dominates the error while far outside its training range"
+      }
+    },
+    "ground_truth_overlay": {
+      "labelled_attack_window_fraction": 0.0,
+      "matched_attacks": []
+    }
+  },
+  {
+    "alert_id": 15,
+    "llm_context": {
+      "detector": "lstm_ae_unsupervised_v3",
+      "start_timestamp": "2017-10-11 11:18:00",
+      "end_timestamp": "2017-10-11 11:41:10",
+      "duration_s": 1400.0,
+      "window_count": 140,
+      "alerted_window_count": 140,
+      "peak_timestamp": "2017-10-11 11:33:00",
+      "peak_score": 31.61868,
+      "peak_severity": 2.315147,
+      "mean_severity": 1.686963,
+      "top_sensors": [
+        {
+          "tag": "2_PIC_003_CO",
+          "stage": "2",
+          "instrument_name": "pressure indicator controller",
+          "signal_name": "controller output",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 13.806684,
+          "error_vs_normal_p99_peak": 8.685038,
+          "actual_at_peak": 6.663506,
+          "expected_at_peak": 32.675705,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            22.071097,
+            50.0
+          ],
+          "outside_typical_range": true
+        },
+        {
+          "tag": "2_LT_002_PV",
+          "stage": "2",
+          "instrument_name": "level transmitter",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 7.668121,
+          "error_vs_normal_p99_peak": 20.658447,
+          "actual_at_peak": 61.2677,
+          "expected_at_peak": 70.019557,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            68.849255,
+            81.671542
+          ],
+          "outside_typical_range": true
+        },
+        {
+          "tag": "3_AIT_002_PV",
+          "stage": "3",
+          "instrument_name": "analyser (water quality)",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 5.787847,
+          "error_vs_normal_p99_peak": 9.33961,
+          "actual_at_peak": 8279.099576,
+          "expected_at_peak": 8275.70601,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            -0.000359,
+            8279.099576
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2_MV_003_STATUS",
+          "stage": "2",
+          "instrument_name": "motorised valve",
+          "signal_name": "state",
+          "kind": "discrete",
+          "error_vs_normal_p99_mean": 4.473756,
+          "error_vs_normal_p99_peak": 1.926883,
+          "actual_at_peak": 2.0,
+          "expected_at_peak": 2.0,
+          "actual_state": "OPEN",
+          "expected_state": "OPEN",
+          "training_states": [
+            "MOVING",
+            "CLOSED",
+            "OPEN"
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2B_AIT_002_PV",
+          "stage": "2B",
+          "instrument_name": "analyser (water quality)",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 4.002381,
+          "error_vs_normal_p99_peak": 4.472242,
+          "actual_at_peak": 8108.538528,
+          "expected_at_peak": 9.213036,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            8.775609,
+            9.390493
+          ],
+          "outside_typical_range": true
+        }
+      ],
+      "stage_summary": [
+        {
+          "stage": "2B",
+          "mean_error_vs_normal_p99": 1.278868,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "3",
+          "mean_error_vs_normal_p99": 1.13285,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "1",
+          "mean_error_vs_normal_p99": 0.923159,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2",
+          "mean_error_vs_normal_p99": 0.822331,
+          "sensors_over_10x": 1
+        },
+        {
+          "stage": "2A",
+          "mean_error_vs_normal_p99": 0.401976,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "plant",
+          "mean_error_vs_normal_p99": 0.398281,
+          "sensors_over_10x": 0
+        }
+      ],
+      "actuator_changes": [
+        {
+          "timestamp": "2017-10-11 11:14:40",
+          "tag": "2_MV_006_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 11:14:40",
+          "tag": "2_P_003_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 11:15:30",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 11:15:30",
+          "tag": "2_MV_003_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 11:16:50",
+          "tag": "2_MV_401_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 11:17:10",
+          "tag": "2_MV_401_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 11:17:40",
+          "tag": "1_MV_001_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 11:17:40",
+          "tag": "1_P_001_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 11:17:40",
+          "tag": "1_P_003_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 11:17:40",
+          "tag": "1_P_005_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-11 11:17:50",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 11:18:00",
+          "tag": "1_MV_001_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 11:18:00",
+          "tag": "1_P_005_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-11 11:18:00",
+          "tag": "2_MV_003_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 11:18:10",
+          "tag": "1_MV_001_STATUS",
+          "from": "CLOSED",
+          "to": "MOVING"
+        },
+        {
+          "timestamp": "2017-10-11 11:18:10",
+          "tag": "2_MV_401_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 11:18:10",
+          "tag": "2_MV_501_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 11:18:20",
+          "tag": "1_MV_001_STATUS",
+          "from": "MOVING",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 11:18:20",
+          "tag": "2_MV_501_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 11:18:30",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 11:18:30",
+          "tag": "2_MV_003_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 11:18:30",
+          "tag": "2_MV_401_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 11:18:50",
+          "tag": "1_MV_001_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 11:19:00",
+          "tag": "1_P_001_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-11 11:19:00",
+          "tag": "1_P_003_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-11 11:19:20",
+          "tag": "1_MV_001_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 11:19:20",
+          "tag": "1_P_001_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 11:19:20",
+          "tag": "1_P_003_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 11:19:40",
+          "tag": "1_MV_001_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 11:19:50",
+          "tag": "1_P_001_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-11 11:19:50",
+          "tag": "1_P_003_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-11 11:20:10",
+          "tag": "1_MV_001_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 11:20:10",
+          "tag": "1_P_001_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 11:20:10",
+          "tag": "1_P_003_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 11:20:10",
+          "tag": "1_P_005_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-11 11:20:10",
+          "tag": "2_MV_003_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 11:21:00",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 11:21:00",
+          "tag": "2_MV_003_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 11:21:10",
+          "tag": "1_MV_001_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 11:21:20",
+          "tag": "1_P_001_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-11 11:21:20",
+          "tag": "1_P_003_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-11 11:21:30",
+          "tag": "1_MV_001_STATUS",
+          "from": "CLOSED",
+          "to": "MOVING"
+        },
+        {
+          "timestamp": "2017-10-11 11:21:30",
+          "tag": "1_P_001_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 11:21:30",
+          "tag": "1_P_003_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 11:21:30",
+          "tag": "1_P_005_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-11 11:21:30",
+          "tag": "2_MV_003_STATUS",
+          "from": "OPEN",
+          "to": "MOVING"
+        },
+        {
+          "timestamp": "2017-10-11 11:21:40",
+          "tag": "1_MV_001_STATUS",
+          "from": "MOVING",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 11:21:40",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 11:21:40",
+          "tag": "2_MV_003_STATUS",
+          "from": "MOVING",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 11:21:50",
+          "tag": "1_P_001_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-11 11:21:50",
+          "tag": "1_P_003_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-11 11:22:10",
+          "tag": "1_MV_001_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 11:22:10",
+          "tag": "1_P_001_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 11:22:10",
+          "tag": "1_P_003_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 11:22:10",
+          "tag": "1_P_005_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-11 11:22:10",
+          "tag": "2_MV_003_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 11:22:40",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 11:22:40",
+          "tag": "2_MV_003_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 11:22:50",
+          "tag": "1_MV_001_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 11:23:00",
+          "tag": "1_P_001_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-11 11:23:00",
+          "tag": "1_P_003_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-11 11:23:00",
+          "tag": "2_MV_401_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 11:23:10",
+          "tag": "1_MV_001_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 11:23:10",
+          "tag": "1_P_001_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 11:23:10",
+          "tag": "1_P_003_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 11:23:20",
+          "tag": "2_MV_401_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 11:23:30",
+          "tag": "1_MV_001_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 11:23:40",
+          "tag": "1_P_001_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-11 11:23:40",
+          "tag": "1_P_003_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-11 11:23:50",
+          "tag": "1_P_005_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-11 11:23:50",
+          "tag": "2_MV_003_STATUS",
+          "from": "OPEN",
+          "to": "MOVING"
+        },
+        {
+          "timestamp": "2017-10-11 11:24:00",
+          "tag": "1_MV_001_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 11:24:00",
+          "tag": "1_P_001_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 11:24:00",
+          "tag": "1_P_003_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 11:24:00",
+          "tag": "2_MV_003_STATUS",
+          "from": "MOVING",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 11:24:40",
+          "tag": "1_MV_001_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 11:24:50",
+          "tag": "1_P_001_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-11 11:24:50",
+          "tag": "1_P_003_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-11 11:24:50",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 11:24:50",
+          "tag": "2_MV_003_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 11:25:10",
+          "tag": "1_P_005_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-11 11:25:10",
+          "tag": "2_MV_003_STATUS",
+          "from": "OPEN",
+          "to": "MOVING"
+        },
+        {
+          "timestamp": "2017-10-11 11:25:20",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 11:25:20",
+          "tag": "2_MV_003_STATUS",
+          "from": "MOVING",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 11:25:30",
+          "tag": "1_MV_001_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 11:25:30",
+          "tag": "1_P_001_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 11:25:30",
+          "tag": "1_P_003_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 11:25:40",
+          "tag": "1_P_005_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-11 11:25:40",
+          "tag": "2_MV_003_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 11:26:00",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 11:26:00",
+          "tag": "2_MV_003_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 11:26:10",
+          "tag": "1_MV_001_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 11:26:20",
+          "tag": "1_P_001_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-11 11:26:20",
+          "tag": "1_P_003_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-11 11:26:40",
+          "tag": "1_P_005_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-11 11:26:40",
+          "tag": "2_MV_003_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 11:26:50",
+          "tag": "1_MV_001_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 11:26:50",
+          "tag": "1_P_001_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 11:26:50",
+          "tag": "1_P_003_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 11:27:30",
+          "tag": "1_MV_001_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 11:27:40",
+          "tag": "1_P_001_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-11 11:27:40",
+          "tag": "1_P_003_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-11 11:27:40",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 11:27:40",
+          "tag": "2_MV_003_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 11:28:00",
+          "tag": "1_P_001_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 11:28:00",
+          "tag": "1_P_003_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 11:28:00",
+          "tag": "1_P_005_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-11 11:28:00",
+          "tag": "2_MV_003_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 11:28:10",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 11:28:10",
+          "tag": "2_MV_003_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 11:28:20",
+          "tag": "1_P_005_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-11 11:28:20",
+          "tag": "2_MV_003_STATUS",
+          "from": "OPEN",
+          "to": "MOVING"
+        },
+        {
+          "timestamp": "2017-10-11 11:28:30",
+          "tag": "1_P_001_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-11 11:28:30",
+          "tag": "1_P_003_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-11 11:28:30",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 11:28:30",
+          "tag": "2_MV_003_STATUS",
+          "from": "MOVING",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 11:28:40",
+          "tag": "1_P_001_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 11:28:40",
+          "tag": "1_P_003_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 11:28:40",
+          "tag": "1_P_005_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-11 11:28:40",
+          "tag": "2_MV_003_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 11:28:40",
+          "tag": "2_MV_401_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 11:28:50",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 11:28:50",
+          "tag": "2_MV_003_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 11:29:00",
+          "tag": "1_P_001_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-11 11:29:00",
+          "tag": "1_P_003_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-11 11:29:00",
+          "tag": "1_P_005_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-11 11:29:00",
+          "tag": "2_MV_003_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 11:29:00",
+          "tag": "2_MV_401_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 11:29:10",
+          "tag": "1_MV_001_STATUS",
+          "from": "CLOSED",
+          "to": "MOVING"
+        },
+        {
+          "timestamp": "2017-10-11 11:29:10",
+          "tag": "1_P_001_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 11:29:10",
+          "tag": "1_P_003_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 11:29:10",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 11:29:10",
+          "tag": "2_MV_003_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 11:29:20",
+          "tag": "1_MV_001_STATUS",
+          "from": "MOVING",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 11:29:40",
+          "tag": "1_P_001_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-11 11:29:40",
+          "tag": "1_P_003_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-11 11:30:00",
+          "tag": "1_MV_001_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 11:30:00",
+          "tag": "1_P_001_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 11:30:00",
+          "tag": "1_P_003_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 11:30:00",
+          "tag": "1_P_005_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-11 11:30:00",
+          "tag": "2_MV_003_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 11:30:40",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 11:30:40",
+          "tag": "2_MV_003_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 11:30:50",
+          "tag": "1_MV_001_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 11:31:00",
+          "tag": "1_MV_001_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 11:31:10",
+          "tag": "1_P_005_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-11 11:31:10",
+          "tag": "2_MV_003_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 11:31:20",
+          "tag": "1_MV_001_STATUS",
+          "from": "OPEN",
+          "to": "MOVING"
+        },
+        {
+          "timestamp": "2017-10-11 11:31:30",
+          "tag": "1_MV_001_STATUS",
+          "from": "MOVING",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 11:31:30",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 11:31:30",
+          "tag": "2_MV_003_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 11:32:00",
+          "tag": "2_MV_401_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 11:32:20",
+          "tag": "2_MV_401_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 11:32:40",
+          "tag": "2_MV_006_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 11:32:40",
+          "tag": "2_P_003_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-11 11:33:10",
+          "tag": "1_P_005_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-11 11:33:10",
+          "tag": "2_MV_003_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 11:33:20",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 11:33:20",
+          "tag": "2_MV_003_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 11:35:20",
+          "tag": "2_MV_003_STATUS",
+          "from": "OPEN",
+          "to": "MOVING"
+        },
+        {
+          "timestamp": "2017-10-11 11:35:30",
+          "tag": "1_P_005_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-11 11:35:30",
+          "tag": "2_MV_003_STATUS",
+          "from": "MOVING",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 11:35:40",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 11:35:40",
+          "tag": "2_MV_003_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 11:37:30",
+          "tag": "1_P_005_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-11 11:37:30",
+          "tag": "2_MV_003_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 11:37:40",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 11:37:40",
+          "tag": "2_MV_003_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 11:39:50",
+          "tag": "1_P_005_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-11 11:39:50",
+          "tag": "2_MV_003_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 11:40:10",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 11:40:10",
+          "tag": "2_MV_003_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        }
+      ],
+      "possible_sensor_fault": {
+        "flag": false,
+        "sensor": null,
+        "share_of_error": 0.171669,
+        "note": "heuristic: one sensor dominates the error while far outside its training range"
+      }
+    },
+    "ground_truth_overlay": {
+      "labelled_attack_window_fraction": 0.957143,
+      "matched_attacks": [
+        {
+          "attack": "A10",
+          "official_id": null,
+          "description": null,
+          "attack_start": "2017-10-11 11:17:57",
+          "attack_end": "2017-10-11 11:31:24",
+          "overlap_ratio_of_alert": 0.510759,
+          "overlap_ratio_of_attack": 1.0
+        },
+        {
+          "attack": "A11",
+          "official_id": null,
+          "description": null,
+          "attack_start": "2017-10-11 11:35:49",
+          "attack_end": "2017-10-11 11:47:04",
+          "overlap_ratio_of_alert": 0.203165,
+          "overlap_ratio_of_attack": 0.475556
+        }
+      ]
+    }
+  },
+  {
+    "alert_id": 16,
+    "llm_context": {
+      "detector": "lstm_ae_unsupervised_v3",
+      "start_timestamp": "2017-10-11 12:00:40",
+      "end_timestamp": "2017-10-11 12:17:40",
+      "duration_s": 1030.0,
+      "window_count": 103,
+      "alerted_window_count": 103,
+      "peak_timestamp": "2017-10-11 12:14:20",
+      "peak_score": 23.045686,
+      "peak_severity": 1.687425,
+      "mean_severity": 1.316762,
+      "top_sensors": [
+        {
+          "tag": "2B_AIT_002_PV",
+          "stage": "2B",
+          "instrument_name": "analyser (water quality)",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 4.926881,
+          "error_vs_normal_p99_peak": 4.812989,
+          "actual_at_peak": 8114.572148,
+          "expected_at_peak": 9.218877,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            8.775609,
+            9.390493
+          ],
+          "outside_typical_range": true
+        },
+        {
+          "tag": "2_FIT_002_PV",
+          "stage": "2",
+          "instrument_name": "flow transmitter",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 4.707015,
+          "error_vs_normal_p99_peak": 0.032035,
+          "actual_at_peak": 0.0,
+          "expected_at_peak": 0.035101,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            0.0,
+            0.80997
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "3_AIT_002_PV",
+          "stage": "3",
+          "instrument_name": "analyser (water quality)",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 2.910324,
+          "error_vs_normal_p99_peak": 7.952332,
+          "actual_at_peak": 8279.099576,
+          "expected_at_peak": 7868.555237,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            -0.000359,
+            8279.099576
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2_PIT_002_PV",
+          "stage": "2",
+          "instrument_name": "pressure transmitter",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 2.362003,
+          "error_vs_normal_p99_peak": 0.631117,
+          "actual_at_peak": 84.858479,
+          "expected_at_peak": 83.27617,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            63.781121,
+            95.788619
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "LEAK_DIFF_PRESSURE",
+          "stage": "plant",
+          "instrument_name": "unknown",
+          "signal_name": "unknown",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 2.155818,
+          "error_vs_normal_p99_peak": 0.596787,
+          "actual_at_peak": 64.765659,
+          "expected_at_peak": 66.618926,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            59.230241,
+            84.560613
+          ],
+          "outside_typical_range": false
+        }
+      ],
+      "stage_summary": [
+        {
+          "stage": "2B",
+          "mean_error_vs_normal_p99": 1.926399,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "plant",
+          "mean_error_vs_normal_p99": 1.382082,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "3",
+          "mean_error_vs_normal_p99": 0.616338,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2A",
+          "mean_error_vs_normal_p99": 0.612274,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2",
+          "mean_error_vs_normal_p99": 0.48686,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "1",
+          "mean_error_vs_normal_p99": 0.327612,
+          "sensors_over_10x": 0
+        }
+      ],
+      "actuator_changes": [
+        {
+          "timestamp": "2017-10-11 11:57:10",
+          "tag": "2_MV_006_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 11:57:10",
+          "tag": "2_P_003_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 12:00:40",
+          "tag": "2_MV_401_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 12:00:50",
+          "tag": "2_MV_401_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 12:01:00",
+          "tag": "2_MV_401_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 12:01:00",
+          "tag": "2_MV_501_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 12:01:20",
+          "tag": "2_MV_401_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 12:01:20",
+          "tag": "2_MV_501_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 12:06:50",
+          "tag": "1_P_005_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-11 12:06:50",
+          "tag": "2_MV_003_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 12:10:00",
+          "tag": "2_MV_401_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 12:10:00",
+          "tag": "2_MV_501_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 12:10:20",
+          "tag": "2_MV_401_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 12:10:20",
+          "tag": "2_MV_501_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 12:11:00",
+          "tag": "1_P_005_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 12:11:00",
+          "tag": "2_MV_003_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 12:11:10",
+          "tag": "2_MV_401_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 12:11:10",
+          "tag": "2_MV_501_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 12:11:20",
+          "tag": "2_MV_401_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 12:11:20",
+          "tag": "2_MV_501_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 12:14:00",
+          "tag": "2_MV_401_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 12:14:20",
+          "tag": "2_MV_401_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 12:16:10",
+          "tag": "1_P_001_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-11 12:16:20",
+          "tag": "1_P_003_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-11 12:16:30",
+          "tag": "2_MV_401_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 12:16:40",
+          "tag": "2_MV_401_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 12:16:40",
+          "tag": "2_MV_501_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        }
+      ],
+      "possible_sensor_fault": {
+        "flag": false,
+        "sensor": null,
+        "share_of_error": 0.199232,
+        "note": "heuristic: one sensor dominates the error while far outside its training range"
+      }
+    },
+    "ground_truth_overlay": {
+      "labelled_attack_window_fraction": 0.553398,
+      "matched_attacks": [
+        {
+          "attack": "A12",
+          "official_id": null,
+          "description": null,
+          "attack_start": "2017-10-11 11:59:03",
+          "attack_end": "2017-10-11 12:05:04",
+          "overlap_ratio_of_alert": 0.298347,
+          "overlap_ratio_of_attack": 1.0
+        },
+        {
+          "attack": "A13",
+          "official_id": null,
+          "description": null,
+          "attack_start": "2017-10-11 12:16:03",
+          "attack_end": "2017-10-11 12:25:40",
+          "overlap_ratio_of_alert": 0.080165,
+          "overlap_ratio_of_attack": 0.168111
+        }
+      ]
+    }
+  },
+  {
+    "alert_id": 17,
+    "llm_context": {
+      "detector": "lstm_ae_unsupervised_v3",
+      "start_timestamp": "2017-10-11 15:40:30",
+      "end_timestamp": "2017-10-11 15:43:30",
+      "duration_s": 190.0,
+      "window_count": 19,
+      "alerted_window_count": 19,
+      "peak_timestamp": "2017-10-11 15:41:10",
+      "peak_score": 16.336989,
+      "peak_severity": 1.196208,
+      "mean_severity": 1.121499,
+      "top_sensors": [
+        {
+          "tag": "2_LT_002_PV",
+          "stage": "2",
+          "instrument_name": "level transmitter",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 26.107193,
+          "error_vs_normal_p99_peak": 28.97829,
+          "actual_at_peak": 89.384477,
+          "expected_at_peak": 80.811472,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            68.849255,
+            81.671542
+          ],
+          "outside_typical_range": true
+        },
+        {
+          "tag": "2B_AIT_002_PV",
+          "stage": "2B",
+          "instrument_name": "analyser (water quality)",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 3.828636,
+          "error_vs_normal_p99_peak": 3.806384,
+          "actual_at_peak": 8099.177958,
+          "expected_at_peak": 9.277766,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            8.775609,
+            9.390493
+          ],
+          "outside_typical_range": true
+        },
+        {
+          "tag": "2_PIT_001_PV",
+          "stage": "2",
+          "instrument_name": "pressure transmitter",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 2.391548,
+          "error_vs_normal_p99_peak": 3.001706,
+          "actual_at_peak": 157.376798,
+          "expected_at_peak": 154.834097,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            147.52916,
+            155.583537
+          ],
+          "outside_typical_range": true
+        },
+        {
+          "tag": "1_LT_001_PV",
+          "stage": "1",
+          "instrument_name": "level transmitter",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 2.327106,
+          "error_vs_normal_p99_peak": 2.680271,
+          "actual_at_peak": 49.357681,
+          "expected_at_peak": 57.655048,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            40.392428,
+            70.113364
+          ],
+          "outside_typical_range": false
+        },
+        {
+          "tag": "2_FIT_001_PV",
+          "stage": "2",
+          "instrument_name": "flow transmitter",
+          "signal_name": "process value",
+          "kind": "continuous",
+          "error_vs_normal_p99_mean": 1.042073,
+          "error_vs_normal_p99_peak": 1.063678,
+          "actual_at_peak": 0.0,
+          "expected_at_peak": 0.049066,
+          "actual_state": null,
+          "expected_state": null,
+          "typical_range": [
+            0.0,
+            2.281996
+          ],
+          "outside_typical_range": false
+        }
+      ],
+      "stage_summary": [
+        {
+          "stage": "2B",
+          "mean_error_vs_normal_p99": 1.367175,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "2",
+          "mean_error_vs_normal_p99": 0.707307,
+          "sensors_over_10x": 1
+        },
+        {
+          "stage": "2A",
+          "mean_error_vs_normal_p99": 0.573609,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "plant",
+          "mean_error_vs_normal_p99": 0.456749,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "1",
+          "mean_error_vs_normal_p99": 0.40665,
+          "sensors_over_10x": 0
+        },
+        {
+          "stage": "3",
+          "mean_error_vs_normal_p99": 0.258174,
+          "sensors_over_10x": 0
+        }
+      ],
+      "actuator_changes": [
+        {
+          "timestamp": "2017-10-11 15:37:00",
+          "tag": "1_P_005_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        },
+        {
+          "timestamp": "2017-10-11 15:37:00",
+          "tag": "2_MV_003_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 15:41:30",
+          "tag": "2_MV_006_STATUS",
+          "from": "CLOSED",
+          "to": "OPEN"
+        },
+        {
+          "timestamp": "2017-10-11 15:41:30",
+          "tag": "2_P_003_STATUS",
+          "from": "OFF",
+          "to": "ON"
+        },
+        {
+          "timestamp": "2017-10-11 15:42:10",
+          "tag": "2_MV_006_STATUS",
+          "from": "OPEN",
+          "to": "CLOSED"
+        },
+        {
+          "timestamp": "2017-10-11 15:42:10",
+          "tag": "2_P_003_STATUS",
+          "from": "ON",
+          "to": "OFF"
+        }
+      ],
+      "possible_sensor_fault": {
+        "flag": false,
+        "sensor": null,
+        "share_of_error": 0.182712,
+        "note": "heuristic: one sensor dominates the error while far outside its training range"
+      }
+    },
+    "ground_truth_overlay": {
+      "labelled_attack_window_fraction": 0.0,
+      "matched_attacks": []
+    }
+  }
+]

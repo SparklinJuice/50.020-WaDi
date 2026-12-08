@@ -33,9 +33,15 @@ For more information/download dataset : https://www.sutd.edu.sg/itrust/itrust-la
 > 
 > Place 'WADI_14days_new.csv' and 'WADI_attackdataLABLE.csv' into 'dataset' folder. These two files have been .gitignore -d
 
+## Repository layout
+- `dataset/` – raw iTRUST CSVs (gitignored)
+- `data_exploration/` – `exploration.ipynb` (run from this folder) and its outputs: feature config, sensor summary, attack catalogue/descriptions
+- `lstmae/` – preprocessing, LSTM-AE model, train/evaluate/UI-export scripts, tests, specs, artifacts. Run from inside `lstmae/`, e.g. `python preprocess.py`, `python train_lstm_autoencoder.py`, `python -m pytest`
+- `iforest/` – Isolation Forest baseline and stagewise scripts, tests, artifacts. Run from inside `iforest/`, e.g. `python baseline_iforest.py`, `python -m pytest`
+
 ### Isolation Forest baseline outputs
 
-`baseline_iforest.py` writes one row per window to `artifacts/iforest_*/val_scores.csv`
+`iforest/baseline_iforest.py` writes one row per window to `iforest/artifacts/iforest_*/val_scores.csv`
 and `test_scores.csv`, with columns `timestamp,label,score,segment_id`. Isolation Forest
 does not reconstruct features, so these files intentionally have no `err_<feature>`
 columns; the existing UI continues to use the LSTM-AE exports.

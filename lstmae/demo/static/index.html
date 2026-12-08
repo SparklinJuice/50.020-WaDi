@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WaDi live replay</title>
+<style>
+:root{--bg:#0f1720;--card:#18222e;--fg:#e6edf3;--mute:#8b9bab;--ok:#3fb950;--bad:#f85149;--line:#58a6ff;--thr:#d29922}
+@media (prefers-color-scheme:light){:root{--bg:#f6f8fa;--card:#fff;--fg:#1f2328;--mute:#59636e}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,sans-serif}
+header{padding:14px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+h1{font-size:18px;margin:0}.badge{background:#b08800;color:#fff;border-radius:6px;padding:2px 8px;font-size:12px}
+main{padding:0 16px 24px;display:grid;gap:12px;grid-template-columns:1fr}@media(min-width:900px){main{grid-template-columns:2fr 1fr}}
+.card{background:var(--card);border-radius:10px;padding:12px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button{background:var(--line);color:#fff;border:0;border-radius:6px;padding:6px 12px;cursor:pointer}button.sec{background:#6e7781}
+#state{font-weight:600}.ok{color:var(--ok)}.bad{color:var(--bad)}svg{width:100%;height:220px;display:block}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:3px 4px;text-align:left}
+.alert{border-left:4px solid var(--bad);padding:6px 10px;margin:8px 0;background:rgba(248,81,73,.08);border-radius:4px}
+.mute{color:var(--mute);font-size:13px}
+</style></head><body>
+<header><h1>WaDi water-plant monitor <span class="badge">REPLAY of recorded data</span></h1>
+<div class="row"><label>Speed <input id="speed" type="range" min="5" max="200" value="40"> <span id="spv">40x</span></label>
+<label><input id="eval" type="checkbox"> evaluation mode</label>
+<button id="start">Start replay</button><button class="sec" id="pause">Pause</button><button class="sec" id="resume">Resume</button></div></header>
+<main>
+<section class="card"><div class="row"><span id="state" class="ok">idle</span><span class="mute" id="clock"></span></div>
+<svg id="chart" viewBox="0 0 800 220" preserveAspectRatio="none"></svg>
+<div class="mute">Anomaly score (blue) vs alert threshold (amber). Alert when the score stays above the line.</div>
+<h3>Most deviating sensors now</h3><table id="top"><tr><td class="mute">waiting for data…</td></tr></table></section>
+<aside class="card"><h3 style="margin-top:0">Alerts</h3><div id="alerts" class="mute">none yet</div></aside>
+</main>
+<script>
+const $=id=>document.getElementById(id);let pts=[],thr=1,alerts={},evalOn=false;
+const post=(u,b)=>fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})}).then(r=>r.json());
+$('speed').oninput=e=>{$('spv').textContent=e.target.value+'x';post('/api/replay/speed',{speed:+e.target.value})};
+$('eval').onchange=e=>{evalOn=e.target.checked;post('/api/eval_mode',{enabled:evalOn})};
+$('start').onclick=()=>{pts=[];alerts={};render();post('/api/replay/start',{speed:+$('speed').value,eval_mode:evalOn})};
+$('pause').onclick=()=>post('/api/replay/pause');$('resume').onclick=()=>post('/api/replay/resume');
+function render(){const W=800,H=220,n=Math.min(pts.length,300),v=pts.slice(-n);const max=Math.max(thr*1.5,...v.map(p=>p.score),1);
+ const x=i=>i*W/Math.max(n-1,1),y=s=>H-6-(s/max)*(H-12);let g='';
+ v.forEach((p,i)=>{if(p.alerted)g+=`<rect x="${x(i)-1.5}" y="0" width="3" height="${H}" fill="#f85149" opacity=".25"/>`;if(evalOn&&p.gt)g+=`<rect x="${x(i)-1.5}" y="${H-8}" width="3" height="8" fill="#a371f7"/>`});
+ g+=`<line x1="0" x2="${W}" y1="${y(thr)}" y2="${y(thr)}" stroke="#d29922" stroke-dasharray="6 4"/>`;
+ g+=`<polyline fill="none" stroke="#58a6ff" stroke-width="2" points="${v.map((p,i)=>x(i)+','+y(p.score)).join(' ')}"/>`;$('chart').innerHTML=g;
+ const a=Object.values(alerts).reverse();$('alerts').innerHTML=a.length?a.map(a=>`<div class="alert"><b>Alert #${a.id}</b> from ${a.start||''}<br>${a.text?a.text:'<span class="mute">asking the explainer…</span>'}<div class="mute">${a.source||''}</div></div>`).join(''):'none yet'}
+const ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws');
+ws.onmessage=ev=>{const m=JSON.parse(ev.data);
+ if(m.type==='reading'){thr=m.threshold;pts.push({score:m.score,alerted:m.alerted,gt:m.gt_label});if(pts.length>2000)pts.shift();
+  $('state').textContent=m.alerted?'ALERT':'normal';$('state').className=m.alerted?'bad':'ok';$('clock').textContent=m.ts+'  ('+m.severity.toFixed(2)+'x threshold)';
+  $('top').innerHTML=m.top.map(t=>`<tr><td>${t.tag}</td><td>${t.x}x normal error</td></tr>`).join('');render()}
+ else if(m.type==='alert_open'){alerts[m.alert_id]={id:m.alert_id,start:m.start_ts};render()}
+ else if(m.type==='explanation'){(alerts[m.alert_id]=alerts[m.alert_id]||{id:m.alert_id}).text=m.text;alerts[m.alert_id].source=m.source;render()}
+ else if(m.type==='finished'){$('state').textContent='replay finished'}};
+fetch('/api/meta').then(r=>r.json()).then(m=>{thr=m.threshold;$('clock').textContent=m.experiment+(m.openrouter_configured?'':' · OpenRouter key not set (template explanations)')});
+</script></body></html>
