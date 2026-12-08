@@ -38,6 +38,19 @@ For more information/download dataset : https://www.sutd.edu.sg/itrust/itrust-la
 - `data_exploration/` – `exploration.ipynb` (run from this folder) and its outputs: feature config, sensor summary, attack catalogue/descriptions
 - `lstmae/` – preprocessing, LSTM-AE model, train/evaluate/UI-export scripts, tests, specs, artifacts. Run from inside `lstmae/`, e.g. `python preprocess.py`, `python train_lstm_autoencoder.py`, `python -m pytest`
 - `iforest/` – Isolation Forest baseline and stagewise scripts, tests, artifacts. Run from inside `iforest/`, e.g. `python baseline_iforest.py`, `python -m pytest`
+- `lstmfc/` – LSTM forecaster model, train/evaluate scripts, tests, specs, artifacts. Run from inside `lstmfc/`, e.g. `python train_lstm_forecaster.py`, `python -m pytest`
+
+## Results
+
+Window-level metrics on the held-out test set (~17.3k windows, 99th-percentile threshold, unsupervised):
+
+| Model | ROC-AUC | PR-AUC | Precision | Recall | F1 | FPR |
+|---|---|---|---|---|---|---|
+| Isolation Forest (baseline) | 0.73 | 0.21 | 0.24 | 0.03 | 0.05 | 0.01 |
+| LSTM-AE (v3, 3-seed mean) | 0.74 | 0.34 | 0.61 | 0.19 | 0.27 | 0.01 |
+| LSTM-Forecaster (v3) | 0.76 | 0.25 | 0.43 | 0.20 | 0.27 | 0.02 |
+
+The deep models beat the Isolation Forest baseline, which barely fires (recall 0.03). LSTM-AE gives the best precision and PR-AUC; the forecaster edges out the best ranking (ROC-AUC). Recall stays low across all models at this strict threshold — a precision/recall trade-off, not a hard ceiling.
 
 ### Isolation Forest baseline outputs
 
