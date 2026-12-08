@@ -14,5 +14,9 @@ lstmae/artifacts/lstm_ae_*/*.csv
 iforest/artifacts/iforest_*/*.csv
 .env
 lstmae/artifacts/**/*.parquet
+sensorreg/artifacts/**/*.joblib
+sensorreg/artifacts/**/*.parquet
+sensorreg/artifacts/sensorreg_*/*.csv
+!sensorreg/artifacts/sensorreg_*/episodes.csv
 
 lstmae/demo/demo.sqlite

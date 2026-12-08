@@ -1,0 +1,329 @@
+{
+  "experiment": "sensorreg_unsupervised_v1",
+  "model": "sensor_regressor",
+  "threshold": 20.558663604896076,
+  "threshold_method": "percentile",
+  "threshold_param": 99.0,
+  "version": "v3",
+  "score_aggregation": "mean of the 5 largest per-sensor values of min(feature_error / max(p99_val_early_stop, 0.001), 100); trailing mean over 6 windows; trailing minimum over 3 windows (persistence)",
+  "freeze_verified": true,
+  "window_metrics": {
+    "windows": 17262,
+    "attack_windows": 1276,
+    "normal_windows": 15986,
+    "roc_auc": 0.7569345061725248,
+    "pr_auc": 0.38985547738357557,
+    "precision": 0.8611111111111112,
+    "recall": 0.048589341692789965,
+    "attack_window_recall": 0.048589341692789965,
+    "f1": 0.09198813056379822,
+    "false_positive_rate": 0.0006255473539346928,
+    "alert_count": 72,
+    "tp": 62,
+    "fp": 10,
+    "fn": 1214,
+    "tn": 15976,
+    "point_adjust": false
+  },
+  "attack_windows": {
+    "count": 1276,
+    "alerted": 62,
+    "recall": 0.048589341692789965,
+    "score_median": 3.5195581782758483
+  },
+  "test_normal_windows": {
+    "count": 15986,
+    "alerted": 10,
+    "false_positive_rate": 0.0006255473539346928,
+    "score_median": 2.087519665330764
+  },
+  "episodes": {
+    "labelled_episodes": 14,
+    "detected": 3,
+    "detection_rate": 0.21428571428571427,
+    "mean_detection_delay_s": 520.0,
+    "median_detection_delay_s": 610.0
+  },
+  "catalogue": {
+    "catalogue_attacks": 14,
+    "labelled_episodes": 14,
+    "counts_match": true,
+    "per_attack": [
+      {
+        "attack": "A1",
+        "catalogue_start": "2017-10-09 19:25:03",
+        "catalogue_end": "2017-10-09 19:50:04",
+        "matched_episodes": [
+          1
+        ],
+        "detected": false,
+        "detection_delay_s": null,
+        "rows_missing_from_test_split": 0,
+        "note": ""
+      },
+      {
+        "attack": "A2",
+        "catalogue_start": "2017-10-10 10:24:13",
+        "catalogue_end": "2017-10-10 10:34:04",
+        "matched_episodes": [
+          2
+        ],
+        "detected": true,
+        "detection_delay_s": 610.0,
+        "rows_missing_from_test_split": 0,
+        "note": ""
+      },
+      {
+        "attack": "A3",
+        "catalogue_start": "2017-10-10 10:55:03",
+        "catalogue_end": "2017-10-10 11:24:04",
+        "matched_episodes": [
+          3
+        ],
+        "detected": true,
+        "detection_delay_s": 900.0,
+        "rows_missing_from_test_split": 0,
+        "note": ""
+      },
+      {
+        "attack": "A4",
+        "catalogue_start": "2017-10-10 11:30:43",
+        "catalogue_end": "2017-10-10 11:44:54",
+        "matched_episodes": [
+          4
+        ],
+        "detected": false,
+        "detection_delay_s": null,
+        "rows_missing_from_test_split": 0,
+        "note": ""
+      },
+      {
+        "attack": "A5",
+        "catalogue_start": "2017-10-10 13:39:33",
+        "catalogue_end": "2017-10-10 13:50:44",
+        "matched_episodes": [
+          5
+        ],
+        "detected": false,
+        "detection_delay_s": null,
+        "rows_missing_from_test_split": 0,
+        "note": ""
+      },
+      {
+        "attack": "A6",
+        "catalogue_start": "2017-10-10 14:48:20",
+        "catalogue_end": "2017-10-10 14:59:59",
+        "matched_episodes": [
+          6
+        ],
+        "detected": false,
+        "detection_delay_s": null,
+        "rows_missing_from_test_split": 0,
+        "note": ""
+      },
+      {
+        "attack": "A7",
+        "catalogue_start": "2017-10-10 17:40:03",
+        "catalogue_end": "2017-10-10 17:49:44",
+        "matched_episodes": [
+          7
+        ],
+        "detected": false,
+        "detection_delay_s": null,
+        "rows_missing_from_test_split": 0,
+        "note": ""
+      },
+      {
+        "attack": "A8",
+        "catalogue_start": "2017-10-11 00:07:33",
+        "catalogue_end": "2017-10-11 00:10:56",
+        "matched_episodes": [
+          8
+        ],
+        "detected": false,
+        "detection_delay_s": null,
+        "rows_missing_from_test_split": 0,
+        "note": ""
+      },
+      {
+        "attack": "A9",
+        "catalogue_start": "2017-10-11 10:55:03",
+        "catalogue_end": "2017-10-11 10:56:31",
+        "matched_episodes": [
+          9
+        ],
+        "detected": false,
+        "detection_delay_s": null,
+        "rows_missing_from_test_split": 0,
+        "note": ""
+      },
+      {
+        "attack": "A10",
+        "catalogue_start": "2017-10-11 11:17:57",
+        "catalogue_end": "2017-10-11 11:31:24",
+        "matched_episodes": [
+          10
+        ],
+        "detected": false,
+        "detection_delay_s": null,
+        "rows_missing_from_test_split": 0,
+        "note": ""
+      },
+      {
+        "attack": "A11",
+        "catalogue_start": "2017-10-11 11:35:49",
+        "catalogue_end": "2017-10-11 11:47:04",
+        "matched_episodes": [
+          11
+        ],
+        "detected": false,
+        "detection_delay_s": null,
+        "rows_missing_from_test_split": 0,
+        "note": ""
+      },
+      {
+        "attack": "A12",
+        "catalogue_start": "2017-10-11 11:59:03",
+        "catalogue_end": "2017-10-11 12:05:04",
+        "matched_episodes": [
+          12
+        ],
+        "detected": false,
+        "detection_delay_s": null,
+        "rows_missing_from_test_split": 0,
+        "note": ""
+      },
+      {
+        "attack": "A13",
+        "catalogue_start": "2017-10-11 12:16:03",
+        "catalogue_end": "2017-10-11 12:25:40",
+        "matched_episodes": [
+          13
+        ],
+        "detected": true,
+        "detection_delay_s": 50.0,
+        "rows_missing_from_test_split": 0,
+        "note": ""
+      },
+      {
+        "attack": "A14",
+        "catalogue_start": "2017-10-11 15:26:33",
+        "catalogue_end": "2017-10-11 15:37:04",
+        "matched_episodes": [
+          14
+        ],
+        "detected": false,
+        "detection_delay_s": null,
+        "rows_missing_from_test_split": 0,
+        "note": ""
+      }
+    ]
+  },
+  "error_attribution": {
+    "basis": "per-feature contribution to the window score",
+    "false_alarms": [
+      {
+        "feature": "2_LS_301_AH",
+        "error_share": 0.6589476784301908,
+        "mean_error": 958.8321535711069
+      },
+      {
+        "feature": "1_P_001_STATUS",
+        "error_share": 0.11683077681105836,
+        "mean_error": 170.0
+      },
+      {
+        "feature": "1_P_003_STATUS",
+        "error_share": 0.11683077681105836,
+        "mean_error": 170.0
+      },
+      {
+        "feature": "3_AIT_005_PV",
+        "error_share": 0.03531657158937313,
+        "mean_error": 51.38900325813082
+      },
+      {
+        "feature": "2A_AIT_001_PV",
+        "error_share": 0.025190208724336503,
+        "mean_error": 36.65417281323657
+      },
+      {
+        "feature": "1_AIT_005_PV",
+        "error_share": 0.015826637377069446,
+        "mean_error": 23.029277280703145
+      },
+      {
+        "feature": "2A_AIT_004_PV",
+        "error_share": 0.015016720627169243,
+        "mean_error": 21.850770629962444
+      },
+      {
+        "feature": "1_AIT_003_PV",
+        "error_share": 0.007255406542341442,
+        "mean_error": 10.55731328563159
+      },
+      {
+        "feature": "2_FQ_101_PV",
+        "error_share": 0.003360013029051931,
+        "mean_error": 4.88914163313825
+      },
+      {
+        "feature": "2_FIC_101_PV",
+        "error_share": 0.0033054597187639405,
+        "mean_error": 4.809761327690511
+      }
+    ],
+    "detections": [
+      {
+        "feature": "1_P_001_STATUS",
+        "error_share": 0.31052825968060394,
+        "mean_error": 932.258064516129
+      },
+      {
+        "feature": "1_P_003_STATUS",
+        "error_share": 0.31052825968060394,
+        "mean_error": 932.258064516129
+      },
+      {
+        "feature": "1_AIT_001_PV",
+        "error_share": 0.17183791525085085,
+        "mean_error": 515.8863236699194
+      },
+      {
+        "feature": "2_LT_002_PV",
+        "error_share": 0.05256882594001982,
+        "mean_error": 157.82045722709873
+      },
+      {
+        "feature": "2_PIT_001_PV",
+        "error_share": 0.045870204013009584,
+        "mean_error": 137.71006753495593
+      },
+      {
+        "feature": "2A_AIT_001_PV",
+        "error_share": 0.045583526568440245,
+        "mean_error": 136.8494136289651
+      },
+      {
+        "feature": "2_LT_001_PV",
+        "error_share": 0.020040969287014956,
+        "mean_error": 60.166360568138465
+      },
+      {
+        "feature": "1_MV_001_STATUS",
+        "error_share": 0.011356249972685244,
+        "mean_error": 34.09337246982346
+      },
+      {
+        "feature": "1_FIT_001_PV",
+        "error_share": 0.01054488287350239,
+        "mean_error": 31.65751197109049
+      },
+      {
+        "feature": "3_AIT_005_PV",
+        "error_share": 0.006761234437539859,
+        "mean_error": 20.298362979794252
+      }
+    ]
+  }
+}
