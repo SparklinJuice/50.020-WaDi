@@ -23,12 +23,25 @@ from pydantic import BaseModel
 
 from . import config
 from .alerts import AlertTracker
+from .chat import chat
 from .db import Store
 from .detector import StreamingDetector
 from .explain import explain
 from models import lstm_autoencoder as lae
 
 STATIC = Path(__file__).parent / "static"
+
+
+class ChatMessage(BaseModel):
+    role: str
+    content: str
+
+
+class ChatBody(BaseModel):
+    # Either a single user message, or a full multi-turn history (messages wins when both are set).
+    message: str | None = None
+    messages: list[ChatMessage] = []
+    context: dict | None = None  # the selected alert's llm_context, used to ground the reply
 
 
 class StartBody(BaseModel):
@@ -203,6 +216,22 @@ def get_alert(alert_id: int):
     if not demo.eval_mode:
         a.pop("gt_overlap", None)
     return a
+
+
+@app.post("/api/chat")
+async def chat_endpoint(body: ChatBody):
+    """Interactive LLM chat for the GUI. Grounds the reply in the selected alert context when given.
+
+    Does not touch the replay detector, so the GUI can chat about static alerts.json exports while
+    the backend runs. Works offline (template reply) when no OPENROUTER_API_KEY is configured.
+    """
+    messages = [m.model_dump() for m in body.messages]
+    if not messages and body.message:
+        messages = [{"role": "user", "content": body.message}]
+    if not messages:
+        raise HTTPException(400, "provide 'message' or a non-empty 'messages' list")
+    text, source = await chat(messages, body.context)
+    return {"reply": text, "source": source}
 
 
 @app.get("/api/windows")

@@ -1,4 +1,8 @@
-# Live-replay demo
+# Live-replay demo (backend/engine)
+
+> The delivered **front end** is the Tkinter desktop app in [`gui/`](../../gui/README.md). This
+> FastAPI app is the backend/engine: it serves the detector data and the `POST /api/chat` endpoint
+> the desktop GUI uses. The browser dashboard below stays as a demo/video artifact.
 
 Replays the recorded WaDi **test** split as if it were a live feed, scores it with the frozen
 LSTM-AE (same pipeline as `evaluate_lstm_autoencoder.py`), stores windows/alerts in SQLite,
@@ -34,7 +38,22 @@ DEMO_EXPERIMENT=lstm_ae_unsupervised_v3 uvicorn demo.server:app --port 8000
 | `POST /api/replay/pause` / `resume` / `speed` / `eval_mode` | controls |
 | `GET /api/alerts`, `/api/alerts/{id}` | alerts with `context` (same shape as `llm_context` in `ui/alerts.json`) and `explanation` |
 | `GET /api/windows?limit=500` | recent scored windows |
+| `POST /api/chat` | interactive LLM chat for the desktop GUI (see below); does not touch the replay detector |
 | `WS /ws` | pushes `reading`, `alert_open`, `alert_update`, `alert_close`, `explanation`, `finished` |
+
+### `POST /api/chat` (used by the Tkinter desktop GUI)
+Multi-turn chat grounded (optionally) in a selected alert. Request body (either `message` or
+`messages`; `messages` wins when both are present):
+```json
+{
+  "message": "why did stage 2 trip?",
+  "messages": [{"role": "user", "content": "..."}, {"role": "assistant", "content": "..."}],
+  "context": { "...": "the selected alert's llm_context (optional, grounds the reply)" }
+}
+```
+Response: `{"reply": "<assistant text>", "source": "<model id | template note>"}`. Like the explainer,
+it uses OpenRouter when `OPENROUTER_API_KEY` is set and a template fallback otherwise, so it works
+offline. Only the detector's `llm_context` is ever sent to the model; ground-truth labels are not.
 
 Rules kept from `specs/ui-interface.md`: only the detector's context goes to the LLM; the ground-truth
 label appears only when `eval_mode` is on, and is never sent to the LLM.

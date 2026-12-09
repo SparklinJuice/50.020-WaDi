@@ -2,4 +2,5 @@ fastapi>=0.110
 uvicorn[standard]>=0.29
 httpx>=0.27
 python-dotenv>=1.0
+matplotlib>=3.7          # Tkinter GUI graph panes (gui/user-gui.py); tkinter itself is stdlib
 # plus the model stack already used by lstmae: torch, numpy, pandas, pyarrow, scikit-learn, joblib

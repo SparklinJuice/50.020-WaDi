@@ -7,9 +7,7 @@ is set or the request fails, so the demo still runs offline.
 
 from __future__ import annotations
 
-import httpx
-
-from . import config
+from . import config, openrouter
 
 SYSTEM = (
     "You are an industrial-control-system security analyst assisting an operator of a water "
@@ -50,20 +48,14 @@ def fallback(context: dict) -> str:
 
 async def explain(context: dict) -> tuple[str, str]:
     """Return (text, source) where source is the model id, or 'template' on fallback."""
-    if not config.OPENROUTER_API_KEY:
+    if not openrouter.configured():
         return fallback(context), "template (no OPENROUTER_API_KEY)"
-    body = {
-        "model": config.OPENROUTER_MODEL,
-        "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": build_prompt(context)}],
-        "max_tokens": 260,
-        "temperature": 0.2,
-    }
-    headers = {"Authorization": f"Bearer {config.OPENROUTER_API_KEY}", "Content-Type": "application/json"}
+    messages = [
+        {"role": "system", "content": SYSTEM},
+        {"role": "user", "content": build_prompt(context)},
+    ]
     try:
-        async with httpx.AsyncClient(timeout=30) as client:
-            r = await client.post(config.OPENROUTER_URL, json=body, headers=headers)
-            r.raise_for_status()
-            text = r.json()["choices"][0]["message"]["content"].strip()
+        text = await openrouter.complete(messages, max_tokens=260, temperature=0.2)
         return text, config.OPENROUTER_MODEL
     except Exception as exc:  # network, auth, quota, bad model id ...
         return fallback(context), f"template (OpenRouter error: {type(exc).__name__})"
