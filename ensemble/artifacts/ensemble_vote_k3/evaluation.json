@@ -1,0 +1,193 @@
+{
+  "experiment": "ensemble_vote_k3",
+  "model": "ensemble_vote_k3",
+  "members": [
+    "sensorreg",
+    "lstmae",
+    "lstmfc"
+  ],
+  "k_of_n": {
+    "k": 3,
+    "n": 3,
+    "rule": "AND-vote (unanimous, 3 of 3)"
+  },
+  "member_thresholds": {
+    "sensorreg": 3.3415044283999262,
+    "lstmae": 21.16625554408171,
+    "lstmfc": 12.160441646986435
+  },
+  "member_threshold_params": {
+    "sensorreg": {
+      "method": "percentile",
+      "param": 95.0,
+      "threshold": 3.3415044283999262
+    },
+    "lstmae": {
+      "method": "percentile",
+      "param": 99.0,
+      "threshold": 21.16625554408171
+    },
+    "lstmfc": {
+      "method": "percentile",
+      "param": 95.0,
+      "threshold": 12.160441646986435
+    }
+  },
+  "threshold": null,
+  "threshold_method": "per-member frozen thresholds (k-of-n vote, k=3 of n=3)",
+  "threshold_param": null,
+  "version": "v1",
+  "score_aggregation": "flag a window if at least k=3 of n=3 members have (score >= its own frozen threshold)",
+  "roc_auc_note": "A pure k-of-n vote has no single continuous ensemble score; roc_auc/pr_auc are not applicable (null) rather than fabricated.",
+  "freeze_verified": true,
+  "aligned_windows": {
+    "val": 7806,
+    "test": 17261
+  },
+  "alignment": {
+    "val": {
+      "aligned_windows": 7806,
+      "label_disagreements": 0,
+      "canonical_label_members": [
+        "sensorreg",
+        "lstmae"
+      ]
+    },
+    "test": {
+      "aligned_windows": 17261,
+      "label_disagreements": 14,
+      "canonical_label_members": [
+        "sensorreg",
+        "lstmae"
+      ]
+    }
+  },
+  "window_metrics": {
+    "windows": 17261,
+    "attack_windows": 1276,
+    "normal_windows": 15985,
+    "roc_auc": null,
+    "pr_auc": null,
+    "precision": 0.7132867132867133,
+    "recall": 0.07993730407523511,
+    "attack_window_recall": 0.07993730407523511,
+    "f1": 0.14376321353065538,
+    "false_positive_rate": 0.002564904598060682,
+    "alert_count": 143,
+    "tp": 102,
+    "fp": 41,
+    "fn": 1174,
+    "tn": 15944,
+    "point_adjust": false
+  },
+  "per_member_summary": {
+    "sensorreg": {
+      "threshold": {
+        "method": "percentile",
+        "param": 95.0,
+        "threshold": 3.3415044283999262
+      },
+      "episodes_detected": 9,
+      "labelled_episodes": 14,
+      "precision": 0.3998822143698469,
+      "recall": 0.5321316614420063,
+      "f1": 0.4566240753194351,
+      "false_positive_rate": 0.06374726305911792,
+      "alert_count": 1698
+    },
+    "lstmae": {
+      "threshold": {
+        "method": "percentile",
+        "param": 99.0,
+        "threshold": 21.16625554408171
+      },
+      "episodes_detected": 2,
+      "labelled_episodes": 14,
+      "precision": 0.43389830508474575,
+      "recall": 0.10031347962382445,
+      "f1": 0.16295353278166771,
+      "false_positive_rate": 0.01044729433844229,
+      "alert_count": 295
+    },
+    "lstmfc": {
+      "threshold": {
+        "method": "percentile",
+        "param": 95.0,
+        "threshold": 12.160441646986435
+      },
+      "episodes_detected": 9,
+      "labelled_episodes": 14,
+      "precision": 0.2979407979407979,
+      "recall": 0.3628526645768025,
+      "f1": 0.327208480565371,
+      "false_positive_rate": 0.06825148576790742,
+      "alert_count": 1554
+    }
+  },
+  "k_sweep": [
+    {
+      "k": 1,
+      "rule": "OR-vote (any member)",
+      "episodes_detected": 10,
+      "labelled_episodes": 14,
+      "precision": 0.2786467806475082,
+      "recall": 0.6003134796238244,
+      "f1": 0.3806211180124224,
+      "false_positive_rate": 0.12405380043791055,
+      "alert_count": 2749,
+      "tp": 766,
+      "fp": 1983,
+      "fn": 510,
+      "tn": 14002
+    },
+    {
+      "k": 2,
+      "rule": "majority (>=2 of 3)",
+      "episodes_detected": 8,
+      "labelled_episodes": 14,
+      "precision": 0.6137404580152672,
+      "recall": 0.31504702194357365,
+      "f1": 0.4163645779388917,
+      "false_positive_rate": 0.015827338129496403,
+      "alert_count": 655,
+      "tp": 402,
+      "fp": 253,
+      "fn": 874,
+      "tn": 15732
+    },
+    {
+      "k": 3,
+      "rule": "AND-vote (unanimous, 3 of 3)",
+      "episodes_detected": 2,
+      "labelled_episodes": 14,
+      "precision": 0.7132867132867133,
+      "recall": 0.07993730407523511,
+      "f1": 0.14376321353065538,
+      "false_positive_rate": 0.002564904598060682,
+      "alert_count": 143,
+      "tp": 102,
+      "fp": 41,
+      "fn": 1174,
+      "tn": 15944
+    }
+  ],
+  "attack_windows": {
+    "count": 1276,
+    "alerted": 102,
+    "recall": 0.07993730407523511,
+    "score_median": null
+  },
+  "test_normal_windows": {
+    "count": 15985,
+    "alerted": 41,
+    "false_positive_rate": 0.002564904598060682,
+    "score_median": null
+  },
+  "episodes": {
+    "labelled_episodes": 14,
+    "detected": 2,
+    "detection_rate": 0.14285714285714285,
+    "mean_detection_delay_s": 105.0,
+    "median_detection_delay_s": 105.0
+  }
+}

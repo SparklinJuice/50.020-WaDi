@@ -153,13 +153,38 @@ def member_keys(aligned: pd.DataFrame) -> list[str]:
     return [c[len("score_"):] for c in aligned.columns if c.startswith("score_")]
 
 
-def or_vote(aligned: pd.DataFrame, thresholds: dict[str, float]) -> np.ndarray:
-    """A window is flagged if ANY member's score meets its own frozen threshold."""
+def member_flags(aligned: pd.DataFrame, thresholds: dict[str, float]) -> np.ndarray:
+    """Per-window boolean vote from each member: score_<key> >= its own frozen threshold.
+
+    Returns an (n_windows, n_members) boolean array in `member_keys(aligned)` column order.
+    """
     keys = member_keys(aligned)
-    flags = np.zeros(len(aligned), dtype=bool)
-    for key in keys:
-        flags |= aligned[f"score_{key}"].to_numpy() >= float(thresholds[key])
-    return flags
+    return np.column_stack([
+        aligned[f"score_{key}"].to_numpy() >= float(thresholds[key]) for key in keys
+    ])
+
+
+def vote_count(aligned: pd.DataFrame, thresholds: dict[str, float]) -> np.ndarray:
+    """Number of members flagging each window at their own frozen thresholds (0..n)."""
+    return member_flags(aligned, thresholds).sum(axis=1).astype(int)
+
+
+def k_of_n_vote(aligned: pd.DataFrame, thresholds: dict[str, float], k: int) -> np.ndarray:
+    """A window is flagged if AT LEAST k of the n members flag it at their own frozen thresholds.
+
+    k=1 is the OR-vote (any member), k=n is the AND-vote (unanimous). No new threshold is frozen:
+    each member uses its own already-frozen per-member threshold.
+    """
+    keys = member_keys(aligned)
+    n = len(keys)
+    if not 1 <= k <= n:
+        raise ValueError(f"k must be in 1..{n} for {n} members; got {k}")
+    return vote_count(aligned, thresholds) >= k
+
+
+def or_vote(aligned: pd.DataFrame, thresholds: dict[str, float]) -> np.ndarray:
+    """A window is flagged if ANY member's score meets its own frozen threshold (k_of_n_vote, k=1)."""
+    return k_of_n_vote(aligned, thresholds, 1)
 
 
 def zscore_stats(aligned_val: pd.DataFrame) -> dict[str, dict[str, float]]:

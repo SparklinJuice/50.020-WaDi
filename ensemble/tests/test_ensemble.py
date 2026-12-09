@@ -61,6 +61,46 @@ def test_or_vote_flags_if_any_member_exceeds_its_threshold():
     assert list(flags) == [True, True, False]
 
 
+def _vote_frame():
+    # three members, four windows with 0,1,2,3 members over their (0.5) threshold respectively.
+    return pd.DataFrame({
+        "timestamp": pd.to_datetime([f"2020-01-01 00:00:{10*i:02d}" for i in range(4)]),
+        "label": [0, 0, 1, 1],
+        "score_a": [0.1, 0.9, 0.9, 0.9],
+        "score_b": [0.1, 0.1, 0.9, 0.9],
+        "score_c": [0.1, 0.1, 0.1, 0.9],
+    })
+
+
+def test_vote_count_counts_members_over_their_thresholds():
+    thresholds = {"a": 0.5, "b": 0.5, "c": 0.5}
+    assert list(ens.vote_count(_vote_frame(), thresholds)) == [0, 1, 2, 3]
+
+
+def test_k_of_n_vote_k1_equals_or_vote():
+    aligned = _vote_frame()
+    thresholds = {"a": 0.5, "b": 0.5, "c": 0.5}
+    np.testing.assert_array_equal(ens.k_of_n_vote(aligned, thresholds, 1),
+                                  ens.or_vote(aligned, thresholds))
+    # k=1 flags every window where at least one member is over
+    assert list(ens.k_of_n_vote(aligned, thresholds, 1)) == [False, True, True, True]
+
+
+def test_k_of_n_vote_majority_and_unanimous():
+    aligned = _vote_frame()
+    thresholds = {"a": 0.5, "b": 0.5, "c": 0.5}
+    assert list(ens.k_of_n_vote(aligned, thresholds, 2)) == [False, False, True, True]
+    assert list(ens.k_of_n_vote(aligned, thresholds, 3)) == [False, False, False, True]
+
+
+def test_k_of_n_vote_rejects_out_of_range_k():
+    aligned = _vote_frame()
+    thresholds = {"a": 0.5, "b": 0.5, "c": 0.5}
+    for bad_k in (0, 4):
+        with pytest.raises(ValueError):
+            ens.k_of_n_vote(aligned, thresholds, bad_k)
+
+
 def test_zscore_stats_fit_on_normal_rows_only():
     aligned_val = pd.DataFrame({
         "timestamp": pd.to_datetime([f"2020-01-01 00:00:{10*i:02d}" for i in range(4)]),

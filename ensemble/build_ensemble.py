@@ -1,14 +1,19 @@
 """Build and evaluate the 3-member WaDi ensemble (no retraining).
 
-    python build_ensemble.py --experiment ensemble_or_vote
+    python build_ensemble.py --experiment ensemble_or_vote      # k-of-n vote, k=1 (OR)
+    python build_ensemble.py --experiment ensemble_vote_k2      # k-of-n vote, k=2 (majority)
+    python build_ensemble.py --experiment ensemble_vote_k3      # k-of-n vote, k=3 (AND / unanimous)
     python build_ensemble.py --experiment ensemble_weighted_avg
 
 Reads the three members' frozen val/test score CSVs, inner-joins them on timestamp so every member
-is scored on identical windows, then applies one of two combination strategies:
+is scored on identical windows, then applies one of the combination strategies:
 
-  ensemble_or_vote      : flag a window if ANY member flags it at its own frozen threshold. No single
-                          continuous score exists, so roc_auc / pr_auc are null (with a note) rather
-                          than fabricated.
+  ensemble_or_vote /    : k-of-n vote -- flag a window if AT LEAST k of the n=3 members flag it at
+  ensemble_vote_k2 /      their OWN frozen thresholds (k=1 OR, k=2 majority, k=3 unanimous). No new
+  ensemble_vote_k3        threshold is frozen; each member uses its already-frozen per-member
+                          threshold. A pure vote has no single continuous score, so roc_auc / pr_auc
+                          are null (with a note) rather than fabricated. Each vote eval also records
+                          a per-member summary and the full k=1..3 sweep so the trade-off is explicit.
   ensemble_weighted_avg : standardise each member's score (z-score stats fit on the NORMAL validation
                           rows only), combine with weights (equal default + a light val-F1-only grid)
                           into one continuous score, then freeze a single ensemble threshold on the
@@ -33,7 +38,15 @@ import pandas as pd
 from models import ensemble as ens
 from shared import ROOT, lae
 
-EXPERIMENT_NAMES = ("ensemble_or_vote", "ensemble_weighted_avg")
+EXPERIMENT_NAMES = (
+    "ensemble_or_vote",
+    "ensemble_weighted_avg",
+    "ensemble_vote_k2",
+    "ensemble_vote_k3",
+)
+# k-of-n vote experiments -> required number of agreeing members (n = 3 members).
+VOTE_K_BY_EXPERIMENT = {"ensemble_or_vote": 1, "ensemble_vote_k2": 2, "ensemble_vote_k3": 3}
+VOTE_K_LABEL = {1: "OR-vote (any member)", 2: "majority (>=2 of 3)", 3: "AND-vote (unanimous, 3 of 3)"}
 FREEZE_METHOD = "percentile"
 FREEZE_PARAM = 95.0            # project operating point (matches sensorreg@95); 99th recorded too.
 REFERENCE_PARAM = 99.0
@@ -92,33 +105,92 @@ def _manual_metrics(labels: np.ndarray, predictions: np.ndarray) -> dict:
     }
 
 
-def build_or_vote(root: Path, exp_name: str) -> dict:
+def _member_threshold_param(member: ens.Member) -> dict:
+    """Read a member's frozen threshold.json -> {method, param, threshold} for documentation."""
+    meta = json.loads(member.threshold_json.read_text())
+    return {"method": meta.get("method"), "param": meta.get("param"),
+            "threshold": float(meta["threshold"])}
+
+
+def _per_member_summary(test: pd.DataFrame, mem: dict[str, ens.Member],
+                        thresholds: dict[str, float]) -> dict:
+    """Standalone episodes + F1 for each member at its own frozen threshold (on the aligned test set).
+
+    Reported for completeness so the k-of-n trade-off is explicit; computed on the SAME aligned
+    windows the vote uses, so a member's number here can differ slightly from its own standalone eval
+    (which runs on its full, un-joined window set).
+    """
+    labels = test["label"].to_numpy().astype(int)
+    ends = pd.DatetimeIndex(test["timestamp"])
+    out: dict[str, dict] = {}
+    for key in ens.member_keys(test):
+        preds = test[f"score_{key}"].to_numpy() >= float(thresholds[key])
+        m = _manual_metrics(labels, preds)
+        ep, _ = _episode_block(labels, preds, ends)
+        out[key] = {
+            "threshold": _member_threshold_param(mem[key]),
+            "episodes_detected": ep["detected"],
+            "labelled_episodes": ep["labelled_episodes"],
+            "precision": m["precision"], "recall": m["recall"], "f1": m["f1"],
+            "false_positive_rate": m["false_positive_rate"], "alert_count": m["alert_count"],
+        }
+    return out
+
+
+def _k_sweep(test: pd.DataFrame, thresholds: dict[str, float], n: int) -> list[dict]:
+    """k=1..n window/episode metrics on the aligned test set (the full trade-off table)."""
+    labels = test["label"].to_numpy().astype(int)
+    ends = pd.DatetimeIndex(test["timestamp"])
+    rows = []
+    for k in range(1, n + 1):
+        preds = ens.k_of_n_vote(test, thresholds, k)
+        m = _manual_metrics(labels, preds)
+        ep, _ = _episode_block(labels, preds, ends)
+        rows.append({
+            "k": k, "rule": VOTE_K_LABEL[k],
+            "episodes_detected": ep["detected"], "labelled_episodes": ep["labelled_episodes"],
+            "precision": m["precision"], "recall": m["recall"], "f1": m["f1"],
+            "false_positive_rate": m["false_positive_rate"], "alert_count": m["alert_count"],
+            "tp": m["tp"], "fp": m["fp"], "fn": m["fn"], "tn": m["tn"],
+        })
+    return rows
+
+
+def build_vote(root: Path, exp_name: str, k: int) -> dict:
     val, mem, val_info = load_aligned(root, "val")   # aligned val only used to report aligned count
     test, _, test_info = load_aligned(root, "test")
     thresholds = {key: member.frozen_threshold() for key, member in mem.items()}
+    threshold_params = {key: _member_threshold_param(member) for key, member in mem.items()}
+    n = len(mem)
 
     labels = test["label"].to_numpy().astype(int)
     ends = pd.DatetimeIndex(test["timestamp"])
-    predictions = ens.or_vote(test, thresholds)
+    predictions = ens.k_of_n_vote(test, thresholds, k)
     metrics = _manual_metrics(labels, predictions)
     episodes_block, episodes = _episode_block(labels, predictions, ends)
 
     normal, attack = labels == 0, labels == 1
     report = {
         "experiment": exp_name,
-        "model": "ensemble_or_vote",
+        "model": "ensemble_or_vote" if k == 1 else f"ensemble_vote_k{k}",
         "members": list(mem.keys()),
+        "k_of_n": {"k": k, "n": n, "rule": VOTE_K_LABEL[k]},
         "member_thresholds": thresholds,
+        "member_threshold_params": threshold_params,
         "threshold": None,
-        "threshold_method": "per-member frozen thresholds (OR-vote)",
+        "threshold_method": f"per-member frozen thresholds (k-of-n vote, k={k} of n={n})",
         "threshold_param": None,
         "version": "v1",
-        "score_aggregation": "OR of each member's (score >= its own frozen threshold)",
-        "roc_auc_note": "OR-vote has no single continuous ensemble score; roc_auc/pr_auc are not applicable (null).",
+        "score_aggregation": (f"flag a window if at least k={k} of n={n} members have "
+                              "(score >= its own frozen threshold)"),
+        "roc_auc_note": ("A pure k-of-n vote has no single continuous ensemble score; roc_auc/pr_auc "
+                         "are not applicable (null) rather than fabricated."),
         "freeze_verified": True,
         "aligned_windows": {"val": int(len(val)), "test": int(len(test))},
         "alignment": {"val": val_info, "test": test_info},
         "window_metrics": metrics,
+        "per_member_summary": _per_member_summary(test, mem, thresholds),
+        "k_sweep": _k_sweep(test, thresholds, n),
         "attack_windows": {"count": int(attack.sum()), "alerted": int(predictions[attack].sum()),
                            "recall": metrics["attack_window_recall"], "score_median": None},
         "test_normal_windows": {"count": int(normal.sum()), "alerted": int(predictions[normal].sum()),
@@ -240,8 +312,8 @@ def main(argv: list[str] | None = None) -> dict:
     parser.add_argument("--root", type=Path, default=ROOT)
     args = parser.parse_args(argv)
     root = args.root.resolve()
-    if args.experiment == "ensemble_or_vote":
-        return build_or_vote(root, args.experiment)
+    if args.experiment in VOTE_K_BY_EXPERIMENT:
+        return build_vote(root, args.experiment, VOTE_K_BY_EXPERIMENT[args.experiment])
     return build_weighted_avg(root, args.experiment)
 
 
