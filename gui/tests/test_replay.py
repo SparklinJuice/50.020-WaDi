@@ -24,6 +24,7 @@ def _load(name):
 
 
 replay = _load("replay")
+timeline = _load("timeline")
 
 
 def _frame():
@@ -104,6 +105,73 @@ def test_due_explanation_picks_highest_severity_in_a_burst():
             picked = due
     assert picked is not None
     assert picked["model"] == "LSTM-Autoencoder"  # 40/13 > 4/3
+
+
+def test_step_many_advances_n_and_surfaces_all_crossings_in_order():
+    # Ridge crosses at index 1 (sev 4/3) and index 4 (sev 5/3). One chunk of 5 windows from the
+    # start must advance to index 4 and surface BOTH crossings, in time order.
+    ctrl = replay.ReplayController(_frame(), ["Ridge"], THRESHOLDS)
+    result = ctrl.step_many(5)
+    assert result["index"] == 4
+    assert [c["index"] for c in result["crossings"]] == [1, 4]
+    assert result["finished"] is False
+    # A second chunk reaches and clamps at the last window and reports finished.
+    result = ctrl.step_many(5)
+    assert result["index"] == 5
+    assert result["finished"] is True
+
+
+def test_step_many_clamps_and_surfaces_every_crossing_exactly_once():
+    # One giant chunk from the start reveals the whole 6-window frame in a single tick; the two
+    # Ridge crossings must appear exactly once each (so the alert list is fully populated).
+    ctrl = replay.ReplayController(_frame(), ["Ridge"], THRESHOLDS)
+    result = ctrl.step_many(10_000)
+    assert result["index"] == 5
+    assert result["finished"] is True
+    assert [c["index"] for c in result["crossings"]] == [1, 4]
+
+
+def test_step_many_over_whole_timeline_surfaces_every_crossing():
+    # Across many ticks of a modest chunk, EVERY crossing for the displayed models appears exactly
+    # once and in time order — i.e. the swept alert list equals the precomputed crossing set.
+    frame = _frame()
+    models = ["LSTM-Autoencoder", "Ridge"]
+    expected = []
+    for model in models:
+        expected.extend(timeline.detect_threshold_crossings(frame, model, THRESHOLDS[model]))
+    expected_order = [(c["index"], c["model"]) for c in sorted(expected, key=lambda c: c["index"])]
+
+    ctrl = replay.ReplayController(frame, models, THRESHOLDS)
+    seen = []
+    while True:
+        result = ctrl.step_many(2)
+        seen.extend((c["index"], c["model"]) for c in result["crossings"])
+        if result["finished"]:
+            break
+    assert seen == expected_order
+
+
+def test_chunk_for_speed_mapping():
+    assert replay.chunk_for_speed(1.0) == 1
+    assert replay.chunk_for_speed(10.0) == 10
+    assert replay.chunk_for_speed(40.0) == 40
+    assert replay.chunk_for_speed(100.0) == 100
+    assert replay.chunk_for_speed(400.0) == 400
+    assert replay.chunk_for_speed(2000.0) == 2000
+    assert replay.chunk_for_speed(float("inf")) >= 17_261
+
+
+def test_speed_to_tick_count_for_full_sweep_is_small():
+    import math
+    n_windows = 17_261
+    # At the top animated speed and the default, a full sweep takes few enough ticks that at a
+    # ~30ms Tk delay the whole timeline replays in seconds, not minutes.
+    for speed, max_ticks in [(400.0, 60), (100.0, 200), (2000.0, 10)]:
+        chunk = replay.chunk_for_speed(speed)
+        ticks = math.ceil(n_windows / chunk)
+        assert ticks <= max_ticks, (speed, chunk, ticks)
+    # "Instant" is a single tick.
+    assert math.ceil(n_windows / replay.chunk_for_speed(float("inf"))) == 1
 
 
 def test_pause_resets_and_speed():

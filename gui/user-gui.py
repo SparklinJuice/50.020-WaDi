@@ -33,13 +33,26 @@ def load_alerts(experiment=EXPERIMENT, root=REPO_ROOT):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-# Playback speeds offered in the Speed dropdown. 40x matches the backend DEFAULT_SPEED so Mode A and
-# Mode B feel the same. The label is what the dropdown shows; the value is the multiplier.
-SPEED_CHOICES = {"1x": 1.0, "10x": 10.0, "40x": 40.0}
-DEFAULT_SPEED_LABEL = "40x"
-# How many real seconds one animation step takes at 1x. At 40x a step is 0.25s, so ~17k windows
-# replay in a demo-friendly time while the Tk loop stays responsive.
-BASE_STEP_SECONDS = 10.0
+# Playback speeds offered in the Speed dropdown. The label is what the dropdown shows; the value is
+# the speed multiplier, which maps (via replay.chunk_for_speed) to how many windows advance per
+# animation tick. The Tk `after` delay is a small fixed floor (ANIM_DELAY_MS); throughput scales by
+# the per-tick chunk, so higher speeds sweep more windows per tick rather than starving the UI loop
+# with an ever-shrinking delay. "Max" sweeps the ~17k-window timeline in a handful of animated ticks;
+# "Instant" jumps straight to the final revealed state in one draw (no sweep).
+SPEED_CHOICES = {
+    "1x": 1.0,
+    "10x": 10.0,
+    "40x": 40.0,
+    "100x": 100.0,
+    "400x": 400.0,
+    "Max": 2000.0,
+    "Instant": float("inf"),
+}
+# Snappy out of the box: at 100x the whole timeline sweeps in a few seconds.
+DEFAULT_SPEED_LABEL = "100x"
+# Fixed Tk `after` delay (ms) between animation ticks. Kept well above the ~15ms UI-starvation floor
+# so the main loop stays responsive; speed is varied by the per-tick chunk size, not this delay.
+ANIM_DELAY_MS = 30
 # Default per-pane detector pairing (the task's suggested strong pairing: Ridge + LSTM-AE).
 DEFAULT_TOP_MODEL = "Ridge"
 DEFAULT_BOTTOM_MODEL = "LSTM-Autoencoder"
@@ -197,7 +210,7 @@ class UserGUI:
         ttk.Label(btn_frame, text="Speed").grid(row=0, column=5, sticky="e")
         self.speed_var = tk.StringVar(value=DEFAULT_SPEED_LABEL)
         self.speed_box = ttk.Combobox(btn_frame, textvariable=self.speed_var,
-                                      values=list(SPEED_CHOICES), width=5, state="readonly")
+                                      values=list(SPEED_CHOICES), width=7, state="readonly")
         self.speed_box.grid(row=0, column=6, padx=1)
         self.speed_box.bind("<<ComboboxSelected>>", self.on_speed_change)
 
@@ -470,15 +483,16 @@ class UserGUI:
             return
         if not self.replay_controller.playing:
             return
-        speed = max(0.1, self.replay_controller.speed)
-        delay_ms = max(15, int(BASE_STEP_SECONDS / speed * 1000))
-        self._anim_job = self.root.after(delay_ms, self._animation_step)
+        self._anim_job = self.root.after(ANIM_DELAY_MS, self._animation_step)
 
     def _animation_step(self):
         if not self.replay_running or self.replay_controller is None:
             return
         ctrl = self.replay_controller
-        result = ctrl.step()
+        # Advance a whole chunk of windows this tick (chunk size grows with speed) and redraw once,
+        # so a ~17k-window sweep finishes in seconds while every crossing in the chunk is surfaced.
+        chunk = replay.chunk_for_speed(ctrl.speed)
+        result = ctrl.step_many(chunk)
         self._draw_panes(playhead_x=result["timestamp"], reveal_upto=result["index"])
         for crossing in result["crossings"]:
             self._append_crossing_alert(crossing)

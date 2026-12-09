@@ -19,9 +19,15 @@ The button row drives the detector view and the replay:
   [Replay modes](#replay-modes-start--pause--stop)).
 - **Pause / Resume** — hold and continue the running replay.
 - **Stop** — end the replay and re-enable Start.
-- **Speed** (dropdown: `1x` / `10x` / `40x`, default `40x`) — playback speed. In live mode it is
-  sent to the backend (and retargeted mid-run when changed); in animated mode it scales the sweep's
-  step rate. `40x` matches the backend's default so both modes feel the same.
+- **Speed** (dropdown: `1x` / `10x` / `40x` / `100x` / `400x` / `Max` / `Instant`, default `100x`)
+  — playback speed. In live mode it is sent to the backend (and retargeted mid-run when changed).
+  In animated mode the Tk tick delay is held at a fixed ~30 ms floor (so the UI loop never starves)
+  and the speed maps to how many timeline windows advance per tick: `1x`→1, `10x`→10, `40x`→40,
+  `100x`→100, `400x`→400 windows/tick, `Max`→2000 windows/tick, and `Instant` jumps straight to the
+  final revealed state in a single draw. At ~30 ms/tick the full ~17.3k-window sweep finishes in
+  roughly 5 s at the `100x` default, ~1.3 s at `400x`, ~0.3 s at `Max`. Every rising-edge threshold
+  crossing for the displayed panes is still surfaced as an alert during the sweep, so faster speeds
+  skip no alerts.
 - **Detector dropdown per pane** — each graph pane has its own dropdown to pick which model it
   shows. The pane title binds to the selection, so it is never mislabeled. Default pairing:
   **Ridge** (top) + **LSTM-Autoencoder** (bottom). Selectable models: **Isolation Forest**,

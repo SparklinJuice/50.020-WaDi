@@ -19,6 +19,21 @@ from __future__ import annotations
 import timeline
 
 
+def chunk_for_speed(speed: float) -> int:
+    """How many windows to advance per animation tick for a given speed multiplier.
+
+    The Tk `after` delay is held at a small fixed floor (so the UI loop never starves); throughput
+    is scaled by stepping a whole chunk of windows per tick instead of one. Chunk size tracks the
+    speed multiplier (1x -> 1 window/tick, 100x -> 100, 400x -> 400, "Max"/Instant -> a very large
+    chunk that sweeps the whole timeline in a handful of ticks). Always at least one window; an
+    infinite speed ("Instant") maps to a chunk large enough to cover any timeline in one tick.
+    """
+    s = float(speed)
+    if s == float("inf"):
+        return 1_000_000_000
+    return max(1, int(round(s)))
+
+
 def choose_replay_mode(meta: dict | None) -> str:
     """Return "live" or "animated" from a `/api/meta` response (or None when the backend is down).
 
@@ -111,6 +126,40 @@ class ReplayController:
             "index": self.index,
             "timestamp": ts,
             "crossings": list(new),
+            "finished": self.finished,
+        }
+
+    def step_many(self, n: int) -> dict:
+        """Advance the playhead up to ``n`` windows in one tick and report the whole chunk.
+
+        This is the chunked stepper the animated sweep uses so a full 17k-window timeline replays in
+        a few seconds at high speed: one `after` tick covers ``n`` windows and one canvas redraw,
+        instead of one window per tick. It surfaces EVERY rising-edge crossing passed in the chunk,
+        in time order, so no alert is skipped however large the chunk.
+
+        Returns a dict with:
+          - ``index``     : the final current index after the chunk (clamped at the last window)
+          - ``timestamp`` : the final playhead timestamp, or None before the first step
+          - ``crossings`` : all crossings opened across the chunk, in time order (possibly empty)
+          - ``finished``  : True once the last window has been revealed
+        All crossings in the chunk are queued for the proactive-chat debounce.
+        """
+        n = max(1, int(n))
+        if self.total <= 0:
+            return {"index": 0, "timestamp": None, "crossings": [], "finished": True}
+        start = self.index + 1
+        end = min(self.index + n, self.total - 1)
+        crossings: list[dict] = []
+        for i in range(start, end + 1):
+            crossings.extend(self._crossings_by_index.get(i, []))
+        self.index = end
+        if crossings:
+            self._queue.extend(crossings)
+        ts = self.frame.index[self.index] if self.index >= 0 else None
+        return {
+            "index": self.index,
+            "timestamp": ts,
+            "crossings": crossings,
             "finished": self.finished,
         }
 
