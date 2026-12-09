@@ -180,7 +180,7 @@ class UserGUI:
 
         btn_frame = ttk.Frame(right_panel)
         btn_frame.grid(row=0, column=0, sticky="nsew", pady=(0,5))
-        for c in range(6):
+        for c in range(7):
             btn_frame.columnconfigure(c, weight=1)
         self.run_btn = ttk.Button(btn_frame, text="Run Detector", command=self.run_detector)
         self.run_btn.grid(row=0, column=0, padx=1)
@@ -192,11 +192,13 @@ class UserGUI:
         self.stop_btn = ttk.Button(btn_frame, text="Stop", command=self.stop_replay_clicked,
                                    state="disabled")
         self.stop_btn.grid(row=0, column=3, padx=1)
-        ttk.Label(btn_frame, text="Speed").grid(row=0, column=4, sticky="e")
+        self.clear_btn = ttk.Button(btn_frame, text="Clear", command=self.clear_all)
+        self.clear_btn.grid(row=0, column=4, padx=1)
+        ttk.Label(btn_frame, text="Speed").grid(row=0, column=5, sticky="e")
         self.speed_var = tk.StringVar(value=DEFAULT_SPEED_LABEL)
         self.speed_box = ttk.Combobox(btn_frame, textvariable=self.speed_var,
                                       values=list(SPEED_CHOICES), width=5, state="readonly")
-        self.speed_box.grid(row=0, column=5, padx=1)
+        self.speed_box.grid(row=0, column=6, padx=1)
         self.speed_box.bind("<<ComboboxSelected>>", self.on_speed_change)
 
         # Graphs
