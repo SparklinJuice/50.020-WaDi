@@ -144,3 +144,56 @@ def test_chat_endpoint_rejects_empty(monkeypatch):
     with _client(monkeypatch) as client:
         r = client.post("/api/chat", json={})
     assert r.status_code == 400
+
+
+def _degraded_client(monkeypatch):
+    """Build a TestClient with the REAL lifespan but a detector that fails to build.
+
+    This simulates a checkpoint/threshold SHA mismatch (the gitignored checkpoint being
+    regenerated). The server must still start so chat and the UI work; detector-dependent
+    endpoints must degrade to a clean 503 instead of crashing the app at startup.
+    """
+    import demo.server as server
+    from fastapi.testclient import TestClient
+
+    monkeypatch.setattr(config, "OPENROUTER_API_KEY", "")
+
+    def boom(*args, **kwargs):
+        raise ValueError(
+            "threshold.json was not produced from the current checkpoint.pt "
+            "(checkpoint SHA-256 mismatch)"
+        )
+
+    monkeypatch.setattr(server, "StreamingDetector", boom)
+    return TestClient(server.app)
+
+
+def test_app_starts_without_valid_checkpoint(monkeypatch):
+    """Startup must succeed (lifespan runs) even though the detector cannot be built."""
+    with _degraded_client(monkeypatch) as client:
+        r = client.get("/api/meta")
+    assert r.status_code == 200
+    body = r.json()
+    assert body["detector_available"] is False
+    assert "SHA-256 mismatch" in body["detector_error"]
+
+
+def test_chat_works_when_detector_unavailable(monkeypatch):
+    """Chat is detector-independent: it must answer offline even with no checkpoint."""
+    with _degraded_client(monkeypatch) as client:
+        r = client.post("/api/chat", json={"message": "is the plant ok?"})
+    assert r.status_code == 200
+    body = r.json()
+    assert isinstance(body["reply"], str) and body["reply"].strip()
+    assert "is the plant ok?" in body["reply"]
+    assert "template" in body["source"]
+
+
+def test_detector_endpoint_degrades_to_503(monkeypatch):
+    """A detector-dependent endpoint returns a clean 503, not a crashed app."""
+    with _degraded_client(monkeypatch) as client:
+        meta = client.get("/api/meta")  # proves the app is alive
+        r = client.post("/api/replay/start", json={})
+    assert meta.status_code == 200
+    assert r.status_code == 503
+    assert "detector unavailable" in r.json()["detail"]

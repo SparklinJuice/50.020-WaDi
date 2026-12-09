@@ -30,6 +30,21 @@ DEMO_EXPERIMENT=lstm_ae_unsupervised_v3 uvicorn demo.server:app --port 8000
 `DEMO_EXPERIMENT` can be any trained experiment (`..._v2`, `..._v3`, attack-informed); `DEMO_SPEED`,
 `DEMO_DB`, `DEMO_DEVICE` (`cpu`/`mps`) are optional.
 
+### Starting without a valid checkpoint (chat + UI only)
+The streaming detector needs a frozen `checkpoint.pt` whose SHA matches `threshold.json`. If that
+check fails (for example the gitignored checkpoint is being regenerated), the server **still
+starts** so you can use `POST /api/chat`, `GET /api/meta` and the UI immediately. The
+detector-dependent endpoints (`/api/replay/*`, `/api/state`, `/ws`) return **HTTP 503**
+`detector unavailable: checkpoint/threshold mismatch — regenerate the checkpoint` until the
+checkpoint is restored. This is automatic — no flag needed — and `verify_freeze` is left intact, so
+the integrity check still runs once the real checkpoint is back. `GET /api/meta` reports
+`"detector_available": false` with the reason while the detector is down. Run it exactly as above:
+```bash
+cd lstmae
+DEMO_EXPERIMENT=lstm_ae_unsupervised_v3 uvicorn demo.server:app --port 8000
+# chat works now; replay endpoints return 503 until checkpoint.pt is regenerated
+```
+
 ## API (for your teammate's GUI)
 | | |
 |---|---|

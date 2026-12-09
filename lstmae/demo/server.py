@@ -54,17 +54,42 @@ class StartBody(BaseModel):
 class Demo:
     def __init__(self):
         self.store = Store(config.DB_PATH)
-        self.detector = StreamingDetector(config.EXPERIMENT, config.ROOT, config.DEVICE)
-        feats = self.detector.features
-        df = lae.load_split(self.detector.exp.processed_dir, "test", feats)  # raw, unclipped
-        self.ts = pd.DatetimeIndex(df["timestamp"])
-        self.labels = df["label"].to_numpy()
-        self.values = df[feats].to_numpy(np.float64)
-        self.first_attack = int(np.argmax(self.labels == 1))
         self.clients: set[WebSocket] = set()
         self.idx, self.running, self.speed, self.eval_mode = 0, False, config.DEFAULT_SPEED, False
         self.run_id, self.tracker, self.task = 0, None, None
         self.recent: list[dict] = []
+        # The detector needs a frozen checkpoint whose SHA matches threshold.json. If that check
+        # fails (e.g. the gitignored checkpoint is being regenerated), we still start the server so
+        # /api/chat, /api/meta and the UI work; detector-dependent endpoints return 503 until the
+        # checkpoint is restored. verify_freeze stays intact — we only avoid crashing startup.
+        self.detector: StreamingDetector | None = None
+        self.detector_error: str | None = None
+        try:
+            self.detector = StreamingDetector(config.EXPERIMENT, config.ROOT, config.DEVICE)
+            feats = self.detector.features
+            df = lae.load_split(self.detector.exp.processed_dir, "test", feats)  # raw, unclipped
+            self.ts = pd.DatetimeIndex(df["timestamp"])
+            self.labels = df["label"].to_numpy()
+            self.values = df[feats].to_numpy(np.float64)
+            self.first_attack = int(np.argmax(self.labels == 1))
+        except Exception as exc:
+            self.detector = None
+            self.detector_error = f"{type(exc).__name__}: {exc}"
+            self.ts = pd.DatetimeIndex([])
+            print(
+                "WARNING: streaming detector unavailable — chat and UI still work, but replay/"
+                f"streaming endpoints are disabled. Reason: {self.detector_error}"
+            )
+
+    def require_detector(self) -> StreamingDetector:
+        """Return the live detector or raise 503 so a missing checkpoint never crashes the app."""
+        if self.detector is None:
+            raise HTTPException(
+                503,
+                "detector unavailable: checkpoint/threshold mismatch — regenerate the checkpoint. "
+                f"({self.detector_error})",
+            )
+        return self.detector
 
     # ---------------- messaging
     async def broadcast(self, msg: dict) -> None:
@@ -84,14 +109,15 @@ class Demo:
 
     # ---------------- replay
     def begin(self, body: StartBody) -> dict:
+        detector = self.require_detector()
         if body.start_timestamp:
             start = int(self.ts.searchsorted(pd.Timestamp(body.start_timestamp)))
         else:
             start = max(0, self.first_attack - body.lead_seconds // lae.STEP_SECONDS)
         self.idx, self.speed, self.eval_mode = start, body.speed, body.eval_mode
-        self.detector.reset()
-        self.run_id = self.store.new_run(self.detector.exp.name, str(self.ts[start]), body.speed)
-        self.tracker = AlertTracker(self.store, self.detector, self.run_id)
+        detector.reset()
+        self.run_id = self.store.new_run(detector.exp.name, str(self.ts[start]), body.speed)
+        self.tracker = AlertTracker(self.store, detector, self.run_id)
         self.running = True
         if self.task is None or self.task.done():
             self.task = asyncio.create_task(self.loop())
@@ -150,14 +176,20 @@ app = FastAPI(title="WaDi LSTM-AE live replay demo", lifespan=lifespan)
 
 @app.get("/api/meta")
 def meta():
+    """Serve metadata even when the detector is down, so chat/UI can report status and run offline."""
+    common = {"openrouter_configured": bool(config.OPENROUTER_API_KEY),
+              "openrouter_model": config.OPENROUTER_MODEL, "replay": True}
+    if demo.detector is None:
+        return {**common, "detector_available": False, "detector_error": demo.detector_error,
+                "features": [], "rows": 0}
     return {**demo.detector.summary(), "features": demo.detector.features,
             "rows": len(demo.ts), "first_attack_ts": str(demo.ts[demo.first_attack]),
-            "openrouter_configured": bool(config.OPENROUTER_API_KEY),
-            "openrouter_model": config.OPENROUTER_MODEL, "replay": True}
+            "detector_available": True, **common}
 
 
 @app.get("/api/state")
 def state():
+    demo.require_detector()
     return {"running": demo.running, "speed": demo.speed, "run_id": demo.run_id, "eval_mode": demo.eval_mode,
             "position": str(demo.ts[min(demo.idx, len(demo.ts) - 1)]), "progress": demo.idx / len(demo.ts)}
 
