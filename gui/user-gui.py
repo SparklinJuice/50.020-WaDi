@@ -1,6 +1,7 @@
 from pathlib import Path
 import json
 import os
+import sys
 import threading
 import urllib.error
 import urllib.request
@@ -8,6 +9,12 @@ import tkinter as tk
 from tkinter import ttk
 from matplotlib.figure import Figure
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
+
+# This file name is hyphenated and loaded by path in tests, so the sibling `timeline` module is not
+# importable by default; put gui/ on sys.path so `import timeline` works whether the app is run as a
+# script or loaded via importlib.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import timeline  # noqa: E402  (pure, Tk-free timeline builders shared with the tests)
 
 # Repo-root relative to this file (gui/user-gui.py -> repo root is the parent of gui/).
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -117,17 +124,15 @@ class UserGUI:
 
         first_label = ttk.Label(graph_frame, text="Isolation Forest", font=("Sans", 12, "bold"))
         first_label.grid(row=0, column=0, columnspan=2, pady=(0,5))
-        graph1 = Figure(figsize=(5,1), dpi=100)
-        ax1 = graph1.add_subplot(111)
-        canvas1 = FigureCanvasTkAgg(graph1, master=graph_frame)
-        canvas1.get_tk_widget().grid(row=1, column=0, columnspan=2, pady=(0,10))
+        self.iforest_fig = Figure(figsize=(5, 1.4), dpi=100)
+        self.iforest_canvas = FigureCanvasTkAgg(self.iforest_fig, master=graph_frame)
+        self.iforest_canvas.get_tk_widget().grid(row=1, column=0, columnspan=2, pady=(0,10))
 
         second_label = ttk.Label(graph_frame, text="LSTM-Autoencoder", font=("Sans", 12, "bold"))
         second_label.grid(row=2, column=0, columnspan=2, pady=(0,5))
-        graph2 = Figure(figsize=(5,1), dpi=100)
-        ax2 = graph2.add_subplot(111)
-        canvas2= FigureCanvasTkAgg(graph2, master=graph_frame)
-        canvas2.get_tk_widget().grid(row=3, column=0, columnspan=2, pady=(0,10))
+        self.lstmae_fig = Figure(figsize=(5, 1.4), dpi=100)
+        self.lstmae_canvas = FigureCanvasTkAgg(self.lstmae_fig, master=graph_frame)
+        self.lstmae_canvas.get_tk_widget().grid(row=3, column=0, columnspan=2, pady=(0,10))
 
         # Chatbot
         chat_frame = ttk.Frame(right_panel)
@@ -166,6 +171,47 @@ class UserGUI:
         else:
             self.set_readonly_text(self.top_text, "No alerts found.")
 
+        # Draw both full-test-set score timelines on a shared time axis. The CSV read + figure build
+        # is done off the Tk main thread (reuse the daemon-thread + root.after pattern) so a ~17k-row
+        # load never blocks the UI; the actual canvas draw is handed back to the main loop.
+        threading.Thread(target=self._load_and_draw_timelines, daemon=True).start()
+
+    def _load_and_draw_timelines(self):
+        # Runs in a daemon thread: load the committed aligned timeline (or regenerate it once), then
+        # schedule the Tk-side draw. Never touches Tk widgets directly.
+        try:
+            frame = timeline.load_aligned_timeline()
+            thresholds = timeline.load_thresholds()
+        except FileNotFoundError:
+            self.root.after(0, self._report_timeline_missing)
+            return
+        except Exception as exc:  # noqa: BLE001 - surface any load failure in the status line
+            self.root.after(0, lambda: self.set_readonly_text(
+                self.top_text, f"Could not build timelines: {exc}"))
+            return
+        self.root.after(0, self._render_timelines, frame, thresholds)
+
+    def _render_timelines(self, frame, thresholds):
+        # Main-thread draw: populate both figures from the shared time-indexed frame and give both
+        # panes the SAME x-axis range so the two curves line up for comparison (and future replay).
+        attack_mask = timeline.attack_mask_from_labels(frame)
+        x_min, x_max = timeline.shared_time_range(frame)
+        for fig, canvas, label in (
+            (self.iforest_fig, self.iforest_canvas, "Isolation Forest"),
+            (self.lstmae_fig, self.lstmae_canvas, "LSTM-Autoencoder"),
+        ):
+            fig.clear()
+            timeline.build_timeline_figure(
+                label, frame, float(thresholds[label]), attack_mask, figure=fig)
+            fig.axes[0].set_xlim(x_min, x_max)
+            canvas.draw()
+
+    def _report_timeline_missing(self):
+        self.set_readonly_text(
+            self.top_text,
+            "Aligned timeline artifact not found. Regenerate it with: "
+            "python gui/build_aligned_timeline.py")
+
     def clear_all(self):
         self.set_readonly_text(self.top_text, "")
         self.middle_listbox.delete(0, tk.END)
@@ -173,6 +219,12 @@ class UserGUI:
         self.chat_input.delete(0, tk.END)
         self.set_readonly_text(self.chat_history, "")
         self.selected_context = None
+        for fig, canvas in (
+            (self.iforest_fig, self.iforest_canvas),
+            (self.lstmae_fig, self.lstmae_canvas),
+        ):
+            fig.clear()
+            canvas.draw()
 
     def set_readonly_text(self, text_widget, content):
         text_widget.config(state="normal")
@@ -230,10 +282,6 @@ class UserGUI:
         self.chat_input.focus()
 
     # --- Get data ---
-    def sample_get_graph(self):
-        # TODO: to be filled up, getting data to display for graph
-        return
-        
     def sample_get_alert(self):
         # Load one deterministically-chosen experiment's alerts (no last-glob-match bug), from the
         # correct lstmae/artifacts/<experiment>/ui/alerts.json path regardless of the working dir.
