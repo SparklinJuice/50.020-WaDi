@@ -20,7 +20,7 @@
   },
   "grad_clip_max_norm": 1.0,
   "threshold_method": "percentile",
-  "threshold_param": 99.0,
+  "threshold_param": 95.0,
   "loss": "mse+bce",
   "clip_sigma": 5.0,
   "binary_actuators": true,

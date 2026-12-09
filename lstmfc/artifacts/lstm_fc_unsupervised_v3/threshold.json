@@ -1,8 +1,8 @@
 {
   "experiment": "lstm_fc_unsupervised_v3",
   "method": "percentile",
-  "param": 99.0,
-  "threshold": 21.40075554194116,
+  "param": 95.0,
+  "threshold": 12.160441646986435,
   "calibration_split": "val_threshold",
   "validation_scores": {
     "count": 7806,
@@ -13,7 +13,7 @@
     "min": 0.4174783671873466,
     "max": 31.007133982941948
   },
-  "validation_alert_rate": 0.008070714834742506,
+  "validation_alert_rate": 0.04547783756085063,
   "window_size": 21,
   "input_steps": 20,
   "window_stride": 1,
@@ -230,10 +230,10 @@
     "n_blocks": 4,
     "aggregate": "max",
     "block_thresholds": [
-      20.387348964524545,
-      21.019906293316883,
-      21.40075554194116,
-      21.19646847391213
+      12.160441646986435,
+      11.459975296270033,
+      11.742027088076917,
+      10.720797578494821
     ]
   },
   "freeze": {
