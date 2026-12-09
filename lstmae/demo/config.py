@@ -15,6 +15,7 @@ if str(LSTMAE) not in sys.path:
 load_dotenv(ROOT / ".env")
 
 EXPERIMENT = os.getenv("DEMO_EXPERIMENT", "lstm_ae_unsupervised_v3")
+DEMO_SEED = int(os.getenv("DEMO_SEED")) if os.getenv("DEMO_SEED") else None
 DEVICE = os.getenv("DEMO_DEVICE", "cpu")
 DB_PATH = Path(os.getenv("DEMO_DB", str(LSTMAE / "demo" / "demo.sqlite")))
 OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "").strip()

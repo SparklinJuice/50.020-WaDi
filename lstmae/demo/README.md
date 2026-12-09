@@ -28,7 +28,14 @@ DEMO_EXPERIMENT=lstm_ae_unsupervised_v3 uvicorn demo.server:app --port 8000
 # open http://localhost:8000 and press "Start replay"
 ```
 `DEMO_EXPERIMENT` can be any trained experiment (`..._v2`, `..._v3`, attack-informed); `DEMO_SPEED`,
-`DEMO_DB`, `DEMO_DEVICE` (`cpu`/`mps`) are optional.
+`DEMO_DB`, `DEMO_DEVICE` (`cpu`/`mps`) are optional. `DEMO_SEED=N` points the detector at a
+seed-suffixed artifact dir (`artifacts/<experiment>_seedN/`) without touching the base experiment
+dir — used to serve a regenerated, SHA-consistent checkpoint while the committed headline v3
+artifacts stay byte-identical:
+```bash
+cd lstmae
+DEMO_EXPERIMENT=lstm_ae_unsupervised_v3 DEMO_SEED=1 uvicorn demo.server:app --port 8000
+```
 
 ### Starting without a valid checkpoint (chat + UI only)
 The streaming detector needs a frozen `checkpoint.pt` whose SHA matches `threshold.json`. If that

@@ -18,12 +18,14 @@ import torch
 
 from models import lstm_autoencoder as lae
 
+from . import config
+
 EPS = 1e-8
 
 
 class StreamingDetector:
     def __init__(self, experiment: str, root: Path, device: str = "cpu"):
-        self.exp = lae.get_experiment(experiment, root)
+        self.exp = lae.get_experiment(experiment, root, seed=config.DEMO_SEED)
         out = self.exp.artifact_dir
         self.features = lae.load_feature_names(self.exp.feature_names_path)
         info = json.loads((out / "threshold.json").read_text())

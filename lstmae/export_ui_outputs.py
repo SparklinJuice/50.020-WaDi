@@ -122,10 +122,11 @@ def main(argv: list[str] | None = None) -> dict:
     parser.add_argument("--experiment", choices=lae.EXPERIMENT_NAMES, required=True)
     parser.add_argument("--root", type=Path, default=lae.ROOT)
     parser.add_argument("--device", default="cpu")
+    parser.add_argument("--seed", type=int, default=None)
     args = parser.parse_args(argv)
 
     root = args.root.resolve()
-    exp = lae.get_experiment(args.experiment, root)
+    exp = lae.get_experiment(args.experiment, root, args.seed)
     out = exp.artifact_dir / "ui"
     out.mkdir(parents=True, exist_ok=True)
 

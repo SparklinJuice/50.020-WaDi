@@ -139,7 +139,7 @@
   "feature_names_path": "lstmae/artifacts/lstm_ae_unsupervised/feature_names.json",
   "processed_dir": "lstmae/data/processed/unsupervised",
   "device": "cpu",
-  "torch_version": "2.15.0+cu132",
+  "torch_version": "2.15.0",
   "train_windows": 62729,
   "validation_split": {
     "early_stop_fraction": 0.5,
