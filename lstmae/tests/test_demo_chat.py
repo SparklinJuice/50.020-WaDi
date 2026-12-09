@@ -5,6 +5,8 @@ template fallback is exercised), and no dataset or model artifacts are loaded. T
 through FastAPI's TestClient without starting the replay detector.
 """
 
+import re
+
 import pytest
 
 from demo import chat as chat_mod
@@ -36,6 +38,108 @@ ALERT_CONTEXT = {
         }
     ],
 }
+
+
+# A low-urgency alert: a bare-threshold peak, one modestly deviating sensor, no actuator change,
+# no sensor-fault flag -> should land in the LOW/MEDIUM band.
+LOW_CONTEXT = {
+    "detector": "lstm_ae_unsupervised_v3",
+    "peak_timestamp": "2017-10-10 11:11:50",
+    "peak_severity": 1.05,
+    "mean_severity": 1.01,
+    "start_timestamp": "2017-10-10 11:09:10",
+    "top_sensors": [
+        {"tag": "2_PIT_001_PV", "instrument_name": "pressure transmitter", "stage": "2",
+         "error_vs_normal_p99": 2.3, "actual_at_peak": 146.5, "expected_at_peak": 148.3},
+    ],
+    "actuator_changes": [],
+    "possible_sensor_fault": {"flag": False, "sensor": None},
+}
+
+# A high-urgency alert: peak well above threshold, several strongly deviating sensors, an actuator
+# state change and a possible sensor fault -> should land in the HIGH/CRITICAL band.
+HIGH_CONTEXT = {
+    "detector": "lstm_ae_unsupervised_v3",
+    "peak_timestamp": "2017-10-10 12:30:00",
+    "peak_severity": 3.4,
+    "mean_severity": 2.1,
+    "start_timestamp": "2017-10-10 12:25:00",
+    "top_sensors": [
+        {"tag": "1_MV_001_STATUS", "instrument_name": "motorised valve", "stage": "1",
+         "error_vs_normal_p99": 45.0, "actual_at_peak": 1.0, "expected_at_peak": 2.0},
+        {"tag": "1_FIT_001_PV", "instrument_name": "flow transmitter", "stage": "1",
+         "error_vs_normal_p99": 22.0, "actual_at_peak": 0.1, "expected_at_peak": 1.8},
+    ],
+    "actuator_changes": [
+        {"timestamp": "2017-10-10 12:28:00", "tag": "1_MV_001_STATUS", "from": "open", "to": "closed"},
+    ],
+    "possible_sensor_fault": {"flag": True, "sensor": "1_FIT_001_PV", "share_of_error": 0.72},
+}
+
+TRIAGE_RE = re.compile(r"^(LOW|MEDIUM|HIGH|CRITICAL)\s*[\u2014-]\s*(\S.*)$")
+
+
+def _first_line_triage(reply: str):
+    """Parse (severity, action) from the first line, asserting it matches the triage pattern."""
+    first = reply.splitlines()[0]
+    m = TRIAGE_RE.match(first)
+    assert m, f"first line is not a triage line: {first!r}"
+    severity, action = m.group(1), m.group(2).strip()
+    assert action, "triage action must be non-empty"
+    return severity, action
+
+
+def test_explain_fallback_starts_with_triage_line(offline):
+    import asyncio
+
+    from demo import explain as explain_mod
+
+    reply, source = asyncio.run(explain_mod.explain(HIGH_CONTEXT))
+    assert "template" in source
+    severity, action = _first_line_triage(reply)
+    assert severity in {"HIGH", "CRITICAL"}
+    # action references a real tag/actuator from the context
+    assert "1_MV_001_STATUS" in action or "1_FIT_001_PV" in action
+
+
+def test_chat_fallback_starts_with_triage_line(offline):
+    import asyncio
+
+    reply, source = asyncio.run(
+        chat_mod.chat([{"role": "user", "content": "how bad is it?"}], HIGH_CONTEXT)
+    )
+    assert "template" in source
+    severity, action = _first_line_triage(reply)
+    assert severity in {"HIGH", "CRITICAL"}
+    assert "1_MV_001_STATUS" in action or "1_FIT_001_PV" in action
+    assert "how bad is it?" in reply  # existing explanatory text preserved after the triage line
+
+
+def test_triage_severity_varies_with_context(offline):
+    import asyncio
+
+    low_reply, _ = asyncio.run(
+        chat_mod.chat([{"role": "user", "content": "status?"}], LOW_CONTEXT)
+    )
+    high_reply, _ = asyncio.run(
+        chat_mod.chat([{"role": "user", "content": "status?"}], HIGH_CONTEXT)
+    )
+    low_sev, low_action = _first_line_triage(low_reply)
+    high_sev, _ = _first_line_triage(high_reply)
+    assert low_sev in {"LOW", "MEDIUM"}
+    assert high_sev in {"HIGH", "CRITICAL"}
+    bands = ["LOW", "MEDIUM", "HIGH", "CRITICAL"]
+    assert bands.index(high_sev) > bands.index(low_sev)
+    assert "2_PIT_001_PV" in low_action  # low-context action still names its top sensor
+
+
+def test_triage_instruction_in_prompts():
+    from demo import chat as c
+    from demo import explain as e
+
+    assert "triage line" in e.SYSTEM
+    assert "LOW, MEDIUM, HIGH or CRITICAL" in e.SYSTEM
+    assert "triage line" in c.SYSTEM
 
 
 def test_openrouter_configured_reflects_key(monkeypatch):

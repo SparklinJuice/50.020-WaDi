@@ -70,6 +70,25 @@ Response: `{"reply": "<assistant text>", "source": "<model id | template note>"}
 it uses OpenRouter when `OPENROUTER_API_KEY` is set and a template fallback otherwise, so it works
 offline. Only the detector's `llm_context` is ever sent to the model; ground-truth labels are not.
 
+### Triage line (decision aid)
+Both the alert explainer and the grounded chat begin their reply with a single **triage line** of the
+form `<SEVERITY> — <recommended action>`, where `SEVERITY` is one of `LOW` / `MEDIUM` / `HIGH` /
+`CRITICAL` and the action names the actual top sensor/actuator from the alert context (e.g.
+`HIGH — verify actuator 1_MV_001_STATUS (open→closed); confirm whether this change was commanded`).
+The existing explanatory text follows on the next line, so the response **shape is unchanged** (still
+a `reply` / assistant-text string); the triage line is just its first line.
+
+Severity is derived from the detector's own signals, not an invented threshold scheme: the primary
+guide is `peak_severity` (peak score as a multiple of the alert threshold) — roughly `<1.5x` LOW,
+`>=1.5x` MEDIUM, `>=2.0x` HIGH, `>=3.0x` CRITICAL — nudged up one band when several sensors deviate
+strongly, an actuator state change is present, or `possible_sensor_fault.flag` is set. The LLM is
+instructed to follow this mapping; the **offline template fallback** computes the same banding
+deterministically (`demo/triage.py`), so the feature degrades gracefully with no API key. Example
+template triage lines: a high-severity context yields
+`CRITICAL — verify actuator 1_MV_001_STATUS (open→closed); confirm whether this change was commanded
+or scheduled maintenance`, while a low-severity one yields
+`LOW — verify readings for 2_PIT_001_PV against the process state`.
+
 Rules kept from `specs/ui-interface.md`: only the detector's context goes to the LLM; the ground-truth
 label appears only when `eval_mode` is on, and is never sent to the LLM.
 

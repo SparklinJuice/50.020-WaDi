@@ -8,14 +8,15 @@ ever sent to the model; ground-truth attack labels are never included.
 
 from __future__ import annotations
 
-from . import config, explain, openrouter
+from . import config, explain, openrouter, triage
 
 SYSTEM = (
     "You are an industrial-control-system security analyst assisting an operator of a water "
     "distribution plant. You are chatting with the operator about an anomaly detector (an LSTM "
     "autoencoder and an isolation forest). Answer concisely and in plain English, state uncertainty, "
     "and never claim an attack is confirmed. If alert data is provided, ground your answers in it and "
-    "use only the data given."
+    "use only the data given. When the operator's message is about a selected alert (what is wrong, "
+    "how bad is it, what should I do), " + triage.TRIAGE_INSTRUCTION
 )
 
 
@@ -52,11 +53,15 @@ def fallback(messages: list[dict], context: dict | None = None) -> str:
             f" For the selected alert (peak {context.get('peak_timestamp', 'n/a')}), the most "
             f"deviating sensors are {names}. Check these readings against the process state."
         )
+        # Lead with the deterministic triage line so the offline reply is also a decision aid.
+        prefix = triage.triage_line(context) + "\n"
     else:
         ctx_note = ""
+        prefix = ""
     return (
-        "LLM chat is running in offline template mode (no OPENROUTER_API_KEY configured). "
-        f'You asked: "{last_user}".{ctx_note}'
+        prefix
+        + "LLM chat is running in offline template mode (no OPENROUTER_API_KEY configured). "
+        + f'You asked: "{last_user}".{ctx_note}'
     ).strip()
 
 

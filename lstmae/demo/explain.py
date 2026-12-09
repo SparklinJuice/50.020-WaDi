@@ -7,12 +7,14 @@ is set or the request fails, so the demo still runs offline.
 
 from __future__ import annotations
 
-from . import config, openrouter
+from . import config, openrouter, triage
 
 SYSTEM = (
     "You are an industrial-control-system security analyst assisting an operator of a water "
     "distribution plant. You get the output of an anomaly detector (an LSTM autoencoder): which "
-    "sensors deviated most from what the model expected. Explain in at most 110 words, in plain "
+    "sensors deviated most from what the model expected. "
+    + triage.TRIAGE_INSTRUCTION
+    + " After the triage line, explain in at most 110 words, in plain "
     "English: what looks wrong, which stage/equipment it concerns, what could plausibly cause it "
     "(attack, sensor fault, process upset) and one concrete thing to check. Do not claim an attack is "
     "confirmed; state uncertainty. Use only the data given."
@@ -40,6 +42,7 @@ def fallback(context: dict) -> str:
     top = context["top_sensors"][:3]
     names = ", ".join(f"{s['tag']} ({s.get('instrument_name') or 'sensor'})" for s in top)
     return (
+        f"{triage.triage_line(context)}\n"
         f"Detector flagged unusual behaviour peaking at {context['peak_timestamp']} "
         f"({context['peak_severity']:.1f}x threshold). Most deviating: {names}. "
         "Check these readings against the process state; the cause could be an attack, a sensor fault or a process upset."
