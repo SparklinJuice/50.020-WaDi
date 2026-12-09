@@ -1,0 +1,80 @@
+{
+  "experiment": "ensemble_or_vote",
+  "model": "ensemble_or_vote",
+  "members": [
+    "sensorreg",
+    "lstmae",
+    "lstmfc"
+  ],
+  "member_thresholds": {
+    "sensorreg": 3.3415044283999262,
+    "lstmae": 21.16625554408171,
+    "lstmfc": 21.40075554194116
+  },
+  "threshold": null,
+  "threshold_method": "per-member frozen thresholds (OR-vote)",
+  "threshold_param": null,
+  "version": "v1",
+  "score_aggregation": "OR of each member's (score >= its own frozen threshold)",
+  "roc_auc_note": "OR-vote has no single continuous ensemble score; roc_auc/pr_auc are not applicable (null).",
+  "freeze_verified": true,
+  "aligned_windows": {
+    "val": 7806,
+    "test": 17261
+  },
+  "alignment": {
+    "val": {
+      "aligned_windows": 7806,
+      "label_disagreements": 0,
+      "canonical_label_members": [
+        "sensorreg",
+        "lstmae"
+      ]
+    },
+    "test": {
+      "aligned_windows": 17261,
+      "label_disagreements": 14,
+      "canonical_label_members": [
+        "sensorreg",
+        "lstmae"
+      ]
+    }
+  },
+  "window_metrics": {
+    "windows": 17261,
+    "attack_windows": 1276,
+    "normal_windows": 15985,
+    "roc_auc": null,
+    "pr_auc": null,
+    "precision": 0.3544487427466151,
+    "recall": 0.5744514106583072,
+    "attack_window_recall": 0.5744514106583072,
+    "f1": 0.4383971291866029,
+    "false_positive_rate": 0.08351579605880513,
+    "alert_count": 2068,
+    "tp": 733,
+    "fp": 1335,
+    "fn": 543,
+    "tn": 14650,
+    "point_adjust": false
+  },
+  "attack_windows": {
+    "count": 1276,
+    "alerted": 733,
+    "recall": 0.5744514106583072,
+    "score_median": null
+  },
+  "test_normal_windows": {
+    "count": 15985,
+    "alerted": 1335,
+    "false_positive_rate": 0.08351579605880513,
+    "score_median": null
+  },
+  "episodes": {
+    "labelled_episodes": 14,
+    "detected": 10,
+    "detection_rate": 0.7142857142857143,
+    "mean_detection_delay_s": 254.0,
+    "median_detection_delay_s": 60.0
+  }
+}

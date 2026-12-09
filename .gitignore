@@ -19,4 +19,9 @@ sensorreg/artifacts/**/*.parquet
 sensorreg/artifacts/sensorreg_*/*.csv
 !sensorreg/artifacts/sensorreg_*/episodes.csv
 
+ensemble/artifacts/**/*.joblib
+ensemble/artifacts/**/*.parquet
+ensemble/artifacts/**/*scores*.csv
+!ensemble/artifacts/**/episodes.csv
+
 lstmae/demo/demo.sqlite
