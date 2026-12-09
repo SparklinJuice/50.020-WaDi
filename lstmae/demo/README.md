@@ -75,7 +75,47 @@ Multi-turn chat grounded (optionally) in a selected alert. Request body (either 
 ```
 Response: `{"reply": "<assistant text>", "source": "<model id | template note>"}`. Like the explainer,
 it uses OpenRouter when `OPENROUTER_API_KEY` is set and a template fallback otherwise, so it works
-offline. Only the detector's `llm_context` is ever sent to the model; ground-truth labels are not.
+offline.
+
+#### Two context scopes (per-alert vs. dataset/evaluation)
+The chat is given context in **two clearly-separated scopes**, and the system prompt tells the model
+which to use for which kind of question:
+
+1. **Per-alert (operator-realistic, ground-truth-free).** When an alert is selected, its detector
+   `llm_context` grounds alert-specific answers ("what is wrong", "how bad", "what to check"). This
+   is the realistic operator view: it contains **no ground-truth attack labels**, so the per-alert
+   explanation never asserts whether an alert was a real attack. This behaviour is unchanged — the
+   block is labelled `SELECTED ALERT (detector context only)` in the prompt. Ground-truth labels are
+   only ever shown in the UI under `eval_mode` and are never sent to the LLM.
+2. **Dataset / evaluation (analytical).** The chat is also given a compact **evaluation summary**
+   (built by [`summary.py`](summary.py) `build_evaluation_summary(root)`), labelled
+   `EVALUATION SUMMARY (includes ground truth; for analysis, not the operator view)`. It lets the
+   model answer dataset-level and model-performance questions: "how many attacks in total", "what
+   types of attacks", "which model caught the most", false-alarm rates, etc. **These answers
+   explicitly use ground-truth labels and held-out evaluation metrics that a deployed operator model
+   would not have** — the summary says so, and the model is instructed to say so too. The two scopes
+   stay distinct: evaluation ground truth is never used to label the selected operator alert.
+
+The evaluation summary is assembled at server startup (cached) from **real committed artifacts only**
+— no number is fabricated:
+- per-model window metrics and episode detection (`iforest/`, `lstmae/`, `lstmfc/`, `sensorreg/`,
+  and the `ensemble/` OR-vote + k2/k3 `evaluation.json` files);
+- the labelled-attack catalogue (`data_exploration/wadi_attack_catalogue.csv` +
+  `wadi_attack_descriptions.csv`), with per-attack "detected by which model" from each model's
+  evaluation `catalogue` block;
+- the alert count and peak-severity distribution from the shown experiment's `ui/alerts.json`.
+
+Each model's frozen-threshold percentile is surfaced honestly: Ridge and the forecaster at the 95th
+percentile, the **LSTM-AE at the 99th percentile and single-seed** (its p95 re-freeze is a known
+deferred item, so it is labelled rather than silently compared). A missing artifact is omitted and
+noted, never invented.
+
+Scope selection is **always-include-both** (chosen for simplicity over a request flag): every
+`/api/chat` call carries the evaluation summary, plus the selected alert's context when one is given.
+With no alert selected the GUI still sends the question, so dataset questions work without selecting
+an alert. The **offline template fallback** also answers dataset questions with a short deterministic
+summary built from the same real numbers (e.g. "14 labelled attacks ... Ridge 9/14 episodes F1
+0.457"), so it degrades gracefully with no API key.
 
 ### Triage line (decision aid)
 Both the alert explainer and the grounded chat begin their reply with a single **triage line** of the

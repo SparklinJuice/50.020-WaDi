@@ -21,6 +21,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
+from . import chat as chat_mod
 from . import config
 from .alerts import AlertTracker
 from .chat import chat
@@ -166,6 +167,9 @@ demo: Demo | None = None
 async def lifespan(app: FastAPI):
     global demo
     demo = Demo()
+    # Warm the dataset/evaluation summary cache so the chat's analytical scope is ready without a
+    # per-request disk read. Never fatal: if artifacts are missing the chat just has no dataset scope.
+    chat_mod.get_evaluation_summary()
     yield
     if demo.task:
         demo.task.cancel()

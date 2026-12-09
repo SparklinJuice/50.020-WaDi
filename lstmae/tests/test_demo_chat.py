@@ -250,6 +250,68 @@ def test_chat_endpoint_rejects_empty(monkeypatch):
     assert r.status_code == 400
 
 
+def test_dataset_question_offline_returns_real_summary_facts(monkeypatch):
+    """A dataset-level question (no alert context) answers from the evaluation summary offline.
+
+    This exercises the NEW analytical scope: the template fallback returns a non-empty reply with
+    real committed numbers (episodes caught) when no alert is selected and no API key is set.
+    """
+    chat_mod._EVAL_SUMMARY = None  # force a fresh build from committed artifacts
+    with _client(monkeypatch) as client:
+        r = client.post("/api/chat", json={"message": "how many attacks were caught in total?"})
+    assert r.status_code == 200
+    body = r.json()
+    assert "template" in body["source"]
+    reply = body["reply"]
+    assert "how many attacks were caught in total?" in reply
+    # Real committed facts: 14 labelled attacks and a model's episodes-caught figure.
+    assert "14 labelled attacks" in reply
+    assert "9/14" in reply  # Ridge / forecaster episodes detected
+
+
+def test_summary_block_labelled_as_evaluation_with_ground_truth(monkeypatch):
+    """The dataset scope must be clearly labelled as evaluation data that uses ground truth."""
+    monkeypatch.setattr(config, "OPENROUTER_API_KEY", "")
+    chat_mod._EVAL_SUMMARY = None
+    msgs = chat_mod.build_messages([{"role": "user", "content": "which model detected the most?"}])
+    system_text = "\n".join(m["content"] for m in msgs if m["role"] == "system")
+    assert "EVALUATION SUMMARY (includes ground truth" in system_text
+    assert "Ensemble OR-vote" in system_text  # best-by-episodes model is present
+
+
+def test_per_alert_scope_stays_ground_truth_free(monkeypatch):
+    """With an alert selected, the per-alert reply is triage-led and leaks no ground-truth labels.
+
+    The operator per-alert explanation (template path) must not assert the alert was a real attack
+    nor echo an attack id/label from the evaluation summary.
+    """
+    monkeypatch.setattr(config, "OPENROUTER_API_KEY", "")
+    chat_mod._EVAL_SUMMARY = None
+    with _client(monkeypatch) as client:
+        r = client.post(
+            "/api/chat",
+            json={"message": "what is wrong with this alert?", "context": ALERT_CONTEXT},
+        )
+    assert r.status_code == 200
+    reply = r.json()["reply"]
+    # Triage-led, grounded in the selected alert's top sensor.
+    _first_line_triage(reply)
+    assert "2_PIT_001_PV" in reply
+    # No ground-truth leakage into the operator per-alert explanation.
+    lowered = reply.lower()
+    assert "labelled attack" not in lowered
+    assert "ground truth" not in lowered
+    assert "confirmed attack" not in lowered
+
+
+def test_selected_alert_grounding_block_is_detector_only(monkeypatch):
+    monkeypatch.setattr(config, "OPENROUTER_API_KEY", "")
+    chat_mod._EVAL_SUMMARY = None
+    msgs = chat_mod.build_messages([{"role": "user", "content": "how bad?"}], ALERT_CONTEXT)
+    system_text = "\n".join(m["content"] for m in msgs if m["role"] == "system")
+    assert "SELECTED ALERT (detector context only" in system_text
+
+
 def _degraded_client(monkeypatch):
     """Build a TestClient with the REAL lifespan but a detector that fails to build.
 
