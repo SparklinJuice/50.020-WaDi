@@ -51,15 +51,100 @@ def _real_or_fixture_frame():
         return _fixture_frame()
 
 
+def _four_model_fixture():
+    # Flat Isolation Forest (never crosses), one rising edge each on the others at staggered indices.
+    ts = pd.date_range("2017-10-09 18:00:00", periods=6, freq="10s")
+    return pd.DataFrame(
+        {
+            "label": [0, 0, 1, 1, 0, 0],
+            "iforest_score": [0.1, 0.1, 0.2, 0.1, 0.1, 0.1],
+            "lstmae_score": [1.0, 1.0, 20.0, 18.0, 1.0, 1.0],
+            "lstmfc_score": [1.0, 1.0, 1.0, 15.0, 1.0, 1.0],
+            "sensorreg_score": [0.5, 4.0, 0.5, 0.5, 5.0, 0.5],
+        },
+        index=pd.DatetimeIndex(ts, name="timestamp"),
+    )
+
+
 def test_load_aligned_timeline_shape_if_present():
     csv = timeline.TIMELINE_CSV
     if not csv.is_file():
         pytest.skip("committed aligned timeline not present")
     frame = timeline.load_aligned_timeline()
     assert frame.index.name == "timestamp"
-    assert {"label", "iforest_score", "lstmae_score"} <= set(frame.columns)
+    assert {"label", "iforest_score", "lstmae_score", "lstmfc_score", "sensorreg_score"} <= set(
+        frame.columns)
     assert frame.index.is_monotonic_increasing
     assert len(frame) > 0
+
+
+def test_committed_artifact_has_every_selectable_model():
+    """Each selectable model must have a real score column AND a frozen threshold in the artifact."""
+    if not timeline.TIMELINE_CSV.is_file() or not timeline.THRESHOLDS_JSON.is_file():
+        pytest.skip("committed aligned artifact not present")
+    frame = timeline.load_aligned_timeline()
+    thresholds = timeline.load_thresholds()
+    models = timeline.available_models(thresholds)
+    # The dropdown's model list must match the thresholds keys (ignoring the _meta entry).
+    assert set(models) == {k for k in thresholds if not k.startswith("_")}
+    for model in models:
+        column = timeline.MODEL_COLUMNS[model]
+        assert column in frame.columns, f"{model} missing its score column {column}"
+        assert frame[column].notna().all(), f"{model} score column has gaps"
+        assert isinstance(thresholds[model], (int, float))
+    # Report the window count and available models for the verification log.
+    print(f"ARTIFACT windows={len(frame)} models={models}")
+
+
+def test_detect_threshold_crossings_rising_edges():
+    frame = _four_model_fixture()
+    # LSTM-AE crosses once (index 2, stays above through 3, so a single rising edge).
+    ae = timeline.detect_threshold_crossings(frame, "LSTM-Autoencoder", threshold=13.0)
+    assert [c["index"] for c in ae] == [2]
+    assert ae[0]["model"] == "LSTM-Autoencoder"
+    assert ae[0]["severity"] == pytest.approx(20.0 / 13.0)
+    # Ridge crosses twice (index 1 and index 4, each a separate rising edge).
+    ridge = timeline.detect_threshold_crossings(frame, "Ridge", threshold=3.3415044283999262)
+    assert [c["index"] for c in ridge] == [1, 4]
+
+
+def test_detect_threshold_crossings_flat_series_has_none():
+    frame = _four_model_fixture()
+    # Isolation Forest stays well below threshold -> no crossings.
+    assert timeline.detect_threshold_crossings(frame, "Isolation Forest", threshold=0.6) == []
+
+
+def test_switching_detector_changes_column_and_threshold():
+    frame = _four_model_fixture()
+    assert timeline.model_column("Forecaster") == "lstmfc_score"
+    assert timeline.model_column("Ridge") == "sensorreg_score"
+    # The Forecaster crosses only at index 3; the Ridge at 1 and 4 — switching model changes which
+    # column (and so which crossings) feed the detector.
+    fc = timeline.detect_threshold_crossings(frame, "Forecaster", threshold=12.0)
+    assert [c["index"] for c in fc] == [3]
+    sr = timeline.detect_threshold_crossings(frame, "Ridge", threshold=3.0)
+    assert [c["index"] for c in sr] == [1, 4]
+
+
+def test_build_alert_context_shape():
+    frame = _four_model_fixture()
+    crossing = timeline.detect_threshold_crossings(frame, "LSTM-Autoencoder", threshold=13.0)[0]
+    ctx = timeline.build_alert_context(frame, crossing, "LSTM-Autoencoder")
+    assert ctx["detector"] == "lstm_ae_unsupervised_v3"
+    assert ctx["model"] == "LSTM-Autoencoder"
+    assert ctx["peak_severity"] == pytest.approx(20.0 / 13.0)
+    assert ctx["top_sensors"] == []
+    assert "peak_timestamp" in ctx
+
+
+def test_build_figure_with_playhead_draws_vline():
+    frame = _four_model_fixture()
+    mask = timeline.attack_mask_from_labels(frame)
+    playhead = frame.index[3]
+    fig = timeline.build_timeline_figure(
+        "LSTM-Autoencoder", frame, threshold=13.0, attack_mask=mask, playhead_x=playhead)
+    # score + threshold + playhead = 3 lines.
+    assert len(fig.axes[0].lines) == 3
 
 
 def test_attack_mask_matches_labels():
@@ -94,16 +179,19 @@ def test_build_figure_has_score_threshold_and_attack_shading(model_name):
 
 def test_both_panes_share_the_same_x_axis():
     frame = _real_or_fixture_frame()
+    if "lstmfc_score" not in frame.columns:
+        frame = _four_model_fixture()
     mask = timeline.attack_mask_from_labels(frame)
     x_min, x_max = timeline.shared_time_range(frame)
 
     figs = {}
-    for model_name in ("Isolation Forest", "LSTM-Autoencoder"):
+    for model_name in ("Isolation Forest", "LSTM-Autoencoder", "Forecaster", "Ridge"):
         fig = timeline.build_timeline_figure(model_name, frame, threshold=0.5, attack_mask=mask)
         fig.axes[0].set_xlim(x_min, x_max)
         figs[model_name] = fig.axes[0].get_xlim()
 
-    assert figs["Isolation Forest"] == figs["LSTM-Autoencoder"]
+    # Any pair of panes uses the identical x-axis range, so all four curves line up for comparison.
+    assert len(set(figs.values())) == 1
 
 
 def test_unknown_model_raises():

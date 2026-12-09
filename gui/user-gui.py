@@ -15,6 +15,7 @@ from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 # script or loaded via importlib.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import timeline  # noqa: E402  (pure, Tk-free timeline builders shared with the tests)
+import replay  # noqa: E402  (pure, Tk-free replay controller + mode selection)
 
 # Repo-root relative to this file (gui/user-gui.py -> repo root is the parent of gui/).
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -32,24 +33,83 @@ def load_alerts(experiment=EXPERIMENT, root=REPO_ROOT):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+# Playback speeds offered in the Speed dropdown. 40x matches the backend DEFAULT_SPEED so Mode A and
+# Mode B feel the same. The label is what the dropdown shows; the value is the multiplier.
+SPEED_CHOICES = {"1x": 1.0, "10x": 10.0, "40x": 40.0}
+DEFAULT_SPEED_LABEL = "40x"
+# How many real seconds one animation step takes at 1x. At 40x a step is 0.25s, so ~17k windows
+# replay in a demo-friendly time while the Tk loop stays responsive.
+BASE_STEP_SECONDS = 10.0
+# Default per-pane detector pairing (the task's suggested strong pairing: Ridge + LSTM-AE).
+DEFAULT_TOP_MODEL = "Ridge"
+DEFAULT_BOTTOM_MODEL = "LSTM-Autoencoder"
+
+
+class DetectorUnavailable(RuntimeError):
+    """Raised when the backend is up but its live detector is unavailable (HTTP 503)."""
+
+
+def build_chat_payload(message, context=None):
+    """Build the /api/chat request body shared by manual chat and the proactive trigger.
+
+    Shape: ``{"message": ...}`` with ``"context"`` added only when a non-None alert context is
+    given, matching the server contract (the backend grounds the reply in the context when present).
+    """
+    payload = {"message": message}
+    if context is not None:
+        payload["context"] = context
+    return payload
+
+
+def _post_json(url, body, timeout=60):
+    data = json.dumps(body).encode("utf-8")
+    req = urllib.request.Request(
+        url, data=data, headers={"Content-Type": "application/json"}, method="POST")
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
 def request_chat_reply(prompt, context=None, backend_url=BACKEND_URL):
     """POST the prompt (and optional selected-alert context) to the backend /api/chat endpoint.
 
     Returns the assistant text. Raises on transport/HTTP errors so the caller can show the failure.
     """
-    payload = {"message": prompt}
-    if context is not None:
-        payload["context"] = context
-    data = json.dumps(payload).encode("utf-8")
-    req = urllib.request.Request(
-        f"{backend_url.rstrip('/')}/api/chat",
-        data=data,
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
-    with urllib.request.urlopen(req, timeout=60) as resp:
-        body = json.loads(resp.read().decode("utf-8"))
+    body = _post_json(f"{backend_url.rstrip('/')}/api/chat", build_chat_payload(prompt, context))
     return body["reply"]
+
+
+def fetch_meta(backend_url=BACKEND_URL, timeout=5):
+    """GET /api/meta so the GUI can pick LIVE vs ANIMATED. Raises on transport error (treat as down)."""
+    req = urllib.request.Request(f"{backend_url.rstrip('/')}/api/meta", method="GET")
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def start_replay(backend_url=BACKEND_URL, speed=40.0, lead_seconds=900,
+                 start_timestamp=None, eval_mode=False, timeout=30):
+    """POST /api/replay/start. Translate a 503 (detector down) into DetectorUnavailable to fall back."""
+    body = {"lead_seconds": lead_seconds, "speed": speed, "eval_mode": eval_mode}
+    if start_timestamp is not None:
+        body["start_timestamp"] = start_timestamp
+    try:
+        return _post_json(f"{backend_url.rstrip('/')}/api/replay/start", body, timeout=timeout)
+    except urllib.error.HTTPError as exc:
+        if exc.code == 503:
+            raise DetectorUnavailable("backend detector unavailable (503)") from exc
+        raise
+
+
+def set_replay_speed(speed, backend_url=BACKEND_URL, timeout=10):
+    """POST /api/replay/speed to retarget the live replay mid-run."""
+    return _post_json(f"{backend_url.rstrip('/')}/api/replay/speed", {"speed": speed}, timeout=timeout)
+
+
+def pause_replay(backend_url=BACKEND_URL, timeout=10):
+    return _post_json(f"{backend_url.rstrip('/')}/api/replay/pause", {}, timeout=timeout)
+
+
+def resume_replay(backend_url=BACKEND_URL, timeout=10):
+    return _post_json(f"{backend_url.rstrip('/')}/api/replay/resume", {}, timeout=timeout)
 
 class UserGUI:
     def __init__(self, root):
@@ -63,6 +123,17 @@ class UserGUI:
 
         self.alerts_data = []
         self.selected_context = None  # the currently selected alert's llm_context (for chat grounding)
+
+        # Replay/animation state. The aligned frame + thresholds are loaded lazily on first Start.
+        self.timeline_frame = None
+        self.thresholds = None
+        self.attack_mask = None
+        self.replay_controller = None   # ReplayController for Mode B
+        self.replay_mode = None         # "live" | "animated" | None
+        self.replay_running = False
+        self._anim_job = None           # the pending root.after id for the Mode B loop
+        self._proactive_busy = False    # one proactive explanation in flight at a time
+        self.alert_contexts = {}        # listbox index -> llm_context for proactive/selected chat
 
         main = ttk.Frame(root, padding = 14)
         ttk.Label(main, text="Anormalies Detection Tool", font=("Sans", 16, "bold")).grid(row=0, column=0, columnspan=3, sticky="w", pady=(0, 14))
@@ -109,10 +180,24 @@ class UserGUI:
 
         btn_frame = ttk.Frame(right_panel)
         btn_frame.grid(row=0, column=0, sticky="nsew", pady=(0,5))
-        btn_frame.columnconfigure(0, weight=1)
-        btn_frame.columnconfigure(1, weight=1)
-        self.run_btn = ttk.Button(btn_frame, text="Run Detector", command=self.run_detector).grid(row=0, column=0)
-        self.clear_btn = ttk.Button(btn_frame, text="Clear", command=self.clear_all).grid(row=0, column=1)
+        for c in range(6):
+            btn_frame.columnconfigure(c, weight=1)
+        self.run_btn = ttk.Button(btn_frame, text="Run Detector", command=self.run_detector)
+        self.run_btn.grid(row=0, column=0, padx=1)
+        self.start_btn = ttk.Button(btn_frame, text="Start", command=self.start_replay_clicked)
+        self.start_btn.grid(row=0, column=1, padx=1)
+        self.pause_btn = ttk.Button(btn_frame, text="Pause", command=self.pause_resume_clicked,
+                                    state="disabled")
+        self.pause_btn.grid(row=0, column=2, padx=1)
+        self.stop_btn = ttk.Button(btn_frame, text="Stop", command=self.stop_replay_clicked,
+                                   state="disabled")
+        self.stop_btn.grid(row=0, column=3, padx=1)
+        ttk.Label(btn_frame, text="Speed").grid(row=0, column=4, sticky="e")
+        self.speed_var = tk.StringVar(value=DEFAULT_SPEED_LABEL)
+        self.speed_box = ttk.Combobox(btn_frame, textvariable=self.speed_var,
+                                      values=list(SPEED_CHOICES), width=5, state="readonly")
+        self.speed_box.grid(row=0, column=5, padx=1)
+        self.speed_box.bind("<<ComboboxSelected>>", self.on_speed_change)
 
         # Graphs
         graph_frame = ttk.Frame(right_panel)
@@ -122,14 +207,32 @@ class UserGUI:
         graph_frame.rowconfigure(1, weight=0)
         graph_frame.rowconfigure(3, weight=0)
 
-        first_label = ttk.Label(graph_frame, text="Isolation Forest", font=("Sans", 12, "bold"))
-        first_label.grid(row=0, column=0, columnspan=2, pady=(0,5))
+        # Each pane has its own detector dropdown; the pane title binds to the selected model so it
+        # is never mislabeled. Default pairing: Ridge on top, LSTM-AE on bottom.
+        model_names = list(timeline.MODEL_COLUMNS)
+        top_row = ttk.Frame(graph_frame)
+        top_row.grid(row=0, column=0, columnspan=2, pady=(0,5))
+        self.top_model_var = tk.StringVar(value=DEFAULT_TOP_MODEL)
+        self.top_title = ttk.Label(top_row, textvariable=self.top_model_var, font=("Sans", 12, "bold"))
+        self.top_title.grid(row=0, column=0, padx=(0,8))
+        self.top_model_box = ttk.Combobox(top_row, textvariable=self.top_model_var,
+                                          values=model_names, width=16, state="readonly")
+        self.top_model_box.grid(row=0, column=1)
+        self.top_model_box.bind("<<ComboboxSelected>>", self.on_detector_change)
         self.iforest_fig = Figure(figsize=(5, 1.4), dpi=100)
         self.iforest_canvas = FigureCanvasTkAgg(self.iforest_fig, master=graph_frame)
         self.iforest_canvas.get_tk_widget().grid(row=1, column=0, columnspan=2, pady=(0,10))
 
-        second_label = ttk.Label(graph_frame, text="LSTM-Autoencoder", font=("Sans", 12, "bold"))
-        second_label.grid(row=2, column=0, columnspan=2, pady=(0,5))
+        bottom_row = ttk.Frame(graph_frame)
+        bottom_row.grid(row=2, column=0, columnspan=2, pady=(0,5))
+        self.bottom_model_var = tk.StringVar(value=DEFAULT_BOTTOM_MODEL)
+        self.bottom_title = ttk.Label(bottom_row, textvariable=self.bottom_model_var,
+                                      font=("Sans", 12, "bold"))
+        self.bottom_title.grid(row=0, column=0, padx=(0,8))
+        self.bottom_model_box = ttk.Combobox(bottom_row, textvariable=self.bottom_model_var,
+                                             values=model_names, width=16, state="readonly")
+        self.bottom_model_box.grid(row=0, column=1)
+        self.bottom_model_box.bind("<<ComboboxSelected>>", self.on_detector_change)
         self.lstmae_fig = Figure(figsize=(5, 1.4), dpi=100)
         self.lstmae_canvas = FigureCanvasTkAgg(self.lstmae_fig, master=graph_frame)
         self.lstmae_canvas.get_tk_widget().grid(row=3, column=0, columnspan=2, pady=(0,10))
@@ -192,17 +295,40 @@ class UserGUI:
         self.root.after(0, self._render_timelines, frame, thresholds)
 
     def _render_timelines(self, frame, thresholds):
-        # Main-thread draw: populate both figures from the shared time-indexed frame and give both
-        # panes the SAME x-axis range so the two curves line up for comparison (and future replay).
-        attack_mask = timeline.attack_mask_from_labels(frame)
-        x_min, x_max = timeline.shared_time_range(frame)
-        for fig, canvas, label in (
-            (self.iforest_fig, self.iforest_canvas, "Isolation Forest"),
-            (self.lstmae_fig, self.lstmae_canvas, "LSTM-Autoencoder"),
-        ):
+        # Main-thread draw: cache the loaded frame/thresholds, then draw both panes from their
+        # per-pane selected models on the SAME x-axis so the curves line up (and the replay sweep).
+        self.timeline_frame = frame
+        self.thresholds = thresholds
+        self.attack_mask = timeline.attack_mask_from_labels(frame)
+        self._draw_panes()
+
+    def _panes(self):
+        """The two (fig, canvas, model_var) triples, top pane first."""
+        return (
+            (self.iforest_fig, self.iforest_canvas, self.top_model_var),
+            (self.lstmae_fig, self.lstmae_canvas, self.bottom_model_var),
+        )
+
+    def _draw_panes(self, playhead_x=None, reveal_upto=None):
+        # Draw both panes from the cached frame using each pane's selected model and threshold. When
+        # `reveal_upto` (an integer index) is given, only the windows up to the playhead are drawn
+        # (the Mode B sweep); `playhead_x` draws the vertical playhead marker. The x-axis is always
+        # fixed to the FULL range so both panes stay aligned and the playhead advances steadily.
+        if self.timeline_frame is None:
+            return
+        full = self.timeline_frame
+        x_min, x_max = timeline.shared_time_range(full)
+        if reveal_upto is not None:
+            view = full.iloc[: reveal_upto + 1]
+            mask = timeline.attack_mask_from_labels(view)
+        else:
+            view, mask = full, self.attack_mask
+        for fig, canvas, model_var in self._panes():
+            model = model_var.get()
+            threshold = float(self.thresholds[model])
             fig.clear()
             timeline.build_timeline_figure(
-                label, frame, float(thresholds[label]), attack_mask, figure=fig)
+                model, view, threshold, mask, figure=fig, playhead_x=playhead_x)
             fig.axes[0].set_xlim(x_min, x_max)
             canvas.draw()
 
@@ -212,13 +338,302 @@ class UserGUI:
             "Aligned timeline artifact not found. Regenerate it with: "
             "python gui/build_aligned_timeline.py")
 
+    # --- Detector / speed controls ---
+    def on_detector_change(self, event=None):
+        # Redraw both panes with the newly selected models. If a replay is mid-sweep, keep the
+        # playhead where it is so the new model is revealed up to the same point.
+        if self.timeline_frame is None:
+            return
+        if self.replay_controller is not None and self.replay_mode == "animated":
+            idx = self.replay_controller.index
+            ts = self.timeline_frame.index[idx] if idx >= 0 else None
+            self._draw_panes(playhead_x=ts, reveal_upto=max(idx, 0))
+        else:
+            self._draw_panes()
+
+    def on_speed_change(self, event=None):
+        speed = SPEED_CHOICES.get(self.speed_var.get(), 1.0)
+        if self.replay_controller is not None:
+            self.replay_controller.set_speed(speed)
+        if self.replay_mode == "live" and self.replay_running:
+            threading.Thread(
+                target=self._call_backend_quietly, args=(set_replay_speed, speed), daemon=True
+            ).start()
+
+    def _call_backend_quietly(self, fn, *args):
+        try:
+            fn(*args, backend_url=BACKEND_URL)
+        except Exception:  # noqa: BLE001 - a transient speed/pause call failure must not crash the UI
+            pass
+
+    # --- Replay: Start / Pause / Stop ---
+    def start_replay_clicked(self):
+        if self.replay_running:
+            return
+        # Ensure the aligned frame is loaded, then probe the backend and pick a mode off the Tk loop.
+        self.set_readonly_text(self.top_text, "Starting replay — probing backend ...")
+        self.start_btn.config(state="disabled")
+        threading.Thread(target=self._begin_replay, daemon=True).start()
+
+    def _begin_replay(self):
+        # Daemon thread: load the aligned artifact if needed, probe /api/meta, choose the mode, then
+        # hand back to the Tk loop. Never touches Tk widgets directly.
+        if self.timeline_frame is None:
+            try:
+                frame = timeline.load_aligned_timeline()
+                thresholds = timeline.load_thresholds()
+            except FileNotFoundError:
+                self.root.after(0, self._replay_load_failed)
+                return
+            self.root.after(0, self._render_timelines, frame, thresholds)
+        try:
+            meta = fetch_meta(BACKEND_URL)
+        except Exception:  # noqa: BLE001 - backend unreachable -> animated fallback
+            meta = None
+        mode = replay.choose_replay_mode(meta)
+        self.root.after(0, self._launch_replay, mode, meta)
+
+    def _replay_load_failed(self):
+        self._report_timeline_missing()
+        self.start_btn.config(state="normal")
+
+    def _launch_replay(self, mode, meta):
+        # Main thread: wait until the frame is cached (the _render_timelines after() may run first),
+        # then start the chosen mode.
+        if self.timeline_frame is None:
+            self.root.after(50, self._launch_replay, mode, meta)
+            return
+        self.replay_mode = mode
+        self.replay_running = True
+        self.pause_btn.config(state="normal", text="Pause")
+        self.stop_btn.config(state="normal")
+        self.middle_listbox.delete(0, tk.END)
+        self.alert_contexts = {}
+        speed = SPEED_CHOICES.get(self.speed_var.get(), 1.0)
+        if mode == "live":
+            self.set_readonly_text(
+                self.top_text, "LIVE replay: streaming from the backend detector ...")
+            threading.Thread(target=self._run_live_replay, args=(speed,), daemon=True).start()
+        else:
+            reason = "backend unreachable" if meta is None else "detector unavailable (503)"
+            self.set_readonly_text(
+                self.top_text,
+                f"ANIMATED replay (offline): {reason}; sweeping the committed timeline.")
+            self._start_animation(speed)
+
+    def pause_resume_clicked(self):
+        if not self.replay_running or self.replay_controller is None and self.replay_mode != "live":
+            return
+        if self.pause_btn["text"] == "Pause":
+            self.pause_btn.config(text="Resume")
+            if self.replay_controller is not None:
+                self.replay_controller.pause()
+            if self.replay_mode == "live":
+                threading.Thread(
+                    target=self._call_backend_quietly, args=(pause_replay,), daemon=True).start()
+        else:
+            self.pause_btn.config(text="Pause")
+            if self.replay_controller is not None:
+                self.replay_controller.resume()
+            if self.replay_mode == "animated":
+                self._schedule_animation_step()
+            if self.replay_mode == "live":
+                threading.Thread(
+                    target=self._call_backend_quietly, args=(resume_replay,), daemon=True).start()
+
+    def stop_replay_clicked(self):
+        self.replay_running = False
+        if self._anim_job is not None:
+            self.root.after_cancel(self._anim_job)
+            self._anim_job = None
+        if self.replay_mode == "live":
+            threading.Thread(
+                target=self._call_backend_quietly, args=(pause_replay,), daemon=True).start()
+        self.replay_controller = None
+        self.pause_btn.config(state="disabled", text="Pause")
+        self.stop_btn.config(state="disabled")
+        self.start_btn.config(state="normal")
+        self.set_readonly_text(self.top_text, "Replay stopped.")
+
+    # --- Mode B: animated sweep over the committed aligned timeline ---
+    def _start_animation(self, speed):
+        models = [self.top_model_var.get(), self.bottom_model_var.get()]
+        self.replay_controller = replay.ReplayController(
+            self.timeline_frame, models, self.thresholds)
+        self.replay_controller.set_speed(speed)
+        self._schedule_animation_step()
+
+    def _schedule_animation_step(self):
+        if not self.replay_running or self.replay_controller is None:
+            return
+        if not self.replay_controller.playing:
+            return
+        speed = max(0.1, self.replay_controller.speed)
+        delay_ms = max(15, int(BASE_STEP_SECONDS / speed * 1000))
+        self._anim_job = self.root.after(delay_ms, self._animation_step)
+
+    def _animation_step(self):
+        if not self.replay_running or self.replay_controller is None:
+            return
+        ctrl = self.replay_controller
+        result = ctrl.step()
+        self._draw_panes(playhead_x=result["timestamp"], reveal_upto=result["index"])
+        for crossing in result["crossings"]:
+            self._append_crossing_alert(crossing)
+        due = ctrl.due_explanation()
+        if due is not None:
+            context = timeline.build_alert_context(self.timeline_frame, due, due["model"])
+            self._trigger_proactive_chat(context, due)
+        if result["finished"]:
+            self.replay_running = False
+            self.pause_btn.config(state="disabled", text="Pause")
+            self.stop_btn.config(state="disabled")
+            self.start_btn.config(state="normal")
+            self.set_readonly_text(
+                self.top_text, f"Replay finished — {self.middle_listbox.size()} alerts raised.")
+            return
+        self._schedule_animation_step()
+
+    def _append_crossing_alert(self, crossing):
+        idx = self.middle_listbox.size()
+        sev = crossing["severity"]
+        label = (f"Alert {idx}: {crossing['model']} @ {crossing['timestamp']} "
+                 f"(sev {sev:.2f}x)")
+        self.middle_listbox.insert(tk.END, label)
+        self.alert_contexts[idx] = timeline.build_alert_context(
+            self.timeline_frame, crossing, crossing["model"])
+        self.middle_listbox.see(tk.END)
+
+    # --- Mode A: live backend replay over the WebSocket ---
+    def _run_live_replay(self, speed):
+        # Daemon thread: start the backend replay, then consume the WS event stream, marshalling
+        # each event back onto the Tk loop via root.after. On 503 or transport error, fall back to
+        # animated mode. Never touches Tk widgets directly.
+        try:
+            start_replay(BACKEND_URL, speed=speed)
+        except DetectorUnavailable:
+            self.root.after(0, self._fallback_to_animation, "detector unavailable (503)")
+            return
+        except Exception as exc:  # noqa: BLE001 - backend down mid-start -> fall back
+            self.root.after(0, self._fallback_to_animation, f"backend error: {exc}")
+            return
+        try:
+            self._consume_ws()
+        except Exception as exc:  # noqa: BLE001 - WS dropped -> fall back so the demo still runs
+            self.root.after(0, self._fallback_to_animation, f"stream closed: {exc}")
+
+    def _consume_ws(self):
+        # Minimal WebSocket client over the stdlib: the backend only pushes, so we open the socket,
+        # do the handshake, and read text frames until "finished". Kept dependency-free on purpose.
+        try:
+            from websocket import create_connection  # type: ignore
+        except Exception:
+            # No websocket-client installed: fall back rather than add a hard dependency.
+            raise RuntimeError("websocket-client not available")
+        ws_url = BACKEND_URL.replace("http://", "ws://").replace("https://", "wss://").rstrip("/") + "/ws"
+        conn = create_connection(ws_url, timeout=120)
+        try:
+            while self.replay_running:
+                raw = conn.recv()
+                if not raw:
+                    continue
+                event = json.loads(raw)
+                self.root.after(0, self._handle_live_event, event)
+                if event.get("type") == "finished":
+                    break
+        finally:
+            conn.close()
+
+    def _handle_live_event(self, event):
+        etype = event.get("type")
+        if etype == "reading":
+            # Progressively reveal the live score position in the status line (keeps the panes'
+            # committed curves as context; the live point-by-point curve is summarised, not redrawn
+            # per tick, to stay responsive).
+            if event.get("alerted"):
+                self.set_readonly_text(
+                    self.top_text,
+                    f"LIVE @ {event.get('ts', '?')} — score over threshold "
+                    f"(sev {float(event.get('severity', 0.0)):.2f}x)")
+        elif etype == "alert_open":
+            idx = self.middle_listbox.size()
+            start_ts = event.get("start_ts", "?")
+            self.middle_listbox.insert(tk.END, f"Alert {idx}: live @ {start_ts}")
+            self.middle_listbox.see(tk.END)
+            self.update_chat_history(
+                "System", f"Live alert opened at {start_ts}; awaiting backend triage ...",
+                tag="user")
+        elif etype == "explanation":
+            # The backend runs the LLM triage/explanation itself (proactive, debounced server-side)
+            # and pushes the text; show it without the user typing.
+            text = event.get("text")
+            if text:
+                self.update_chat_history("LLM", text, tag="llm")
+        elif etype == "finished":
+            self.replay_running = False
+            self.pause_btn.config(state="disabled", text="Pause")
+            self.stop_btn.config(state="disabled")
+            self.start_btn.config(state="normal")
+            self.set_readonly_text(
+                self.top_text, f"LIVE replay finished — {self.middle_listbox.size()} alerts.")
+
+    def _fallback_to_animation(self, reason):
+        if not self.replay_running:
+            return
+        self.replay_mode = "animated"
+        self.set_readonly_text(
+            self.top_text,
+            f"Backend live replay unavailable ({reason}); falling back to ANIMATED replay offline.")
+        speed = SPEED_CHOICES.get(self.speed_var.get(), 1.0)
+        self._start_animation(speed)
+
+    # --- Proactive chat trigger (shared by both modes) ---
+    def _trigger_proactive_chat(self, context, crossing=None):
+        # Fire an automatic /api/chat call for a freshly-opened alert, without the user typing. The
+        # busy flag rate-limits to one in-flight explanation; Mode B's controller already debounced
+        # which alert to explain, so this just guards overlap.
+        if self._proactive_busy or not context:
+            return
+        self._proactive_busy = True
+        ts = context.get("peak_timestamp") or context.get("start_timestamp") or "the latest window"
+        prompt = (f"An alert just fired on detector '{context.get('model') or context.get('detector')}' "
+                  f"at {ts}. Give the operator triage and a short explanation.")
+        self.update_chat_history("System", f"Auto-explaining alert at {ts} ...", tag="user")
+        threading.Thread(
+            target=self._proactive_worker, args=(prompt, context), daemon=True).start()
+
+    def _proactive_worker(self, prompt, context):
+        try:
+            reply = request_chat_reply(prompt, context=context, backend_url=BACKEND_URL)
+        except urllib.error.URLError:
+            reply = ("[backend offline] Live explanation needs the chat backend. Start it with: "
+                     "cd lstmae && DEMO_SEED=1 uvicorn demo.server:app --port 8000")
+        except Exception as exc:  # noqa: BLE001 - surface failure in the chat pane, keep running
+            reply = f"Proactive explanation failed: {exc}"
+        self.root.after(0, self._handle_proactive_reply, reply)
+
+    def _handle_proactive_reply(self, reply):
+        self.update_chat_history("LLM", reply, tag="llm")
+        self._proactive_busy = False
+
     def clear_all(self):
+        # Stop any running replay before clearing so no scheduled animation step redraws afterwards.
+        self.replay_running = False
+        if self._anim_job is not None:
+            self.root.after_cancel(self._anim_job)
+            self._anim_job = None
+        self.replay_controller = None
+        self.replay_mode = None
+        self.pause_btn.config(state="disabled", text="Pause")
+        self.stop_btn.config(state="disabled")
+        self.start_btn.config(state="normal")
         self.set_readonly_text(self.top_text, "")
         self.middle_listbox.delete(0, tk.END)
         self.set_readonly_text(self.bottom_text, "")
         self.chat_input.delete(0, tk.END)
         self.set_readonly_text(self.chat_history, "")
         self.selected_context = None
+        self.alert_contexts = {}
         for fig, canvas in (
             (self.iforest_fig, self.iforest_canvas),
             (self.lstmae_fig, self.lstmae_canvas),
@@ -240,10 +655,20 @@ class UserGUI:
 
     def on_item_select(self, event):
         select = self.middle_listbox.curselection()
-        if (select):
-            context = self.alerts_data[select[0]]["llm_context"]
-            self.selected_context = context  # ground the chat in this alert
-            self.set_readonly_text(self.bottom_text, json.dumps(context, indent=1))
+        if not select:
+            return
+        idx = select[0]
+        # Replay alerts store their context in alert_contexts; Run Detector alerts in alerts_data.
+        if idx in self.alert_contexts:
+            context = self.alert_contexts[idx]
+        elif idx < len(self.alerts_data):
+            context = self.alerts_data[idx]["llm_context"]
+        else:
+            return
+        self.selected_context = context  # ground the chat in this alert
+        self.set_readonly_text(self.bottom_text, json.dumps(context, indent=1))
+        # Selecting an alert also proactively asks the LLM about it (debounced by the busy flag).
+        self._trigger_proactive_chat(context)
 
     # --- Chatbot ---
     def send_chat_input(self, event=None):

@@ -128,3 +128,101 @@ def test_get_llm_reply_reports_backend_down():
         gui.UserGUI.get_llm_reply(fake_self, "q")
 
     assert "Could not reach the chat backend" in scheduled["arg"]
+
+
+def test_build_chat_payload_includes_context_only_when_given():
+    assert gui.build_chat_payload("hi") == {"message": "hi"}
+    assert gui.build_chat_payload("hi", {"detector": "x"}) == {
+        "message": "hi", "context": {"detector": "x"}}
+
+
+def test_start_replay_translates_503_to_detector_unavailable():
+    def fake_urlopen(req, timeout=None):
+        raise urllib.error.HTTPError(req.full_url, 503, "Service Unavailable", {}, None)
+
+    with mock.patch.object(gui.urllib.request, "urlopen", fake_urlopen):
+        with pytest.raises(gui.DetectorUnavailable):
+            gui.start_replay("http://host:8000", speed=40.0)
+
+
+def test_start_replay_posts_speed_and_returns_body():
+    captured = {}
+
+    class FakeResp:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def read(self):
+            return json.dumps({"run_id": 1, "speed": 40.0}).encode()
+
+    def fake_urlopen(req, timeout=None):
+        captured["url"] = req.full_url
+        captured["body"] = json.loads(req.data.decode())
+        return FakeResp()
+
+    with mock.patch.object(gui.urllib.request, "urlopen", fake_urlopen):
+        body = gui.start_replay("http://host:8000", speed=10.0)
+
+    assert captured["url"] == "http://host:8000/api/replay/start"
+    assert captured["body"]["speed"] == 10.0
+    assert body["run_id"] == 1
+
+
+def test_fetch_meta_gets_and_parses():
+    class FakeResp:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def read(self):
+            return json.dumps({"detector_available": True}).encode()
+
+    def fake_urlopen(req, timeout=None):
+        assert req.get_method() == "GET"
+        assert req.full_url == "http://host:8000/api/meta"
+        return FakeResp()
+
+    with mock.patch.object(gui.urllib.request, "urlopen", fake_urlopen):
+        meta = gui.fetch_meta("http://host:8000")
+    assert meta["detector_available"] is True
+
+
+def test_proactive_worker_posts_alert_context_without_network():
+    # The proactive trigger must build a correct /api/chat payload carrying the alert context, and
+    # must never reach the real network: request_chat_reply is stubbed and its args are asserted.
+    scheduled = {}
+    fake_self = SimpleNamespace(
+        _handle_proactive_reply=lambda reply: None,
+        root=SimpleNamespace(after=lambda delay, fn, arg: scheduled.update(arg=arg)),
+    )
+    context = {"model": "Ridge", "peak_severity": 1.5, "top_sensors": []}
+
+    with mock.patch.object(gui, "request_chat_reply", return_value="HIGH — act now") as m:
+        gui.UserGUI._proactive_worker(fake_self, "explain the alert", context)
+
+    m.assert_called_once()
+    args, kwargs = m.call_args
+    assert args[0] == "explain the alert"
+    assert kwargs["context"] == context
+    assert scheduled["arg"] == "HIGH — act now"
+
+
+def test_proactive_worker_handles_backend_down():
+    scheduled = {}
+    fake_self = SimpleNamespace(
+        _handle_proactive_reply=lambda reply: None,
+        root=SimpleNamespace(after=lambda delay, fn, arg: scheduled.update(arg=arg)),
+    )
+
+    def boom(*a, **k):
+        raise urllib.error.URLError("refused")
+
+    with mock.patch.object(gui, "request_chat_reply", boom):
+        gui.UserGUI._proactive_worker(fake_self, "p", {"model": "Ridge"})
+
+    assert "backend offline" in scheduled["arg"]

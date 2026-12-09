@@ -1,8 +1,12 @@
 {
   "Isolation Forest": 0.6022898763359874,
   "LSTM-Autoencoder": 13.65730903620971,
+  "Forecaster": 12.160441646986435,
+  "Ridge": 3.3415044283999262,
   "_meta": {
     "iforest_experiment": "iforest_unsupervised",
-    "lstmae_experiment": "lstm_ae_unsupervised_v3"
+    "lstmae_experiment": "lstm_ae_unsupervised_v3",
+    "lstmfc_experiment": "lstm_fc_unsupervised_v3",
+    "sensorreg_experiment": "sensorreg_unsupervised_v1"
   }
 }
