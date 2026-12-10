@@ -16,6 +16,33 @@ Real ICS security has no labelled attacks in advance — novel attacks have not 
 
 ---
 
+## How the anomaly score is computed
+
+Each model turns a window into one **anomaly score** (the blue "score" line on the GUI). For the v3 autoencoder/forecaster/Ridge the recipe (`topk_normalized`) is:
+
+1. **Per-sensor error** for the window — autoencoder: squared reconstruction error `(actual − reconstructed)²` averaged over the window's timesteps; forecaster: squared prediction error; Ridge: squared cross-sensor residual.
+2. **Normalise per sensor**: divide each sensor's error by that sensor's **99th-percentile error on normal validation data** (so 1.0 = that sensor at its normal upper-range), then **cap at 100** so one sensor can't dominate.
+3. **Top-5 mean**: average the 5 largest normalised sensor values → the window score.
+4. **Smooth**: trailing mean over 6 windows (1 min), then a 3-window persistence, so single-window blips don't alert.
+
+Reading: a score of **8** means the window's five most-abnormal sensors sit, on average, ~8× their normal-99th error. Isolation Forest is the exception — its score is the raw tree isolation score, on its own scale.
+
+## Alert fields (what the GUI / LLM see per alert)
+
+- **score / peak_score** — the window score above; peak_score is the highest it reached during the alert.
+- **threshold** — the frozen alert cutoff: the 95th percentile of the score on normal validation (4-block block-max). Score > threshold ⇒ alert.
+- **peak_severity** — `peak_score ÷ threshold`. 1.0 = exactly at the line; 2.0 = twice over. ~1.0 means a marginal, noise-floor alert.
+- **top_sensors** — the sensors contributing most to the window's error (the "why").
+  - **tag** — WaDi name `stage_device_type` (e.g. `2_PIC_003_CO` = stage-2 pressure controller output; `3_AIT_004_PV` = stage-3 analyser value).
+  - **err_share** — that sensor's fraction of the window's total reconstruction error (0.15 = ~15% of the anomaly). Isolation Forest has no per-sensor error, so its alerts carry no top_sensors (honest empty).
+
+## Graph legend
+
+- **score** (blue line) — the window anomaly score over time (y-axis), computed as above.
+- **threshold** (dashed) — the frozen 95th-percentile cutoff; crossing it = alert.
+- **model alert** (amber band) — contiguous windows where this model's score was above its threshold (its detections).
+- **actual attack** (red dotted) — ground-truth attack times from the labels (model-independent reference).
+
 ## Evaluation metrics
 
 Built from four counts per window — TP (caught), FP (false alarm), FN (missed), TN (correct quiet):
