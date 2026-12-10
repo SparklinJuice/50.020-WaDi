@@ -17,7 +17,11 @@ SYSTEM = (
     + " After the triage line, explain in at most 110 words, in plain "
     "English: what looks wrong, which stage/equipment it concerns, what could plausibly cause it "
     "(attack, sensor fault, process upset) and one concrete thing to check. Do not claim an attack is "
-    "confirmed; state uncertainty. Use only the data given."
+    "confirmed; state uncertainty. Use only the data given. "
+    "If the context lists NO top deviating sensors, you MUST state explicitly that no per-sensor "
+    "attribution is available for this alert and name NO specific sensor, actuator, stage or "
+    "equipment tag; base the explanation only on the fields present (score, severity, timestamp, "
+    "duration). Do not invent or guess a tag you were not given."
 )
 
 
@@ -25,9 +29,18 @@ def build_prompt(context: dict) -> str:
     lines = [
         f"Alert window: {context['start_timestamp']} (peak {context['peak_timestamp']}), "
         f"peak severity {context['peak_severity']:.2f}x the alert threshold.",
-        "Top deviating sensors (error is a multiple of the normal 99th-percentile error):",
     ]
-    for s in context["top_sensors"]:
+    top_sensors = context.get("top_sensors") or []
+    if not top_sensors:
+        lines.append(
+            "No per-sensor attribution is available for this alert: the detector did not provide "
+            "per-sensor error details. Do NOT name any specific sensor, actuator, stage or equipment "
+            "tag; base the explanation only on the fields above (score, severity, timestamp)."
+        )
+        return "\n".join(lines)
+    lines.append(
+        "Top deviating sensors (error is a multiple of the normal 99th-percentile error):")
+    for s in top_sensors:
         rng = f", typical range {s['typical_range'][0]:.2f}-{s['typical_range'][1]:.2f}" if s.get("typical_range") else ""
         outside = " (outside typical range)" if s.get("outside_typical_range") else ""
         lines.append(
@@ -39,7 +52,16 @@ def build_prompt(context: dict) -> str:
 
 
 def fallback(context: dict) -> str:
-    top = context["top_sensors"][:3]
+    top = (context.get("top_sensors") or [])[:3]
+    if not top:
+        return (
+            f"{triage.triage_line(context)}\n"
+            f"Detector flagged unusual behaviour peaking at {context['peak_timestamp']} "
+            f"({context['peak_severity']:.1f}x threshold). No per-sensor attribution is available "
+            "for this alert, so no specific sensor or actuator can be named; review the flagged "
+            "window against the current process state. The cause could be an attack, a sensor fault "
+            "or a process upset."
+        )
     names = ", ".join(f"{s['tag']} ({s.get('instrument_name') or 'sensor'})" for s in top)
     return (
         f"{triage.triage_line(context)}\n"

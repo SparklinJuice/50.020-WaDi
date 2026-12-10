@@ -139,6 +139,19 @@ or scheduled maintenance`, while a low-severity one yields
 Rules kept from `specs/ui-interface.md`: only the detector's context goes to the LLM; the ground-truth
 label appears only when `eval_mode` is on, and is never sent to the LLM.
 
+### Anti-hallucination guard (no fabricated sensors when attribution is absent)
+When an alert context has **no per-sensor attribution** — `top_sensors` empty or missing, no actuator
+change and no sensor-fault flag (as for the Isolation Forest detector, the OR-vote ensemble, or any
+thin replay alert built only from aligned scores) — the system prompts in `triage.py`, `explain.py`
+and `chat.py` instruct the model to **state explicitly that no per-sensor attribution is available
+for this alert and name NO specific sensor, actuator, stage or equipment tag**, basing the reply only
+on the fields present (score, severity, timestamp, duration). The triage line must not cite a tag it
+lacks. The **offline template fallback** follows the same rule: `recommended_action` returns the
+generic "review the flagged window against the current process state" (no tag), and the
+explain/chat fallbacks add a "no per-sensor attribution is available" note. When `top_sensors` **are**
+present, the real tags are named exactly as before. This fixes the earlier behaviour where an alert
+with `"top_sensors": []` could still get plausible-but-guessed tag names in the explanation.
+
 ## Database
 SQLite file `demo/demo.sqlite` (created automatically; tables `runs`, `windows`, `alerts`). No server needed.
 Delete the file to reset.

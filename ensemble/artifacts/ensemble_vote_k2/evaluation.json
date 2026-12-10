@@ -13,7 +13,7 @@
   },
   "member_thresholds": {
     "sensorreg": 3.3415044283999262,
-    "lstmae": 21.16625554408171,
+    "lstmae": 7.999468942478456,
     "lstmfc": 12.160441646986435
   },
   "member_threshold_params": {
@@ -24,8 +24,8 @@
     },
     "lstmae": {
       "method": "percentile",
-      "param": 99.0,
-      "threshold": 21.16625554408171
+      "param": 95.0,
+      "threshold": 7.999468942478456
     },
     "lstmfc": {
       "method": "percentile",
@@ -68,16 +68,16 @@
     "normal_windows": 15985,
     "roc_auc": null,
     "pr_auc": null,
-    "precision": 0.6137404580152672,
-    "recall": 0.31504702194357365,
-    "attack_window_recall": 0.31504702194357365,
-    "f1": 0.4163645779388917,
-    "false_positive_rate": 0.015827338129496403,
-    "alert_count": 655,
-    "tp": 402,
-    "fp": 253,
-    "fn": 874,
-    "tn": 15732,
+    "precision": 0.5095602294455067,
+    "recall": 0.4177115987460815,
+    "attack_window_recall": 0.4177115987460815,
+    "f1": 0.45908699397071495,
+    "false_positive_rate": 0.03209258680012512,
+    "alert_count": 1046,
+    "tp": 533,
+    "fp": 513,
+    "fn": 743,
+    "tn": 15472,
     "point_adjust": false
   },
   "per_member_summary": {
@@ -98,16 +98,16 @@
     "lstmae": {
       "threshold": {
         "method": "percentile",
-        "param": 99.0,
-        "threshold": 21.16625554408171
+        "param": 95.0,
+        "threshold": 7.999468942478456
       },
-      "episodes_detected": 2,
+      "episodes_detected": 9,
       "labelled_episodes": 14,
-      "precision": 0.43389830508474575,
-      "recall": 0.10031347962382445,
-      "f1": 0.16295353278166771,
-      "false_positive_rate": 0.01044729433844229,
-      "alert_count": 295
+      "precision": 0.3023102310231023,
+      "recall": 0.35893416927899685,
+      "f1": 0.3281977785739878,
+      "false_positive_rate": 0.06612449171097905,
+      "alert_count": 1515
     },
     "lstmfc": {
       "threshold": {
@@ -128,66 +128,66 @@
     {
       "k": 1,
       "rule": "OR-vote (any member)",
-      "episodes_detected": 10,
+      "episodes_detected": 11,
       "labelled_episodes": 14,
-      "precision": 0.2786467806475082,
-      "recall": 0.6003134796238244,
-      "f1": 0.3806211180124224,
-      "false_positive_rate": 0.12405380043791055,
-      "alert_count": 2749,
-      "tp": 766,
-      "fp": 1983,
-      "fn": 510,
-      "tn": 14002
+      "precision": 0.23601190476190476,
+      "recall": 0.6214733542319749,
+      "f1": 0.3421052631578947,
+      "false_positive_rate": 0.16058805129809195,
+      "alert_count": 3360,
+      "tp": 793,
+      "fp": 2567,
+      "fn": 483,
+      "tn": 13418
     },
     {
       "k": 2,
       "rule": "majority (>=2 of 3)",
-      "episodes_detected": 8,
+      "episodes_detected": 9,
       "labelled_episodes": 14,
-      "precision": 0.6137404580152672,
-      "recall": 0.31504702194357365,
-      "f1": 0.4163645779388917,
-      "false_positive_rate": 0.015827338129496403,
-      "alert_count": 655,
-      "tp": 402,
-      "fp": 253,
-      "fn": 874,
-      "tn": 15732
+      "precision": 0.5095602294455067,
+      "recall": 0.4177115987460815,
+      "f1": 0.45908699397071495,
+      "false_positive_rate": 0.03209258680012512,
+      "alert_count": 1046,
+      "tp": 533,
+      "fp": 513,
+      "fn": 743,
+      "tn": 15472
     },
     {
       "k": 3,
       "rule": "AND-vote (unanimous, 3 of 3)",
-      "episodes_detected": 2,
+      "episodes_detected": 5,
       "labelled_episodes": 14,
-      "precision": 0.7132867132867133,
-      "recall": 0.07993730407523511,
-      "f1": 0.14376321353065538,
-      "false_positive_rate": 0.002564904598060682,
-      "alert_count": 143,
-      "tp": 102,
-      "fp": 41,
-      "fn": 1174,
-      "tn": 15944
+      "precision": 0.7590027700831025,
+      "recall": 0.21473354231974923,
+      "f1": 0.33475870494807575,
+      "false_positive_rate": 0.005442602439787301,
+      "alert_count": 361,
+      "tp": 274,
+      "fp": 87,
+      "fn": 1002,
+      "tn": 15898
     }
   ],
   "attack_windows": {
     "count": 1276,
-    "alerted": 402,
-    "recall": 0.31504702194357365,
+    "alerted": 533,
+    "recall": 0.4177115987460815,
     "score_median": null
   },
   "test_normal_windows": {
     "count": 15985,
-    "alerted": 253,
-    "false_positive_rate": 0.015827338129496403,
+    "alerted": 513,
+    "false_positive_rate": 0.03209258680012512,
     "score_median": null
   },
   "episodes": {
     "labelled_episodes": 14,
-    "detected": 8,
-    "detection_rate": 0.5714285714285714,
-    "mean_detection_delay_s": 220.0,
-    "median_detection_delay_s": 85.0
+    "detected": 9,
+    "detection_rate": 0.6428571428571429,
+    "mean_detection_delay_s": 198.88888888888889,
+    "median_detection_delay_s": 60.0
   }
 }

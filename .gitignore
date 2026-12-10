@@ -23,5 +23,7 @@ ensemble/artifacts/**/*.joblib
 ensemble/artifacts/**/*.parquet
 ensemble/artifacts/**/*scores*.csv
 !ensemble/artifacts/**/episodes.csv
+# The chosen ensemble variant's committed per-window series feeds the GUI's 5th detector; commit it.
+!ensemble/artifacts/**/window_scores.csv
 
 lstmae/demo/demo.sqlite

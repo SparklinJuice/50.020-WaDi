@@ -89,6 +89,98 @@ def _first_line_triage(reply: str):
     return severity, action
 
 
+# An alert with NO per-sensor attribution (e.g. Isolation Forest, or a thin replay alert built off
+# the aligned timeline). The explainer/chat must NOT fabricate a sensor/actuator tag for it.
+NO_ATTRIBUTION_CONTEXT = {
+    "detector": "iforest_unsupervised",
+    "model": "Isolation Forest",
+    "peak_timestamp": "2017-10-10 11:11:50",
+    "start_timestamp": "2017-10-10 11:09:10",
+    "peak_severity": 1.8,
+    "threshold": 0.12,
+    "peak_score": 0.21,
+    "top_sensors": [],
+}
+
+# Any WaDi tag looks like <stage>_<instrument>_<nnn>[_PV|_STATUS], e.g. 1_LT_001, 2_FIT_003,
+# 1_MV_001_STATUS. This matches the specific fabricated tags Claude flagged.
+WADI_TAG_RE = re.compile(r"\b[123]_[A-Z]{2,4}_\d{3}(?:_(?:PV|STATUS|CO|SP))?\b")
+
+
+def _assert_no_wadi_tag(text: str):
+    found = WADI_TAG_RE.findall(text)
+    assert not found, f"reply fabricated sensor/actuator tag(s) despite empty top_sensors: {found}"
+
+
+def test_explain_fallback_no_attribution_names_no_tag(offline):
+    import asyncio
+
+    from demo import explain as explain_mod
+
+    reply, source = asyncio.run(explain_mod.explain(NO_ATTRIBUTION_CONTEXT))
+    assert "template" in source
+    _first_line_triage(reply)  # still a valid triage-led reply
+    _assert_no_wadi_tag(reply)
+    assert "no per-sensor attribution" in reply.lower()
+
+
+def test_explain_build_prompt_empty_sensors_states_no_attribution():
+    from demo import explain as explain_mod
+
+    prompt = explain_mod.build_prompt(NO_ATTRIBUTION_CONTEXT)
+    assert "no per-sensor attribution" in prompt.lower()
+    _assert_no_wadi_tag(prompt)
+
+
+def test_chat_fallback_no_attribution_names_no_tag(offline):
+    import asyncio
+
+    reply, source = asyncio.run(
+        chat_mod.chat([{"role": "user", "content": "what is wrong with this alert?"}],
+                      NO_ATTRIBUTION_CONTEXT)
+    )
+    assert "template" in source
+    _first_line_triage(reply)
+    _assert_no_wadi_tag(reply)
+    assert "no per-sensor attribution" in reply.lower()
+
+
+def test_chat_endpoint_no_attribution_names_no_tag(monkeypatch):
+    """Backend TestClient, offline template: an empty-top_sensors alert names no tag."""
+    with _client(monkeypatch) as client:
+        r = client.post(
+            "/api/chat",
+            json={"message": "what should I check?", "context": NO_ATTRIBUTION_CONTEXT},
+        )
+    assert r.status_code == 200
+    reply = r.json()["reply"]
+    _assert_no_wadi_tag(reply)
+    assert "no per-sensor attribution" in reply.lower()
+
+
+def test_chat_endpoint_with_attribution_still_names_real_tag(monkeypatch):
+    """The populated-attribution path still names the real tag and leads with a triage line."""
+    with _client(monkeypatch) as client:
+        r = client.post(
+            "/api/chat",
+            json={"message": "what should I check?", "context": ALERT_CONTEXT},
+        )
+    assert r.status_code == 200
+    reply = r.json()["reply"]
+    _first_line_triage(reply)
+    assert "2_PIT_001_PV" in reply
+
+
+def test_system_prompts_carry_no_attribution_rule():
+    from demo import chat as c
+    from demo import explain as e
+    from demo import triage as t
+
+    assert "no per-sensor attribution" in e.SYSTEM.lower()
+    assert "no per-sensor attribution" in c.SYSTEM.lower()
+    assert "no per-sensor attribution" in t.TRIAGE_INSTRUCTION.lower()
+
+
 def test_explain_fallback_starts_with_triage_line(offline):
     import asyncio
 

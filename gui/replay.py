@@ -34,15 +34,30 @@ def chunk_for_speed(speed: float) -> int:
     return max(1, int(round(s)))
 
 
-def choose_replay_mode(meta: dict | None) -> str:
-    """Return "live" or "animated" from a `/api/meta` response (or None when the backend is down).
+import os
 
-    LIVE is chosen only when the backend answered AND reports its detector is available; otherwise
-    the GUI falls back to the always-offline ANIMATED mode.
+
+def choose_replay_mode(meta: dict | None, *, allow_live: bool | None = None) -> str:
+    """Return the replay mode for Start. Defaults to the fast animated Mode B sweep.
+
+    Mode B (the chunked playhead sweep over the committed aligned timeline) is the working,
+    always-offline path: the playhead moves left->right, the curve is revealed up to it, alerts pop
+    as thresholds are crossed and the peak alert gets a proactive explanation. It is now the DEFAULT
+    for Start regardless of whether the backend detector is available, because the live WebSocket
+    mode did not progressively redraw the panes and depended on an optional ``websocket-client``
+    package. Pressing Start therefore animates identically whether the backend is up or down.
+
+    Live Mode A is kept behind an explicit opt-in only: set the environment variable
+    ``GUI_ENABLE_LIVE_REPLAY=1`` (or pass ``allow_live=True``) AND have the backend report its
+    detector available. Without the opt-in this never returns "live", so Start is never broken by an
+    available backend. The ``meta`` argument is accepted for that opt-in check and for API
+    compatibility.
     """
-    if not meta:
-        return "animated"
-    return "live" if meta.get("detector_available") else "animated"
+    if allow_live is None:
+        allow_live = os.getenv("GUI_ENABLE_LIVE_REPLAY", "").strip().lower() in {"1", "true", "yes"}
+    if allow_live and meta and meta.get("detector_available"):
+        return "live"
+    return "animated"
 
 
 class ReplayController:

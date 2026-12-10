@@ -212,6 +212,89 @@ def test_proactive_worker_posts_alert_context_without_network():
     assert scheduled["arg"] == "HIGH — act now"
 
 
+def test_parse_llm_bold_triage_line_is_bold_and_markers_stripped():
+    reply = "HIGH — verify 1_MV_001_STATUS valve position\nThe stage 1 valve looks wrong."
+    segs = gui.parse_llm_bold_segments(reply)
+    # The first line is a bold run; the body is a plain run.
+    assert segs[0][1] is True
+    assert segs[0][0].startswith("HIGH — verify 1_MV_001_STATUS")
+    assert "**" not in "".join(s for s, _ in segs)
+    # Reconstructed text equals the input with no ** markers (there were none here).
+    assert "".join(s for s, _ in segs) == reply
+
+
+def test_parse_llm_bold_markdown_rendered_not_literal():
+    reply = "Plain prefix **bold span** and more plain."
+    segs = gui.parse_llm_bold_segments(reply)
+    rebuilt = "".join(s for s, _ in segs)
+    assert "**" not in rebuilt
+    assert rebuilt == "Plain prefix bold span and more plain."
+    bold_runs = [s for s, b in segs if b]
+    assert "bold span" in bold_runs
+
+
+def test_parse_llm_bold_triage_with_inline_markdown():
+    reply = "CRITICAL — check **2_FIT_003** now\nFollow-up **plain** text."
+    segs = gui.parse_llm_bold_segments(reply)
+    rebuilt = "".join(s for s, _ in segs)
+    assert "**" not in rebuilt
+    # The triage line (first line) is one bold run with its inner markers stripped.
+    assert segs[0] == ("CRITICAL — check 2_FIT_003 now\n", True)
+    # The body still renders its markdown bold.
+    assert ("plain", True) in segs
+
+
+def test_parse_llm_bold_non_triage_first_line_not_forced_bold():
+    reply = "Just a normal sentence with no triage band."
+    segs = gui.parse_llm_bold_segments(reply)
+    assert all(b is False for _, b in segs)
+    assert "".join(s for s, _ in segs) == reply
+
+
+def test_parse_llm_bold_unbalanced_markers_are_stripped_plain():
+    reply = "A dangling ** marker here."
+    segs = gui.parse_llm_bold_segments(reply)
+    assert all(b is False for _, b in segs)
+    assert "**" not in "".join(s for s, _ in segs)
+
+
+def test_chat_size_options_and_default():
+    assert set(gui.CHAT_SIZES) == {"Small", "Medium", "Large"}
+    assert gui.DEFAULT_CHAT_SIZE == "Medium"
+    # Sizes increase monotonically so the dropdown changes the visible font size.
+    assert gui.CHAT_SIZES["Small"] < gui.CHAT_SIZES["Medium"] < gui.CHAT_SIZES["Large"]
+
+
+def test_on_chat_size_change_reconfigures_fonts():
+    # Drive the handler with a stub self that records font config calls (no real Tk widgets).
+    calls = {"history": [], "history_tags": [], "input": []}
+
+    class FakeHistory:
+        def config(self, **kw):
+            calls["history"].append(kw)
+
+        def tag_configure(self, name, **kw):
+            calls["history_tags"].append((name, kw))
+
+    class FakeInput:
+        def config(self, **kw):
+            calls["input"].append(kw)
+
+    fake_self = SimpleNamespace(
+        chat_size_var=SimpleNamespace(get=lambda: "Large"),
+        chat_history=FakeHistory(),
+        chat_input=FakeInput(),
+    )
+    gui.UserGUI.on_chat_size_change(fake_self)
+    large = gui.CHAT_SIZES["Large"]
+    assert calls["history"][0]["font"] == ("Sans", large)
+    assert calls["input"][0]["font"] == ("Sans", large)
+    # Both bold tag variants are resized to the bold font at the new size.
+    tag_names = {name for name, _ in calls["history_tags"]}
+    assert {"user_bold", "llm_bold"} <= tag_names
+    assert all(kw["font"] == ("Sans", large, "bold") for _, kw in calls["history_tags"])
+
+
 def test_proactive_worker_handles_backend_down():
     scheduled = {}
     fake_self = SimpleNamespace(

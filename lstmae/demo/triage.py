@@ -39,10 +39,15 @@ TRIAGE_INSTRUCTION = (
     "guide \u2014 roughly <1.5x is LOW, >=1.5x MEDIUM, >=2.0x HIGH, >=3.0x CRITICAL \u2014 and raise "
     "the band by one when several sensors deviate strongly, an actuator (status) change is reported, "
     "or a possible sensor fault is flagged, since those raise operational urgency. Do not invent a "
-    "numeric threshold scheme that contradicts these detector signals. The recommended action must be "
-    "concrete and name the actual top sensor tag(s) and/or actuator tag(s) from the context (e.g. "
-    "'verify 1_MV_001_STATUS valve position; confirm whether maintenance was scheduled'). After the "
-    "triage line, continue with the explanatory text as instructed below."
+    "numeric threshold scheme that contradicts these detector signals. When the context DOES list top "
+    "sensors or an actuator change, the recommended action must be concrete and name the actual top "
+    "sensor tag(s) and/or actuator tag(s) from the context (e.g. 'verify 1_MV_001_STATUS valve "
+    "position; confirm whether maintenance was scheduled'). When the context has NO per-sensor "
+    "attribution (no top sensors, no actuator change, no sensor-fault flag), you MUST NOT name any "
+    "sensor or actuator tag: say plainly that no per-sensor attribution is available for this alert "
+    "and recommend a generic check of the flagged window against the current process state. Never "
+    "invent or guess a tag you were not given. After the triage line, continue with the explanatory "
+    "text as instructed below."
 )
 
 

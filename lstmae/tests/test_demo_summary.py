@@ -68,7 +68,9 @@ def test_all_strong_models_included(built):
 def test_best_by_episodes_is_ensemble_or_vote(built):
     best = built["best_by_episodes_detected"]
     assert best["name"] == "Ensemble OR-vote (k=1 of 3)"
-    assert best["detected"] == 10
+    # After the Task-4 re-eval against the 95th-pct LSTM-AE member, OR-vote detects 11/14 episodes.
+    assert best["detected"] == 11
+    assert best["labelled_episodes"] == 14
 
 
 def test_per_attack_detection_from_catalogue(built):

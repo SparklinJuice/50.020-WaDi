@@ -72,10 +72,60 @@ def test_load_aligned_timeline_shape_if_present():
         pytest.skip("committed aligned timeline not present")
     frame = timeline.load_aligned_timeline()
     assert frame.index.name == "timestamp"
-    assert {"label", "iforest_score", "lstmae_score", "lstmfc_score", "sensorreg_score"} <= set(
-        frame.columns)
+    assert {"label", "iforest_score", "lstmae_score", "lstmfc_score", "sensorreg_score",
+            "ensemble_score"} <= set(frame.columns)
     assert frame.index.is_monotonic_increasing
     assert len(frame) > 0
+
+
+def test_committed_artifact_has_ensemble_column_and_threshold():
+    """Task 2: the ensemble is a selectable detector with a score column and a threshold line."""
+    if not timeline.TIMELINE_CSV.is_file() or not timeline.THRESHOLDS_JSON.is_file():
+        pytest.skip("committed aligned artifact not present")
+    frame = timeline.load_aligned_timeline()
+    thresholds = timeline.load_thresholds()
+    assert "ensemble_score" in frame.columns
+    assert "Ensemble" in thresholds
+    assert "Ensemble" in timeline.available_models(thresholds)
+    mask = timeline.attack_mask_from_labels(frame)
+    fig = timeline.build_timeline_figure(
+        "Ensemble", frame, float(thresholds["Ensemble"]), mask)
+    # A score line + a threshold line.
+    assert len(fig.axes[0].lines) == 2
+
+
+def test_top_sensors_companion_populates_attribution_for_err_models():
+    """Task 1: a replay crossing context for LSTM-AE/Forecaster/Ridge carries real top sensors;
+    Isolation Forest and the Ensemble stay empty (honest no-attribution)."""
+    if not timeline.TOP_SENSORS_JSON.is_file() or not timeline.TIMELINE_CSV.is_file():
+        pytest.skip("committed companion / timeline not present")
+    frame = timeline.load_aligned_timeline()
+    thresholds = timeline.load_thresholds()
+    top_sensors = timeline.load_top_sensors()
+    assert top_sensors  # committed companion is non-empty
+
+    for model in ("LSTM-Autoencoder", "Forecaster", "Ridge"):
+        crossings = timeline.detect_threshold_crossings(
+            frame, model, float(thresholds[model]))
+        assert crossings, f"expected at least one {model} crossing in the real timeline"
+        # Find a crossing whose window has a companion entry (most do; attack windows certainly).
+        ctx = None
+        for c in crossings:
+            built = timeline.build_alert_context(frame, c, model, top_sensors)
+            if built["top_sensors"]:
+                ctx = built
+                break
+        assert ctx is not None, f"no {model} crossing had top-sensor attribution"
+        assert all(isinstance(s["tag"], str) and s["tag"] for s in ctx["top_sensors"])
+        assert all("err_share" in s for s in ctx["top_sensors"])
+
+    # Isolation Forest has no per-sensor error -> empty even with the companion loaded.
+    iforest_crossings = timeline.detect_threshold_crossings(
+        frame, "Isolation Forest", float(thresholds["Isolation Forest"]))
+    if iforest_crossings:
+        ctx = timeline.build_alert_context(
+            frame, iforest_crossings[0], "Isolation Forest", top_sensors)
+        assert ctx["top_sensors"] == []
 
 
 def test_committed_artifact_has_every_selectable_model():
@@ -133,8 +183,24 @@ def test_build_alert_context_shape():
     assert ctx["detector"] == "lstm_ae_unsupervised_v3"
     assert ctx["model"] == "LSTM-Autoencoder"
     assert ctx["peak_severity"] == pytest.approx(20.0 / 13.0)
-    assert ctx["top_sensors"] == []
+    assert ctx["top_sensors"] == []  # no companion passed -> honest empty
     assert "peak_timestamp" in ctx
+
+
+def test_build_alert_context_populates_from_companion():
+    frame = _four_model_fixture()
+    crossing = timeline.detect_threshold_crossings(frame, "LSTM-Autoencoder", threshold=13.0)[0]
+    ts = str(crossing["timestamp"])
+    companion = {ts: {"lstmae": [{"tag": "1_LT_001_PV", "err_share": 0.42}]}}
+    ctx = timeline.build_alert_context(frame, crossing, "LSTM-Autoencoder", companion)
+    assert ctx["top_sensors"] == [{"tag": "1_LT_001_PV", "err_share": 0.42}]
+    # Isolation Forest never carries attribution even with a companion present.
+    iforest_crossing = {"index": 0, "timestamp": frame.index[0], "model": "Isolation Forest",
+                        "score": 0.9, "threshold": 0.5, "severity": 1.8, "label": 0}
+    iforest_ctx = timeline.build_alert_context(
+        frame, iforest_crossing, "Isolation Forest",
+        {str(frame.index[0]): {"lstmae": [{"tag": "x", "err_share": 1.0}]}})
+    assert iforest_ctx["top_sensors"] == []
 
 
 def test_build_figure_with_playhead_draws_vline():

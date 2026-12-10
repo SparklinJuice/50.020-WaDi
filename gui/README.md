@@ -31,17 +31,26 @@ The button row drives the detector view and the replay:
 - **Detector dropdown per pane** — each graph pane has its own dropdown to pick which model it
   shows. The pane title binds to the selection, so it is never mislabeled. Default pairing:
   **Ridge** (top) + **LSTM-Autoencoder** (bottom). Selectable models: **Isolation Forest**,
-  **LSTM-Autoencoder**, **Forecaster** (lstmfc), **Ridge** (sensorreg).
+  **LSTM-Autoencoder**, **Forecaster** (lstmfc), **Ridge** (sensorreg), and **Ensemble** (the
+  OR-vote ensemble, see [Graph panes](#graph-panes--full-test-set-score-timelines)).
+- **Chat Text size** (dropdown: `Small` / `Medium` / `Large`, default `Medium`) — changes the
+  Chatbot history and input font size live.
 
 ## Graph panes — full-test-set score timelines
 
 Both panes draw a **full-test-set anomaly-score timeline** for the model chosen in their dropdown,
-on a **shared, timestamp-aligned time axis**. The four selectable models are:
+on a **shared, timestamp-aligned time axis**. The five selectable models are:
 
 - **Isolation Forest** — the unsupervised IsolationForest baseline (`iforest_unsupervised`).
 - **LSTM-Autoencoder** — the LSTM autoencoder v3 (`lstm_ae_unsupervised_v3`).
 - **Forecaster** — the LSTM forecaster v3 (`lstm_fc_unsupervised_v3`).
 - **Ridge** — the per-sensor Ridge regressor (`sensorreg_unsupervised_v1`).
+- **Ensemble** — the **OR-vote** 3-member ensemble (`ensemble_or_vote`), chosen because it detects
+  the most attack episodes (11/14) after the 95th-percentile LSTM-AE re-eval. A k-of-n vote has no
+  single continuous score, so this pane plots the **member vote count (0..3)** per window with its
+  threshold line at **k=1** (a window alerts when at least one member flags it). The score "curve"
+  therefore steps between 0 and 3 rather than being continuous; this is the honest rendering of a
+  discrete vote.
 
 Each pane shows that model's score over the full test timeline, its own **frozen threshold** as a
 dashed horizontal line (from the model's `threshold.json`), and the ground-truth **attack regions
@@ -53,34 +62,43 @@ and the label column), which the replay reveals incrementally behind a sweeping 
 
 ## Replay modes (Start / Pause / Stop)
 
-Press **Start** to replay the test timeline over (sped-up) time. The GUI auto-selects one of two
-modes and tells you which in the status line:
+Press **Start** to replay the test timeline over (sped-up) time. **Start always uses the fast
+animated Mode B sweep by default**, whether the backend detector is up or down — so the sweep
+animates identically either way.
 
-- **Mode A — LIVE (preferred).** When the backend is reachable and reports its detector is
-  available (`GET /api/meta` → `detector_available: true`), the GUI drives the backend replay
-  (`POST /api/replay/start`) and consumes the WebSocket `/ws` event stream: alerts appear in the
-  list as `alert_open` events arrive, and the backend's own LLM triage/explanation is shown in the
-  Chatbot as `explanation` events arrive. Speed/Pause/Resume/Stop are sent to the backend. Live mode
-  needs `websocket-client`; if it is missing the GUI falls back to Mode B.
-- **Mode B — ANIMATED (always works offline).** When the backend is down or its detector is
-  unavailable (503), the GUI animates over the committed `gui/data/aligned_timeline.csv`: a playhead
-  sweeps left→right across both panes over time, and when a selected model's score crosses its
-  threshold an alert pops into the list. No backend is needed for the animation (chat still needs
-  the backend). The sweep uses a `root.after` timer, never a blocking sleep, so the UI stays
-  responsive.
-
-The fallback is automatic: if the live start fails or the stream drops, the status line says so and
-the animated sweep takes over.
+- **Mode B — ANIMATED (default, always works offline).** The GUI animates over the committed
+  `gui/data/aligned_timeline.csv`: a playhead sweeps left→right across both panes over time, the
+  curve is revealed up to the playhead (`reveal_upto`), and when a selected model's score crosses
+  its threshold an alert pops into the list; the peak alert gets a proactive LLM explanation. No
+  backend is needed for the animation (chat still needs the backend). The sweep uses a `root.after`
+  timer, never a blocking sleep, so the UI stays responsive.
+- **Mode A — LIVE (opt-in only).** The live WebSocket replay is **off by default** because it did
+  not progressively redraw the panes and depended on the optional `websocket-client` package. To
+  enable it, set `GUI_ENABLE_LIVE_REPLAY=1` **and** run the backend with its detector available
+  (`GET /api/meta` → `detector_available: true`); only then does Start drive the backend replay
+  (`POST /api/replay/start`) over the `/ws` stream. Without the opt-in, an available backend never
+  changes Start's behaviour.
 
 ## Proactive triage
 
-When an alert fires — a Mode A `alert_open`, a Mode B threshold crossing, or when you select an
-alert in the list — the GUI automatically asks the backend `/api/chat` about it and shows the
+When an alert fires — a Mode B threshold crossing, an opt-in Mode A `alert_open`, or when you select
+an alert in the list — the GUI automatically asks the backend `/api/chat` about it and shows the
 returned triage + explanation in the Chatbot **without you typing**. The reply begins with the
-operator triage line (`<SEVERITY> — <action>`). Manual chat still works alongside this. Proactive
-calls are **debounced**: in a burst, Mode B explains only the highest-severity alert per cooldown
-window, and only one explanation is in flight at a time, so the LLM is not spammed. If the backend
-is offline, the Chatbot shows a clear note that the live explanation needs the backend running.
+operator triage line (`<SEVERITY> — <action>`), which the Chatbot renders in **real bold**; any
+markdown `**bold**` the model emits is also rendered bold with the markers stripped (no literal
+asterisks), and long replies **wrap within the pane**. Manual chat still works alongside this.
+Proactive calls are **debounced**: in a burst, Mode B explains only the highest-severity alert per
+cooldown window, and only one explanation is in flight at a time, so the LLM is not spammed. If the
+backend is offline, the Chatbot shows a clear note that the live explanation needs the backend
+running.
+
+**Real sensor attribution in replay alerts.** Each Mode B alert context is populated with the
+window's **top-3 contributing sensors** from the committed `gui/data/top_sensors.json` companion, so
+the detail pane and the proactive chat name the real deviating tags for the models that expose
+per-sensor error (LSTM-AE, Forecaster, Ridge). The **Isolation Forest** and **Ensemble** detectors
+have no per-sensor error, so their alerts carry an empty attribution honestly — and the LLM's
+anti-hallucination guard then states that no per-sensor attribution is available rather than naming
+a guessed tag.
 
 ### Aligned-timeline artifact (committed, no recompute needed)
 
@@ -89,16 +107,23 @@ committed; the LSTM-AE and Ridge per-window CSVs are git-ignored; the Forecaster
 a compact, **committed** artifact feeds the panes:
 
 - `gui/data/aligned_timeline.csv` — `timestamp, label, iforest_score, lstmae_score, lstmfc_score,
-  sensorreg_score`, one row per aligned test window (**17,261 windows**, inner-joined on timestamp —
-  the same alignment the ensemble uses). The Forecaster predicts one step ahead, so its first window
-  starts one 10-second step later; the inner join drops that single unmatched edge row.
-- `gui/data/thresholds.json` — each model's frozen threshold, keyed by pane label (Isolation Forest,
-  LSTM-Autoencoder, Forecaster, Ridge).
+  sensorreg_score, ensemble_score`, one row per aligned test window (**17,261 windows**, inner-joined
+  on timestamp — the same alignment the ensemble uses). The Forecaster predicts one step ahead, so
+  its first window starts one 10-second step later; the inner join drops that single unmatched edge
+  row. `ensemble_score` is the OR-vote member vote count (0..3) from
+  `ensemble/artifacts/ensemble_or_vote/window_scores.csv`.
+- `gui/data/thresholds.json` — each detector's frozen threshold, keyed by pane label (Isolation
+  Forest, LSTM-Autoencoder, Forecaster, Ridge, Ensemble). The Ensemble entry is the vote threshold
+  **1.0** (k=1); `_meta.ensemble_render` records that it is a `vote_count` series.
+- `gui/data/top_sensors.json` — compact companion mapping `timestamp -> {model_key ->
+  [{tag, err_share}]}` with the top-3 contributing sensors per window for LSTM-AE, Forecaster and
+  Ridge (the models with per-sensor `err_<tag>` columns). Isolation Forest and the Ensemble carry no
+  entry (honest empty). Used to populate real attribution in replay alert contexts.
 
-All four score series are **real**, produced by the models' own frozen pipelines on the real test
-split. The GUI reads these files directly, so the demo works on a fresh checkout with no raw
-dataset, no checkpoints and no network. If the artifact is absent, Start/Run Detector report how to
-regenerate it.
+All score series are **real**, produced by the models' own frozen pipelines on the real test split.
+The GUI reads these files directly, so the demo works on a fresh checkout with no raw dataset, no
+checkpoints and no network. If the artifact is absent, Start/Run Detector report how to regenerate
+it.
 
 **Regenerate the artifact** (needs the raw dataset + processed splits present):
 
@@ -113,9 +138,10 @@ This re-runs the Isolation Forest baseline (a cheap scikit-learn recompute, no d
 The forecaster disagrees on a handful of boundary-window labels because of its one-step shift; the
 builder keeps the Isolation Forest label as the canonical ground truth and prints a note.
 
-**Ensemble column (deferred / future):** the ensemble ships only alert-level `episodes.csv`, not
-per-window scores, so it cannot be inner-joined per window and is not offered in the dropdown yet.
-Adding it would require the ensemble to export a per-window score/vote timeline.
+**Ensemble column.** The chosen ensemble variant (OR-vote) now exports a per-window series via
+`cd ensemble && python build_ensemble.py --experiment ensemble_or_vote`, which writes
+`ensemble/artifacts/ensemble_or_vote/window_scores.csv`. `build_aligned_timeline.py` inner-joins it
+as `ensemble_score`, so the Ensemble is a selectable 5th detector plotted with its vote threshold.
 
 ## Dependencies
 - `tkinter` — Python standard library (no pip install).
@@ -159,6 +185,7 @@ pip install -r lstmae/demo/requirements.txt
 |---|---|---|
 | `GUI_EXPERIMENT` | `lstm_ae_unsupervised_v3` | which experiment's `ui/alerts.json` to load |
 | `GUI_BACKEND_URL` | `http://localhost:8000` | FastAPI backend base URL for `/api/chat` |
+| `GUI_ENABLE_LIVE_REPLAY` | _unset_ | set to `1` to opt into the live WebSocket replay (Mode A); otherwise Start always uses the animated Mode B sweep |
 
 ## Tests
 ```bash
@@ -168,7 +195,11 @@ These run offline with no display, no dataset, and no API key: alert loading rea
 export, every HTTP call (chat, meta, replay start) is stubbed, and the graph/replay logic is tested
 as pure functions (no Tk loop) from the committed aligned-timeline artifact or small in-memory
 fixtures. They assert each model's figure has a score line, a threshold line and shaded attack
-spans; that all four panes share one x-axis; that threshold-crossing detection, detector switching,
-the replay stepper, the proactive-chat payload, the debounce, and the live/animated mode selection
-all behave; and that the committed artifact has a score column + threshold for every selectable
-model.
+spans; that all panes share one x-axis; that threshold-crossing detection, detector switching, the
+replay stepper, the proactive-chat payload, the debounce, and the mode selection all behave (Start
+defaults to animated regardless of detector availability; live is only reached behind the explicit
+opt-in); that the committed artifact has a score column + threshold for every selectable model
+including the Ensemble; that the top-sensor companion populates real attribution for LSTM-AE /
+Forecaster / Ridge and stays empty for Isolation Forest; and that the Chatbot's bold-parsing tags
+the triage line and markdown `**bold**` without showing literal asterisks while the chat-size
+dropdown reconfigures the fonts.

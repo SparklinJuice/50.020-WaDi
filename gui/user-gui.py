@@ -57,6 +57,61 @@ ANIM_DELAY_MS = 30
 DEFAULT_TOP_MODEL = "Ridge"
 DEFAULT_BOTTOM_MODEL = "LSTM-Autoencoder"
 
+# Chatbot text-size dropdown: label -> point size for the chat history (and input) font. Changing it
+# live reconfigures the chat fonts so long LLM replies are easier to read at the operator's chosen
+# size. Medium is the sensible default.
+CHAT_SIZES = {"Small": 8, "Medium": 10, "Large": 13}
+DEFAULT_CHAT_SIZE = "Medium"
+
+
+def parse_llm_bold_segments(text):
+    """Split an LLM reply into (segment_text, is_bold) runs for rendering real bold in the chat pane.
+
+    Two things are bolded, with their markers stripped so no literal ``**`` is shown:
+      - The leading TRIAGE LINE (the first line, e.g. ``HIGH — verify 1_MV_001_STATUS ...``): the
+        whole first line renders bold so the operator sees severity + action at a glance. A first
+        line is treated as a triage line only when it begins with a LOW/MEDIUM/HIGH/CRITICAL band.
+      - Any markdown ``**bold**`` spans the model emits anywhere in the reply.
+
+    Returns a list of ``(text, is_bold)`` tuples whose concatenated ``text`` equals the input with
+    every ``**`` marker removed. The caller inserts each run with the right tags.
+    """
+    if not text:
+        return [("", False)]
+
+    # Peel the triage line off the front so it is bolded as a whole (markers inside it still strip).
+    newline = text.find("\n")
+    if newline == -1:
+        head, tail = text, ""
+    else:
+        head, tail = text[: newline + 1], text[newline + 1:]
+    head_stripped = head.lstrip()
+    is_triage = any(
+        head_stripped.startswith(band) for band in ("LOW", "MEDIUM", "HIGH", "CRITICAL")
+    )
+
+    segments = []
+    if is_triage:
+        # The whole first line is bold; remove any ** markers within it.
+        segments.append((head.replace("**", ""), True))
+        body = tail
+    else:
+        body = text
+
+    # Render markdown **bold** in the remaining body. Split on the ** marker; odd-indexed chunks are
+    # the bold spans. A dangling unmatched ** (odd count) is treated as literal-free plain text.
+    parts = body.split("**")
+    if len(parts) % 2 == 0:  # unbalanced markers -> no reliable bold spans; strip markers, plain
+        segments.append((body.replace("**", ""), False))
+    else:
+        for i, part in enumerate(parts):
+            if part == "":
+                continue
+            segments.append((part, i % 2 == 1))
+    if not segments:
+        segments.append(("", False))
+    return segments
+
 
 class DetectorUnavailable(RuntimeError):
     """Raised when the backend is up but its live detector is unavailable (HTTP 503)."""
@@ -141,6 +196,7 @@ class UserGUI:
         self.timeline_frame = None
         self.thresholds = None
         self.attack_mask = None
+        self.top_sensors = {}           # per-window top-sensor attribution for replay alert contexts
         self.replay_controller = None   # ReplayController for Mode B
         self.replay_mode = None         # "live" | "animated" | None
         self.replay_running = False
@@ -260,15 +316,35 @@ class UserGUI:
         chat_frame.rowconfigure(1, weight=1)
         chat_frame.rowconfigure(2, weight=0)
 
-        chat_label = ttk.Label(chat_frame, text="Chatbot", font=("Sans", 12, "bold"))
-        chat_label.grid(row=0, column=0, pady=(0,5), columnspan=2)
+        chat_header = ttk.Frame(chat_frame)
+        chat_header.grid(row=0, column=0, pady=(0, 5), columnspan=2, sticky="ew")
+        chat_header.columnconfigure(0, weight=1)
+        ttk.Label(chat_header, text="Chatbot", font=("Sans", 12, "bold")).grid(
+            row=0, column=0, sticky="w")
+        # Chat text-size dropdown (styled like the Speed/detector dropdowns): changes the chat font
+        # size live. Sensible default Medium.
+        ttk.Label(chat_header, text="Text").grid(row=0, column=1, sticky="e", padx=(8, 2))
+        self.chat_size_var = tk.StringVar(value=DEFAULT_CHAT_SIZE)
+        self.chat_size_box = ttk.Combobox(chat_header, textvariable=self.chat_size_var,
+                                          values=list(CHAT_SIZES), width=8, state="readonly")
+        self.chat_size_box.grid(row=0, column=2, sticky="e")
+        self.chat_size_box.bind("<<ComboboxSelected>>", self.on_chat_size_change)
 
-        self.chat_history = tk.Text(chat_frame, height=20, state="disabled", bg="#bfbfbf", font=("Sans", 9))
+        chat_pt = CHAT_SIZES[DEFAULT_CHAT_SIZE]
+        # wrap="word" so long LLM replies wrap within the pane instead of overflowing horizontally.
+        self.chat_history = tk.Text(chat_frame, height=20, state="disabled", bg="#bfbfbf",
+                                    font=("Sans", chat_pt), wrap="word")
         self.chat_history.grid(row=1, column=0, columnspan=2, sticky="nsew")
         self.chat_history.tag_configure("user", foreground="#298032")
         self.chat_history.tag_configure("llm", foreground="#6f59e8")
+        # Bold variants keep the per-speaker colour but use a bold font, so the triage line and any
+        # markdown **bold** segments render as real bold text (never literal asterisks).
+        self.chat_history.tag_configure("user_bold", foreground="#298032",
+                                        font=("Sans", chat_pt, "bold"))
+        self.chat_history.tag_configure("llm_bold", foreground="#6f59e8",
+                                        font=("Sans", chat_pt, "bold"))
 
-        self.chat_input = ttk.Entry(chat_frame)
+        self.chat_input = ttk.Entry(chat_frame, font=("Sans", chat_pt))
         self.chat_input.grid(row=2, column=0, sticky="ew", padx=(0,5))
         self.chat_input.bind("<Return>", self.send_chat_input)
 
@@ -315,6 +391,9 @@ class UserGUI:
         self.timeline_frame = frame
         self.thresholds = thresholds
         self.attack_mask = timeline.attack_mask_from_labels(frame)
+        # Load the per-window top-sensor attribution companion once; replay alert contexts use it so
+        # the detail pane + proactive chat get real sensor attribution (empty for IsoForest/Ensemble).
+        self.top_sensors = timeline.load_top_sensors()
         self._draw_panes()
 
     def _panes(self):
@@ -391,8 +470,12 @@ class UserGUI:
         threading.Thread(target=self._begin_replay, daemon=True).start()
 
     def _begin_replay(self):
-        # Daemon thread: load the aligned artifact if needed, probe /api/meta, choose the mode, then
-        # hand back to the Tk loop. Never touches Tk widgets directly.
+        # Daemon thread: load the aligned artifact if needed, choose the mode, then hand back to the
+        # Tk loop. Start ALWAYS uses the fast animated Mode B sweep by default (choose_replay_mode
+        # defaults to "animated" regardless of detector availability); the live WebSocket mode is
+        # reached only behind the GUI_ENABLE_LIVE_REPLAY opt-in. We only probe /api/meta when that
+        # opt-in is set, so an available backend never slows down or breaks Start. Never touches Tk
+        # widgets directly.
         if self.timeline_frame is None:
             try:
                 frame = timeline.load_aligned_timeline()
@@ -401,11 +484,14 @@ class UserGUI:
                 self.root.after(0, self._replay_load_failed)
                 return
             self.root.after(0, self._render_timelines, frame, thresholds)
-        try:
-            meta = fetch_meta(BACKEND_URL)
-        except Exception:  # noqa: BLE001 - backend unreachable -> animated fallback
-            meta = None
-        mode = replay.choose_replay_mode(meta)
+        live_opt_in = os.getenv("GUI_ENABLE_LIVE_REPLAY", "").strip().lower() in {"1", "true", "yes"}
+        meta = None
+        if live_opt_in:
+            try:
+                meta = fetch_meta(BACKEND_URL)
+            except Exception:  # noqa: BLE001 - backend unreachable -> stay on animated default
+                meta = None
+        mode = replay.choose_replay_mode(meta, allow_live=live_opt_in)
         self.root.after(0, self._launch_replay, mode, meta)
 
     def _replay_load_failed(self):
@@ -427,13 +513,13 @@ class UserGUI:
         speed = SPEED_CHOICES.get(self.speed_var.get(), 1.0)
         if mode == "live":
             self.set_readonly_text(
-                self.top_text, "LIVE replay: streaming from the backend detector ...")
+                self.top_text, "LIVE replay (opt-in): streaming from the backend detector ...")
             threading.Thread(target=self._run_live_replay, args=(speed,), daemon=True).start()
         else:
-            reason = "backend unreachable" if meta is None else "detector unavailable (503)"
             self.set_readonly_text(
                 self.top_text,
-                f"ANIMATED replay (offline): {reason}; sweeping the committed timeline.")
+                "ANIMATED replay: sweeping the committed timeline "
+                "(playhead reveals the curve; alerts pop as thresholds are crossed).")
             self._start_animation(speed)
 
     def pause_resume_clicked(self):
@@ -498,7 +584,8 @@ class UserGUI:
             self._append_crossing_alert(crossing)
         due = ctrl.due_explanation()
         if due is not None:
-            context = timeline.build_alert_context(self.timeline_frame, due, due["model"])
+            context = timeline.build_alert_context(
+                self.timeline_frame, due, due["model"], self.top_sensors)
             self._trigger_proactive_chat(context, due)
         if result["finished"]:
             self.replay_running = False
@@ -517,7 +604,7 @@ class UserGUI:
                  f"(sev {sev:.2f}x)")
         self.middle_listbox.insert(tk.END, label)
         self.alert_contexts[idx] = timeline.build_alert_context(
-            self.timeline_frame, crossing, crossing["model"])
+            self.timeline_frame, crossing, crossing["model"], self.top_sensors)
         self.middle_listbox.see(tk.END)
 
     # --- Mode A: live backend replay over the WebSocket ---
@@ -698,9 +785,28 @@ class UserGUI:
         self.chat_input.config(state="disabled")
         threading.Thread(target=self.get_llm_reply, args=(msg,), daemon=True).start()
     
+    def on_chat_size_change(self, event=None):
+        # Apply the chosen chat text size live to the history (and input) fonts, including the bold
+        # tag variants so bolded segments resize too.
+        pt = CHAT_SIZES.get(self.chat_size_var.get(), CHAT_SIZES[DEFAULT_CHAT_SIZE])
+        self.chat_history.config(font=("Sans", pt))
+        self.chat_history.tag_configure("user_bold", font=("Sans", pt, "bold"))
+        self.chat_history.tag_configure("llm_bold", font=("Sans", pt, "bold"))
+        self.chat_input.config(font=("Sans", pt))
+
     def update_chat_history(self, sender, msg, tag):
         self.chat_history.config(state="normal")
-        self.chat_history.insert(tk.END, f"{sender}: {msg}\n", tag)
+        # The sender prefix ("You: " / "LLM: ") always uses the plain per-speaker tag. The message
+        # body is parsed into bold/plain runs so the triage line and markdown **bold** render as real
+        # bold text (markers stripped) rather than showing literal asterisks.
+        self.chat_history.insert(tk.END, f"{sender}: ", tag)
+        bold_tag = f"{tag}_bold"
+        has_bold = bold_tag in self.chat_history.tag_names()
+        for segment, is_bold in parse_llm_bold_segments(msg):
+            if not segment:
+                continue
+            self.chat_history.insert(tk.END, segment, (bold_tag if (is_bold and has_bold) else tag))
+        self.chat_history.insert(tk.END, "\n", tag)
         self.chat_history.see(tk.END)
         self.chat_history.config(state="disabled")
 

@@ -197,6 +197,10 @@ def build_vote(root: Path, exp_name: str, k: int) -> dict:
                                 "false_positive_rate": metrics["false_positive_rate"], "score_median": None},
         "episodes": episodes_block,
     }
+    # Per-window series for the GUI: the vote count (0..n) with its vote threshold k. A window alerts
+    # when vote_count >= k, so k is the threshold line plotted for this discrete series.
+    _write_window_scores(root, exp_name, test, ens.vote_count(test, thresholds),
+                         threshold=float(k), kind="vote_count")
     return _write(root, exp_name, report, episodes)
 
 
@@ -288,7 +292,33 @@ def build_weighted_avg(root: Path, exp_name: str) -> dict:
                                 "score_median": float(np.median(scores[normal]))},
         "episodes": episodes_block,
     }
+    # Per-window series for the GUI: the continuous weighted-average z-score with its frozen
+    # ensemble threshold.
+    _write_window_scores(root, exp_name, test, scores, threshold=float(threshold),
+                         kind="weighted_avg")
     return _write(root, exp_name, report, episodes)
+
+
+def _write_window_scores(root: Path, exp_name: str, test: pd.DataFrame,
+                         series: np.ndarray, threshold: float, kind: str) -> Path:
+    """Write a committed per-window ensemble score series for GUI plotting (timestamp,ensemble_score).
+
+    `kind` is "vote_count" (discrete 0..n for k-of-n votes; plotted with its vote threshold) or
+    "weighted_avg" (continuous z-score). The series is aligned on the same test timestamps the
+    ensemble was evaluated on, so the GUI can inner-join it into the aligned timeline. The threshold
+    row stored here mirrors the GUI's thresholds.json entry (k for votes, frozen z for weighted-avg).
+    """
+    out = root / "ensemble" / "artifacts" / exp_name
+    out.mkdir(parents=True, exist_ok=True)
+    frame = pd.DataFrame({
+        "timestamp": pd.DatetimeIndex(test["timestamp"]).astype(str),
+        "ensemble_score": np.asarray(series, dtype=float),
+    })
+    frame.to_csv(out / "window_scores.csv", index=False)
+    (out / "window_scores_meta.json").write_text(
+        json.dumps({"kind": kind, "threshold": float(threshold),
+                    "n_windows": int(len(frame))}, indent=2), encoding="utf-8")
+    return out / "window_scores.csv"
 
 
 def _write(root: Path, exp_name: str, report: dict, episodes: list[dict]) -> dict:

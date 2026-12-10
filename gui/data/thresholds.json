@@ -7,6 +7,9 @@
     "iforest_experiment": "iforest_unsupervised",
     "lstmae_experiment": "lstm_ae_unsupervised_v3",
     "lstmfc_experiment": "lstm_fc_unsupervised_v3",
-    "sensorreg_experiment": "sensorreg_unsupervised_v1"
-  }
+    "sensorreg_experiment": "sensorreg_unsupervised_v1",
+    "ensemble_experiment": "ensemble_or_vote",
+    "ensemble_render": "vote_count"
+  },
+  "Ensemble": 1.0
 }

@@ -49,10 +49,27 @@ THRESHOLDS = {
 }
 
 
-def test_choose_replay_mode():
+def test_choose_replay_mode_defaults_to_animated_regardless_of_detector():
+    # Start ALWAYS uses the fast animated Mode B by default, even when the backend reports its
+    # detector available — the previously-broken live mode is no longer auto-selected.
     assert replay.choose_replay_mode(None) == "animated"
     assert replay.choose_replay_mode({"detector_available": False}) == "animated"
+    assert replay.choose_replay_mode({"detector_available": True}) == "animated"
+
+
+def test_choose_replay_mode_live_only_behind_explicit_opt_in():
+    # Live Mode A is reachable only with the explicit opt-in AND a detector-available backend.
+    assert replay.choose_replay_mode({"detector_available": True}, allow_live=True) == "live"
+    assert replay.choose_replay_mode({"detector_available": False}, allow_live=True) == "animated"
+    assert replay.choose_replay_mode(None, allow_live=True) == "animated"
+    assert replay.choose_replay_mode({"detector_available": True}, allow_live=False) == "animated"
+
+
+def test_choose_replay_mode_opt_in_via_env(monkeypatch):
+    monkeypatch.setenv("GUI_ENABLE_LIVE_REPLAY", "1")
     assert replay.choose_replay_mode({"detector_available": True}) == "live"
+    monkeypatch.setenv("GUI_ENABLE_LIVE_REPLAY", "0")
+    assert replay.choose_replay_mode({"detector_available": True}) == "animated"
 
 
 def test_step_reveals_windows_and_surfaces_crossings():
@@ -149,6 +166,45 @@ def test_step_many_over_whole_timeline_surfaces_every_crossing():
         if result["finished"]:
             break
     assert seen == expected_order
+
+
+def test_animated_sweep_reveals_progressively_and_surfaces_every_crossing():
+    """Task 5: driving the animated controller to completion reveals progressively (the playhead
+    index is non-decreasing and covers the whole frame, so the GUI redraws reveal_upto each tick)
+    and surfaces EVERY threshold crossing exactly once — identical whether the backend is up or down.
+    """
+    frame = _frame()
+    models = ["LSTM-Autoencoder", "Ridge"]
+    thresholds = THRESHOLDS
+    # The sweep logic is backend-independent: choose_replay_mode is 'animated' in both cases.
+    assert replay.choose_replay_mode({"detector_available": True}) == "animated"
+    assert replay.choose_replay_mode(None) == "animated"
+
+    expected = []
+    for model in models:
+        expected.extend(timeline.detect_threshold_crossings(frame, model, thresholds[model]))
+    expected_indices = sorted(c["index"] for c in expected)
+
+    ctrl = replay.ReplayController(frame, models, thresholds)
+    ctrl.set_speed(2.0)  # small chunk so multiple ticks exercise progressive reveal
+    revealed = []
+    surfaced = []
+    guard = 0
+    while True:
+        guard += 1
+        assert guard < 1000, "sweep did not terminate"
+        result = ctrl.step_many(replay.chunk_for_speed(ctrl.speed))
+        revealed.append(result["index"])
+        surfaced.extend(c["index"] for c in result["crossings"])
+        if result["finished"]:
+            break
+    # Progressive reveal: the index is non-decreasing and ends at the last window (the GUI draws
+    # reveal_upto=result["index"] each tick, so the curve is shown up to a steadily advancing point).
+    assert revealed == sorted(revealed)
+    assert revealed[-1] == len(frame) - 1
+    assert len(revealed) >= 2  # more than one tick -> the sweep visibly progresses, not one jump
+    # Every crossing surfaced exactly once, so every alert pops as its threshold is crossed.
+    assert sorted(surfaced) == expected_indices
 
 
 def test_chunk_for_speed_mapping():

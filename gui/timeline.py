@@ -34,6 +34,7 @@ MODEL_COLUMNS = {
     "LSTM-Autoencoder": "lstmae_score",
     "Forecaster": "lstmfc_score",
     "Ridge": "sensorreg_score",
+    "Ensemble": "ensemble_score",
 }
 
 # Pane label -> the detector experiment id, so a Mode B alert context names the model that fired it
@@ -43,7 +44,19 @@ MODEL_EXPERIMENTS = {
     "LSTM-Autoencoder": "lstm_ae_unsupervised_v3",
     "Forecaster": "lstm_fc_unsupervised_v3",
     "Ridge": "sensorreg_unsupervised_v1",
+    "Ensemble": "ensemble_or_vote",
 }
+
+# GUI pane label -> the attribution key used in top_sensors.json. Only models with per-sensor
+# err_<tag> columns carry attribution; Isolation Forest (no per-sensor error) and the Ensemble (a
+# vote over member scores) have none, so their alert contexts keep an empty top_sensors list.
+MODEL_ATTRIBUTION_KEYS = {
+    "LSTM-Autoencoder": "lstmae",
+    "Forecaster": "lstmfc",
+    "Ridge": "sensorreg",
+}
+
+TOP_SENSORS_JSON = DATA_DIR / "top_sensors.json"
 
 
 def available_models(thresholds: dict | None = None) -> list[str]:
@@ -91,6 +104,19 @@ def load_thresholds(path: Path = THRESHOLDS_JSON) -> dict:
             f"thresholds file not found: {path}. Regenerate it with "
             f"`python gui/build_aligned_timeline.py`."
         )
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+def load_top_sensors(path: Path = TOP_SENSORS_JSON) -> dict:
+    """Read the committed per-window top-sensor attribution companion, or {} when absent.
+
+    Shape: ``{timestamp(str) -> {model_key -> [{tag, err_share}, ...]}}``. The file is optional: the
+    GUI/tests default to an empty attribution (every alert's ``top_sensors`` is ``[]``) when it is
+    not present, so a fresh checkout without the companion still runs. Only the models that expose
+    per-sensor error carry entries (see ``MODEL_ATTRIBUTION_KEYS``).
+    """
+    if not Path(path).is_file():
+        return {}
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
@@ -216,13 +242,38 @@ def detect_threshold_crossings(
     return crossings
 
 
-def build_alert_context(timeline_df: pd.DataFrame, crossing: dict, model_name: str) -> dict:
+def _lookup_top_sensors(top_sensors: dict | None, timestamp, model_name: str) -> list[dict]:
+    """Real per-window top sensors for a crossing, or [] when unavailable (honest empty).
+
+    Returns [] for Isolation Forest and the Ensemble (no per-sensor attribution), and [] when the
+    companion lookup is absent or has no entry for this timestamp/model. Each entry is
+    ``{tag, err_share}`` as written by ``build_aligned_timeline.top_sensors_for_model``.
+    """
+    key = MODEL_ATTRIBUTION_KEYS.get(model_name)
+    if key is None or not top_sensors:
+        return []
+    entry = top_sensors.get(str(timestamp))
+    if not entry:
+        return []
+    return list(entry.get(key, []))
+
+
+def build_alert_context(
+    timeline_df: pd.DataFrame,
+    crossing: dict,
+    model_name: str,
+    top_sensors: dict | None = None,
+) -> dict:
     """Shape a Mode B crossing into an ``llm_context``-like dict for the proactive /api/chat call.
 
-    Mode B works purely off the committed aligned scores, so there is no per-sensor error detail
-    (that lives only in the live detector). The context therefore carries the detector identity, the
-    peak timing/score/severity and an empty ``top_sensors`` list — enough for the backend's triage
-    banding (which keys off ``peak_severity``) and for the explanation to name the model and window.
+    Mode B works off the committed aligned scores plus the committed top-sensor companion
+    (``top_sensors.json``). When ``top_sensors`` is supplied and the model exposes per-sensor error
+    (LSTM-AE, Forecaster, Ridge), the context carries the window's real top contributing sensors so
+    the detail pane and proactive chat get genuine attribution. Isolation Forest and the Ensemble
+    carry an empty ``top_sensors`` list honestly (they have no per-sensor error), which the LLM
+    anti-hallucination guard turns into a "no per-sensor attribution available" explanation. The
+    context always carries the detector identity and peak timing/score/severity for the triage
+    banding.
     """
     return {
         "detector": MODEL_EXPERIMENTS.get(model_name, model_name),
@@ -233,7 +284,7 @@ def build_alert_context(timeline_df: pd.DataFrame, crossing: dict, model_name: s
         "peak_score": float(crossing["score"]),
         "threshold": float(crossing["threshold"]),
         "peak_severity": float(crossing["severity"]),
-        "top_sensors": [],
+        "top_sensors": _lookup_top_sensors(top_sensors, crossing["timestamp"], model_name),
     }
 
 

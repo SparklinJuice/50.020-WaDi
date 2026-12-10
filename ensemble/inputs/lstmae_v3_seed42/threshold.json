@@ -1,8 +1,8 @@
 {
   "experiment": "lstm_ae_unsupervised_v3",
   "method": "percentile",
-  "param": 99.0,
-  "threshold": 21.16625554408171,
+  "param": 95.0,
+  "threshold": 7.999468942478456,
   "calibration_split": "val_threshold",
   "validation_scores": {
     "count": 7808,
@@ -13,7 +13,7 @@
     "min": 0.5934448031308134,
     "max": 26.061479058916657
   },
-  "validation_alert_rate": 0.0038422131147540983,
+  "validation_alert_rate": 0.029456967213114756,
   "window_size": 20,
   "window_stride": 1,
   "feature_count": 85,
@@ -206,18 +206,18 @@
   },
   "reference_mean_mse": {
     "method": "mean_mse",
-    "threshold": 0.5448283674128165,
-    "validation_alert_rate": 0.01011782786885246,
+    "threshold": 0.416057123246481,
+    "validation_alert_rate": 0.050076844262295084,
     "purpose": "attribution only: same checkpoint, version 1 score"
   },
   "threshold_blocks": {
     "n_blocks": 4,
     "aggregate": "max",
     "block_thresholds": [
-      13.922344298947928,
-      21.16625554408171,
-      8.95189848774809,
-      11.763138083357944
+      3.110618577196038,
+      5.824234507785501,
+      7.055765357308588,
+      7.999468942478456
     ]
   },
   "validation_split": {
@@ -241,7 +241,7 @@
   "best_val_early_stop_loss": 0.0870009634748027,
   "stopped_early": true,
   "freeze": {
-    "checkpoint_sha256": "3d90def97d15165b706a837634df9ce537a0311787818414b4f224a0ee867fb0",
+    "checkpoint_sha256": "415399abfbaf74f7dd430820ac04d5a3430882c85148856eaa904e59260fbdf5",
     "feature_list_sha256": "084bfe82b315e5930c751fec05c8aa876cc972568398ed6f1685154c114149ee"
   }
 }

@@ -32,7 +32,12 @@ SYSTEM = (
     "for dataset-level and model-performance questions (how many/what types of attacks, which model "
     "detected the most, false-alarm rates). Say plainly when an answer relies on this evaluation "
     "data a deployed operator would not have. Keep the two scopes distinct: do not use evaluation "
-    "ground truth to label the selected operator alert. When the operator's message is about a "
+    "ground truth to label the selected operator alert. "
+    "If the selected alert has NO per-sensor attribution (no top sensors, no actuator change, no "
+    "sensor-fault flag), you MUST state that no per-sensor attribution is available for that alert "
+    "and name NO specific sensor, actuator, stage or equipment tag; answer only from the fields "
+    "present (score, severity, timestamp, duration) and never invent or guess a tag. "
+    "When the operator's message is about a "
     "selected alert (what is wrong, how bad is it, what should I do), " + triage.TRIAGE_INSTRUCTION
 )
 
@@ -132,6 +137,17 @@ def fallback(messages: list[dict], context: dict | None = None) -> str:
             f"deviating sensors are {names}. Check these readings against the process state."
         )
         # Lead with the deterministic triage line so the offline reply is also a decision aid.
+        prefix = triage.triage_line(context) + "\n"
+        dataset_note = ""
+    elif context:
+        # An alert is selected but carries NO per-sensor attribution (e.g. Isolation Forest, or a
+        # thin replay alert). Stay grounded: lead with the triage line but name no sensor, and state
+        # plainly that no attribution is available rather than guessing a plausible-sounding tag.
+        ctx_note = (
+            f" For the selected alert (peak {context.get('peak_timestamp', 'n/a')}), no per-sensor "
+            "attribution is available, so no specific sensor or actuator can be named; review the "
+            "flagged window against the current process state."
+        )
         prefix = triage.triage_line(context) + "\n"
         dataset_note = ""
     else:

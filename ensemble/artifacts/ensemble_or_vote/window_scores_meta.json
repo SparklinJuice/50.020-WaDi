@@ -1,0 +1,5 @@
+{
+  "kind": "vote_count",
+  "threshold": 1.0,
+  "n_windows": 17261
+}
