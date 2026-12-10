@@ -53,12 +53,28 @@ The button row drives the detector view and the replay:
   the pane itself) that opens that model's timeline in a large, resizable separate window
   (1200×700), reusing the same amber-bands / red-dotted-attacks / threshold rendering on the shared
   x-axis. This guarantees a full-size view of any graph regardless of the main layout.
+- **Chat size** (dropdown: `Small` / `Medium` / `Large` / `X-Large`, default `Large`) — changes the
+  Chatbot **pane HEIGHT** live, i.e. how many lines of an LLM reply show without clipping. The
+  options map to chat-history heights of **8 / 12 / 18 / 24 rows**, and the default (`Large` = 18
+  rows) opens the chat as a **tall panel** so long replies are readable out of the box instead of
+  clipped in a ~5-line strip. This is **distinct from** the **Chat Text size** dropdown below, which
+  changes only the font.
 - **Chat Text size** (dropdown: `Small` / `Medium` / `Large`, default `Medium`) — changes the
-  Chatbot history and input font size live.
+  Chatbot history and input **font** size live (not the pane height).
 
-The **Chatbot pane stays visible and usable at every chart size.** Its history Text keeps a hard
-floor of **8 rows** and its grid row carries a `minsize`, so the graphs can never crush the chat to
-a sliver regardless of the chosen chart size (including `X-Large`).
+**Bigger chat by default + give-and-take with the charts.** The right column opens with the chat as
+a **proper panel, not a bottom strip**: the default split is roughly **1:1** between the graph area
+and the chat area (graph row weight `4`, chat row weight `4`), and the chat history opens at **18
+rows**. The **Chat size** and **Chart size** dropdowns then **trade vertical space** rather than
+both demanding the maximum and squeezing each other off a single ~1010-wide window: enlarging the
+**chat** gently reduces the graph area's share, and enlarging the **charts** gently reduces the
+chat's share (see `right_split_weights`). **Both sides keep a floor so neither collapses:** the chat
+history stays at **≥ 8 visible rows** (a hard `height` floor plus a row `minsize`), and the graph
+row keeps a weight floor (`GRAPH_MIN_WEIGHT`) and a `minsize` so both panes stay visibly present at
+every combination. No scrollbar is needed — everything stays on one window via these
+weights/minsizes. Changing the **Chat size** only adjusts row weights/heights and, if a timeline is
+loaded, triggers the same deterministic `fig.clear()` + single rebuild + `draw_idle()` redraw used
+by the chart-size change, so the graphs never double and the click-to-select binding stays intact.
 
 ## Graph panes — full-test-set score timelines
 
@@ -259,8 +275,12 @@ defaults to animated regardless of detector availability; live is only reached b
 opt-in); that the committed artifact has a score column + threshold for every selectable model
 including the Ensemble; that the top-sensor companion populates real attribution for LSTM-AE /
 Forecaster / Ridge and stays empty for Isolation Forest; and that the Chatbot's bold-parsing tags
-the triage line and markdown `**bold**` without showing literal asterisks while the chat-size
-dropdown reconfigures the fonts. They also assert the new marker semantics (amber bands mark the
+the triage line and markdown `**bold**` without showing literal asterisks while the chat text-size
+dropdown reconfigures the fonts. They also assert the new **chat-pane-size** (height) control: its
+options map to strictly increasing row heights with the default (`Large` = 18 rows) clearly bigger
+than the old 8-row strip, the give-and-take weights trade space between chart and chat while both
+keep a floor (neither collapses), and a chat-size change leaves exactly one axes per pane (no
+doubling) with `classify_click` still resolving (click-to-select intact). They also assert the new marker semantics (amber bands mark the
 model's own alert regions and reveal up to the playhead, while ground-truth attacks are red dotted
 vertical lines), the pure click→nearest-event classifier (`classify_click`: a click near a model
 alert returns that alert, a click near a missed attack returns a `missed_attack` classification, a

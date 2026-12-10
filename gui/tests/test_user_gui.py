@@ -627,6 +627,148 @@ def test_chat_pane_cannot_be_sized_to_zero():
         root.destroy()
 
 
+def test_chat_pane_size_options_increase_and_default_is_large():
+    # The chat-pane-SIZE (height) dropdown is DISTINCT from the text-size (font) dropdown. Its
+    # options map to chat-history heights in rows that increase strictly, and the default is a
+    # large-ish option so the chat is big out of the box.
+    assert list(gui.CHAT_PANE_SIZES) == ["Small", "Medium", "Large", "X-Large"]
+    heights = list(gui.CHAT_PANE_SIZES.values())
+    assert heights == sorted(heights) and len(set(heights)) == len(heights)
+    # Every option respects the CHAT_MIN_ROWS floor.
+    assert all(h >= gui.CHAT_MIN_ROWS for h in heights)
+    # Default is large-ish and substantially bigger than the old 8-row strip.
+    assert gui.DEFAULT_CHAT_PANE_SIZE == "Large"
+    assert gui.chat_pane_rows(gui.DEFAULT_CHAT_PANE_SIZE) >= 16
+
+
+def test_chat_pane_rows_never_below_floor():
+    # Even an unknown label (or Small) resolves to >= CHAT_MIN_ROWS so the chat can never be tuned
+    # below ~8 visible rows.
+    assert gui.chat_pane_rows("Small") >= gui.CHAT_MIN_ROWS
+    assert gui.chat_pane_rows("no_such_label") >= gui.CHAT_MIN_ROWS
+
+
+def test_right_split_give_and_take_trades_space_with_floors():
+    # The two size controls TRADE vertical space: a bigger chat raises the chat weight, a bigger
+    # chart raises the graph weight, and both weights stay >= GRAPH_MIN_WEIGHT so neither collapses.
+    # Default (Large chart, Large chat) is roughly 1:1 so the chat is a proper panel, not a strip.
+    g0, c0 = gui.right_split_weights("Large", "Large")
+    assert g0 == c0  # balanced ~1:1 default
+
+    # Enlarging the CHAT raises the chat's share above the graph's.
+    g1, c1 = gui.right_split_weights("Large", "X-Large")
+    assert c1 > g1 and c1 > c0
+
+    # Enlarging the CHART raises the graph's share above the chat's.
+    g2, c2 = gui.right_split_weights("X-Large", "Large")
+    assert g2 > c2 and g2 > g0
+
+    # Both weights always keep a floor so neither the chat nor the graphs can be reduced to nothing.
+    for chart in gui.CHART_SIZES:
+        for chat in gui.CHAT_PANE_SIZES:
+            g, c = gui.right_split_weights(chart, chat)
+            assert g >= gui.GRAPH_MIN_WEIGHT and c >= gui.GRAPH_MIN_WEIGHT
+
+
+def test_on_chat_pane_size_change_retunes_height_and_split():
+    # Driving the chat-pane-size handler must re-apply the give-and-take split (row weights +
+    # minsizes) and retune the history Text height, WITHOUT recreating a canvas. Use a stub self
+    # that records the config/rowconfigure calls (no real Tk widgets, no display).
+    calls = {"history": [], "right_rows": [], "chat_rows": [], "redrew": False}
+
+    class FakeHistory:
+        def config(self, **kw):
+            calls["history"].append(kw)
+
+    class FakeRightPanel:
+        def rowconfigure(self, idx, **kw):
+            calls["right_rows"].append((idx, kw))
+
+    class FakeChatFrame:
+        def rowconfigure(self, idx, **kw):
+            calls["chat_rows"].append((idx, kw))
+
+    fake_self = SimpleNamespace(
+        chart_size_var=SimpleNamespace(get=lambda: "Large"),
+        chat_pane_var=SimpleNamespace(get=lambda: "X-Large"),
+        chat_history=FakeHistory(),
+        _right_panel=FakeRightPanel(),
+        _chat_frame=FakeChatFrame(),
+        timeline_frame=None,  # nothing drawn -> no redraw path
+    )
+    fake_self._apply_right_split = lambda: gui.UserGUI._apply_right_split(fake_self)
+    gui.UserGUI.on_chat_pane_size_change(fake_self)
+    # History height retuned to the X-Large row count.
+    assert calls["history"][0]["height"] == gui.chat_pane_rows("X-Large")
+    # Both right-panel graph/chat rows got weights with a minsize floor.
+    graph_row = next(kw for idx, kw in calls["right_rows"] if idx == 1)
+    chat_row = next(kw for idx, kw in calls["right_rows"] if idx == 2)
+    assert graph_row["minsize"] >= 1 and chat_row["minsize"] >= 1
+    # Enlarging the chat tilts weight toward the chat row.
+    assert chat_row["weight"] > graph_row["weight"]
+    # The chat-frame history row keeps its own minsize floor.
+    assert any(idx == 1 and kw.get("minsize", 0) >= 1 for idx, kw in calls["chat_rows"])
+
+
+def test_default_chat_history_is_large_and_bigger_than_old():
+    # BUG/UX: the chat must open as a tall panel (>= ~16 rows), clearly bigger than the old 8-row
+    # strip. Construct the GUI headlessly (skip if no display) and inspect the real Text height.
+    assert gui.chat_pane_rows(gui.DEFAULT_CHAT_PANE_SIZE) > 8
+    try:
+        import tkinter as tk
+        root = tk.Tk()
+    except Exception as exc:  # noqa: BLE001 - no display available in CI
+        pytest.skip(f"no Tk display: {exc}")
+    try:
+        app = gui.UserGUI(root)
+        root.update_idletasks()
+        assert int(app.chat_history.cget("height")) >= 16
+        # The chat-pane-size dropdown exists and is distinct from the text-size (font) dropdown.
+        assert str(app.chat_pane_var.get()) == gui.DEFAULT_CHAT_PANE_SIZE
+        assert str(app.chat_size_var.get()) == gui.DEFAULT_CHAT_SIZE
+        # wrap="word" is preserved so long replies wrap.
+        assert str(app.chat_history.cget("wrap")) == "word"
+    finally:
+        root.destroy()
+
+
+def test_chat_pane_size_change_keeps_one_axes_and_click_intact():
+    # Changing the chat-pane size must trigger the deterministic redraw (one axes per pane, no
+    # doubling) AND leave click-to-select working. Reuse the resize fixture's real figures/frame.
+    fake_self, f1, f2 = _resize_fixture_self()
+    # Add the attributes the chat-pane handler needs (give-and-take + chat widgets), recording them.
+    recorded = {}
+
+    class FakeHistory:
+        def config(self, **kw):
+            recorded["history"] = kw
+
+    class FakeRP:
+        def rowconfigure(self, idx, **kw):
+            recorded.setdefault("rp", []).append((idx, kw))
+
+    class FakeCF:
+        def rowconfigure(self, idx, **kw):
+            recorded.setdefault("cf", []).append((idx, kw))
+
+    fake_self.chart_size_var = SimpleNamespace(get=lambda: "Large")
+    fake_self.chat_pane_var = SimpleNamespace(get=lambda: "X-Large")
+    fake_self.chat_history = FakeHistory()
+    fake_self._right_panel = FakeRP()
+    fake_self._chat_frame = FakeCF()
+    fake_self._apply_right_split = lambda: gui.UserGUI._apply_right_split(fake_self)
+
+    fake_self._draw_panes()  # initial draw -> exactly one axes each
+    gui.UserGUI.on_chat_pane_size_change(fake_self)
+    assert len(f1.axes) == 1 and len(f2.axes) == 1  # no doubling after the relayout redraw
+
+    # Click-to-select still resolves after the chat-size relayout (classify_click is pure on the
+    # frame, unaffected by the chat pane's row heights).
+    click_ts = fake_self.timeline_frame.index[10]
+    result = gui.timeline.classify_click(fake_self.timeline_frame, "Ridge", 0.5, click_ts)
+    assert result["kind"] == "alert"
+
+
 def test_proactive_worker_handles_backend_down():
     scheduled = {}
     fake_self = SimpleNamespace(

@@ -58,9 +58,10 @@ ANIM_DELAY_MS = 30
 DEFAULT_TOP_MODEL = "Ridge"
 DEFAULT_BOTTOM_MODEL = "LSTM-Autoencoder"
 
-# Chatbot text-size dropdown: label -> point size for the chat history (and input) font. Changing it
+# Chatbot text-size dropdown: label -> point size for the chat history (and input) FONT. Changing it
 # live reconfigures the chat fonts so long LLM replies are easier to read at the operator's chosen
-# size. Medium is the sensible default.
+# size. This is DISTINCT from the chat-pane-HEIGHT dropdown below (CHAT_PANE_SIZES): this one only
+# changes the font point size, not how many rows the chat pane shows. Medium is the sensible default.
 CHAT_SIZES = {"Small": 8, "Medium": 10, "Large": 13}
 DEFAULT_CHAT_SIZE = "Medium"
 
@@ -83,6 +84,54 @@ DEFAULT_CHART_SIZE = "Large"
 # no matter how tall the graphs get, so the history Text keeps this many rows as a hard floor (its
 # row also gets a grid minsize), i.e. the chat can never be squeezed to a 1px sliver (BUG 1).
 CHAT_MIN_ROWS = 8
+
+# Chat-pane-SIZE dropdown: label -> chat-history height in TEXT ROWS. This is a SEPARATE control
+# from the text-size (font) dropdown above (CHAT_SIZES): it governs how TALL the chat pane is (how
+# many lines of an LLM reply show without clipping), not the font. Every option is >= CHAT_MIN_ROWS
+# so the floor is always respected, and the options increase strictly so the dropdown drives a real,
+# visible change in pane height. The default is deliberately large-ish ("Large" = 18 rows) so long
+# LLM replies are readable out of the box instead of clipped in a ~5-line strip.
+CHAT_PANE_SIZES = {"Small": 8, "Medium": 12, "Large": 18, "X-Large": 24}
+DEFAULT_CHAT_PANE_SIZE = "Large"
+
+# Give-and-take between the two size controls on a single ~1010-wide window: the graph area and the
+# chat area TRADE vertical space via their right_panel row weights rather than both demanding max
+# and squeezing each other off-screen. This maps (chart-size label, chat-pane-size label) -> an
+# integer (graph_row_weight, chat_row_weight). A BIGGER chat tilts weight toward the chat; a BIGGER
+# chart tilts it toward the graphs. Both weights stay >= GRAPH_MIN_WEIGHT so neither side can be
+# reduced to nothing (combined with the row minsizes below, both the chat and the graphs always stay
+# visibly present). The chat-history row height (rows) is driven separately by CHAT_PANE_SIZES, so
+# the chat never drops below CHAT_MIN_ROWS visible rows either.
+GRAPH_MIN_WEIGHT = 2
+# Hard pixel minsizes so neither area collapses on a single window regardless of the weights: the
+# graph row always keeps enough height to show both panes, and the chat row/history always keep
+# enough for ~CHAT_MIN_ROWS of text plus the header and input.
+GRAPH_MIN_ROW_MINSIZE = 260
+CHAT_ROW_MINSIZE = 260
+CHAT_HISTORY_ROW_MINSIZE = 150
+# Per-control "pressure" toward its own area, summed into the row weights. Larger chat/chart ->
+# more pressure toward that area and (relatively) less toward the other, so they trade space.
+_CHAT_PRESSURE = {"Small": 0, "Medium": 1, "Large": 2, "X-Large": 3}
+_CHART_PRESSURE = {"Small": 0, "Medium": 1, "Large": 2, "X-Large": 3}
+
+
+def right_split_weights(chart_size=DEFAULT_CHART_SIZE, chat_size=DEFAULT_CHAT_PANE_SIZE):
+    """Map (chart-size, chat-pane-size) -> (graph_row_weight, chat_row_weight) for the right column.
+
+    The two size controls trade vertical space: a bigger chat raises the chat weight (and relatively
+    lowers the graph's share), a bigger chart raises the graph weight. Both weights are clamped to a
+    floor (GRAPH_MIN_WEIGHT) so neither the chat nor the graphs can collapse. With the default
+    (Large chart, Large chat) this yields roughly a 1:1 split so the chat is a proper panel, not a
+    strip.
+    """
+    graph_w = GRAPH_MIN_WEIGHT + _CHART_PRESSURE.get(chart_size, 2)
+    chat_w = GRAPH_MIN_WEIGHT + _CHAT_PRESSURE.get(chat_size, 2)
+    return graph_w, chat_w
+
+
+def chat_pane_rows(chat_size=DEFAULT_CHAT_PANE_SIZE):
+    """Chat-history height in rows for a chat-pane-size label, never below the CHAT_MIN_ROWS floor."""
+    return max(CHAT_MIN_ROWS, CHAT_PANE_SIZES.get(chat_size, CHAT_PANE_SIZES[DEFAULT_CHAT_PANE_SIZE]))
 
 
 def parse_llm_bold_segments(text):
@@ -271,11 +320,14 @@ class UserGUI:
         right_panel.grid(row=0, column=1, sticky="nsew")
         right_panel.columnconfigure(0, weight=1)
         right_panel.rowconfigure(0, weight=0)       # button bar: fixed height
-        # Bias vertical space toward the GRAPHS (weight 3) over the chat (weight 2) so the two
-        # stacked panes dominate the right column; the chat stays usable but smaller. The graph row
-        # was previously weight 0, which let the chat absorb all extra height and starved the graphs.
-        right_panel.rowconfigure(1, weight=3)       # graph area: gets the majority of the height
-        right_panel.rowconfigure(2, weight=2)       # chat area: smaller but still usable
+        self._right_panel = right_panel
+        # The graph and chat rows TRADE vertical space via the give-and-take weights (see
+        # right_split_weights): the default (Large chart, Large chat) is roughly 1:1 so the chat is a
+        # proper panel, not a strip. _apply_right_split() sets the actual weights/minsizes below once
+        # the chat widgets exist, and re-applies them live when either size dropdown changes.
+        graph_w, chat_w = right_split_weights(DEFAULT_CHART_SIZE, DEFAULT_CHAT_PANE_SIZE)
+        right_panel.rowconfigure(1, weight=graph_w)  # graph area
+        right_panel.rowconfigure(2, weight=chat_w)   # chat area
 
         btn_frame = ttk.Frame(right_panel)
         btn_frame.grid(row=0, column=0, sticky="nsew", pady=(0,5))
@@ -376,16 +428,18 @@ class UserGUI:
         self.lstmae_canvas.get_tk_widget().bind(
             "<Double-Button-1>", lambda event: self.expand_pane(self.bottom_model_var))
 
-        # Chatbot. The chat pane must stay visible and usable at EVERY chart size (BUG 1), so its
-        # right_panel row gets a minsize floor (roughly CHAT_MIN_ROWS of chat text + the header and
-        # input rows) and the history row inside the frame also gets a minsize. Combined with the
-        # decoupled, modest figure inches, the graphs can no longer push the chat off the window.
-        right_panel.rowconfigure(2, minsize=220)
-        chat_frame = ttk.Frame(right_panel)
+        # Chatbot. The chat pane is now a PROPER PANEL (not a bottom strip): its history Text opens
+        # tall (DEFAULT_CHAT_PANE_SIZE rows) so long LLM replies are readable without clipping, and
+        # its height is tunable live via the chat-size dropdown. The chat pane must also stay visible
+        # and usable at EVERY chart size (BUG 1), so its right_panel row and the history row inside
+        # the frame both get minsize floors; combined with the decoupled, modest figure inches the
+        # graphs can no longer push the chat off the window, and the give-and-take weights
+        # (right_split_weights) keep both areas present.
+        self._chat_frame = chat_frame = ttk.Frame(right_panel)
         chat_frame.grid(row=2, column=0, sticky="nsew")
         chat_frame.columnconfigure(0, weight=1)
         chat_frame.rowconfigure(0, weight=0)
-        chat_frame.rowconfigure(1, weight=1, minsize=150)   # history: never collapses to a sliver
+        chat_frame.rowconfigure(1, weight=1)   # history: weight + minsize set in _apply_right_split
         chat_frame.rowconfigure(2, weight=0)
 
         chat_header = ttk.Frame(chat_frame)
@@ -393,20 +447,31 @@ class UserGUI:
         chat_header.columnconfigure(0, weight=1)
         ttk.Label(chat_header, text="Chatbot", font=("Sans", 12, "bold")).grid(
             row=0, column=0, sticky="w")
-        # Chat text-size dropdown (styled like the Speed/detector dropdowns): changes the chat font
-        # size live. Sensible default Medium.
-        ttk.Label(chat_header, text="Text").grid(row=0, column=1, sticky="e", padx=(8, 2))
+        # Chat SIZE dropdown (pane height) — styled like the Speed/Chart/Text dropdowns. Changes how
+        # many rows the chat pane shows live; DISTINCT from the "Text" font-size dropdown beside it.
+        # Default large-ish so the chat is big out of the box.
+        ttk.Label(chat_header, text="Chat size").grid(row=0, column=1, sticky="e", padx=(8, 2))
+        self.chat_pane_var = tk.StringVar(value=DEFAULT_CHAT_PANE_SIZE)
+        self.chat_pane_box = ttk.Combobox(chat_header, textvariable=self.chat_pane_var,
+                                          values=list(CHAT_PANE_SIZES), width=8, state="readonly")
+        self.chat_pane_box.grid(row=0, column=2, sticky="e")
+        self.chat_pane_box.bind("<<ComboboxSelected>>", self.on_chat_pane_size_change)
+        # Chat text-size (FONT) dropdown (styled like the Speed/detector dropdowns): changes the chat
+        # font size live. Sensible default Medium.
+        ttk.Label(chat_header, text="Text").grid(row=0, column=3, sticky="e", padx=(8, 2))
         self.chat_size_var = tk.StringVar(value=DEFAULT_CHAT_SIZE)
         self.chat_size_box = ttk.Combobox(chat_header, textvariable=self.chat_size_var,
                                           values=list(CHAT_SIZES), width=8, state="readonly")
-        self.chat_size_box.grid(row=0, column=2, sticky="e")
+        self.chat_size_box.grid(row=0, column=4, sticky="e")
         self.chat_size_box.bind("<<ComboboxSelected>>", self.on_chat_size_change)
 
         chat_pt = CHAT_SIZES[DEFAULT_CHAT_SIZE]
         # wrap="word" so long LLM replies wrap within the pane instead of overflowing horizontally.
-        # height=CHAT_MIN_ROWS is a hard floor so the history is always at least ~8 rows tall and can
-        # never be crushed to a sliver by the graphs (BUG 1); the grid weight/minsize let it grow.
-        self.chat_history = tk.Text(chat_frame, height=CHAT_MIN_ROWS, state="disabled", bg="#bfbfbf",
+        # The default height is chat_pane_rows(DEFAULT_CHAT_PANE_SIZE) (large-ish, >= CHAT_MIN_ROWS)
+        # so the chat is a tall panel out of the box; the chat-size dropdown retunes it live and the
+        # CHAT_MIN_ROWS floor keeps it from ever being crushed to a sliver by the graphs (BUG 1).
+        self.chat_history = tk.Text(chat_frame, height=chat_pane_rows(DEFAULT_CHAT_PANE_SIZE),
+                                    state="disabled", bg="#bfbfbf",
                                     font=("Sans", chat_pt), wrap="word")
         self.chat_history.grid(row=1, column=0, columnspan=2, sticky="nsew")
         self.chat_history.tag_configure("user", foreground="#298032")
@@ -424,6 +489,49 @@ class UserGUI:
 
         self.chat_btn = ttk.Button(chat_frame, text="Send", command=self.send_chat_input)
         self.chat_btn.grid(row=2, column=1)
+
+        # Apply the initial give-and-take split (row weights + minsizes) now that both size vars and
+        # the chat widgets exist.
+        self._apply_right_split()
+
+    def _apply_right_split(self):
+        # Set the right column's graph/chat row weights and minsizes from the current chart-size and
+        # chat-pane-size so the two areas TRADE vertical space (give-and-take) while neither can
+        # collapse. Called at construction and live whenever either size dropdown changes.
+        #
+        # Floors (so nothing gets crushed on a single ~1010-wide window, BUG 1):
+        #   - the chat history keeps >= CHAT_MIN_ROWS visible rows (height + a row minsize), so the
+        #     chat is always usable no matter how big the charts are;
+        #   - the graph row keeps a minsize and a weight >= GRAPH_MIN_WEIGHT, so the graphs are
+        #     always visibly present no matter how big the chat is.
+        chart_size = self.chart_size_var.get()
+        chat_size = self.chat_pane_var.get()
+        graph_w, chat_w = right_split_weights(chart_size, chat_size)
+        self._right_panel.rowconfigure(1, weight=graph_w, minsize=GRAPH_MIN_ROW_MINSIZE)
+        self._right_panel.rowconfigure(2, weight=chat_w, minsize=CHAT_ROW_MINSIZE)
+
+        rows = chat_pane_rows(chat_size)
+        # Retune the history Text height (rows) live; the CHAT_MIN_ROWS floor is enforced in
+        # chat_pane_rows so the chat can never drop below ~8 visible rows.
+        self.chat_history.config(height=rows)
+        # The history row inside the chat frame keeps a minsize so it never collapses to a sliver.
+        self._chat_frame.rowconfigure(1, weight=1, minsize=CHAT_HISTORY_ROW_MINSIZE)
+
+    def on_chat_pane_size_change(self, event=None):
+        # Chat-pane-SIZE (height) handler: re-apply the give-and-take split so the chat grows/shrinks
+        # and the graphs trade the complementary space. This only changes row weights/minsizes and
+        # the history Text's row count; it does NOT recreate any canvas. If the graphs need a
+        # relayout redraw, reuse the deterministic single clear()+rebuild path (_draw_panes) so the
+        # graphs never double (BUG 3) and the click-to-select binding stays intact (BUG 2).
+        self._apply_right_split()
+        if getattr(self, "timeline_frame", None) is None:
+            return
+        if self.replay_controller is not None and self.replay_mode == "animated":
+            idx = self.replay_controller.index
+            ts = self.timeline_frame.index[idx] if idx >= 0 else None
+            self._draw_panes(playhead_x=ts, reveal_upto=max(idx, 0))
+        else:
+            self._draw_panes()
 
     # --- Helper Functions ---
     def run_detector(self):
@@ -550,6 +658,11 @@ class UserGUI:
         for fig, _canvas, _ in self._panes():
             fig.set_dpi(chart_dpi)
             fig.set_size_inches(chart_w, chart_h, forward=False)
+        # Give-and-take: a bigger chart tilts the right-column weights toward the graphs (and
+        # relatively away from the chat), so the two size controls trade vertical space. Guarded so
+        # the unit test that drives this handler with a minimal stub self still runs.
+        if hasattr(self, "_right_panel") and hasattr(self, "chat_pane_var"):
+            self._apply_right_split()
         if self.timeline_frame is None:
             # Nothing drawn yet: clear and redraw the (empty) canvases at the new size.
             for fig, canvas, _ in self._panes():
