@@ -365,6 +365,149 @@ def test_route_graph_click_none_reports_quiet():
     assert "No alert/attack near here" in status["text"]
 
 
+def test_chart_sizes_default_is_large_and_much_bigger_than_old():
+    # The default chart size must be clearly larger than the old hardcoded (5, 1.4) figure: the old
+    # height was 1.4in; every option here is far taller, and the default (Large) is large.
+    assert gui.DEFAULT_CHART_SIZE == "Large"
+    (w, h), dpi = gui.CHART_SIZES[gui.DEFAULT_CHART_SIZE]
+    assert h >= 4.0 and w >= 10.0  # much bigger than the old 1.4in-tall, 5in-wide pane
+    assert dpi >= 100
+
+
+def test_chart_sizes_mapping_is_distinct_and_monotonically_larger():
+    # Small < Medium < Large < X-Large in both width and height, so the dropdown drives a real,
+    # visible change in figure size (not a cosmetic tweak).
+    order = ["Small", "Medium", "Large", "X-Large"]
+    assert list(gui.CHART_SIZES) == order
+    widths = [gui.CHART_SIZES[k][0][0] for k in order]
+    heights = [gui.CHART_SIZES[k][0][1] for k in order]
+    assert widths == sorted(widths) and len(set(widths)) == len(widths)
+    assert heights == sorted(heights) and len(set(heights)) == len(heights)
+
+
+def test_on_chart_size_change_resizes_both_figures():
+    # Driving the handler must call set_size_inches/set_dpi on BOTH panes' figures to the selected
+    # size, then redraw — no real Tk widgets or display needed.
+    recorded = []
+
+    class FakeFig:
+        def set_dpi(self, dpi):
+            recorded.append(("dpi", dpi))
+
+        def set_size_inches(self, w, h, forward=False):
+            recorded.append(("size", w, h))
+
+    class FakeCanvas:
+        def draw(self):
+            recorded.append(("draw",))
+
+    f1, f2 = FakeFig(), FakeFig()
+    c1, c2 = FakeCanvas(), FakeCanvas()
+    fake_self = SimpleNamespace(
+        chart_size_var=SimpleNamespace(get=lambda: "X-Large"),
+        timeline_frame=None,  # nothing drawn yet -> just redraw empty canvases
+        _panes=lambda: ((f1, c1, None), (f2, c2, None)),
+    )
+    gui.UserGUI.on_chart_size_change(fake_self)
+    (w, h), dpi = gui.CHART_SIZES["X-Large"]
+    assert recorded.count(("size", w, h)) == 2
+    assert recorded.count(("dpi", dpi)) == 2
+    assert recorded.count(("draw",)) == 2
+
+
+def test_graph_rows_have_expanding_weight():
+    # The two canvas rows (graph_frame rows 1 and 3) and the right_panel graph row must carry weight
+    # so the graphs grow with the window. Construct the GUI headlessly (skip if no display).
+    try:
+        import tkinter as tk
+        root = tk.Tk()
+    except Exception as exc:  # noqa: BLE001 - no display available in CI
+        pytest.skip(f"no Tk display: {exc}")
+    try:
+        app = gui.UserGUI(root)
+        root.update_idletasks()
+        # The canvas widgets' parent is the graph_frame; check its row weights.
+        graph_frame = app.iforest_canvas.get_tk_widget().master
+        assert int(graph_frame.rowconfigure(1)["weight"]) >= 1
+        assert int(graph_frame.rowconfigure(3)["weight"]) >= 1
+        # The canvases fill their cell (sticky nsew).
+        info = app.iforest_canvas.get_tk_widget().grid_info()
+        assert "n" in info["sticky"] and "s" in info["sticky"]
+        # right_panel's graph row outweighs or matches the chat row (graphs dominate).
+        right_panel = graph_frame.master
+        graph_w = int(right_panel.rowconfigure(1)["weight"])
+        chat_w = int(right_panel.rowconfigure(2)["weight"])
+        assert graph_w >= chat_w and graph_w >= 1
+    finally:
+        root.destroy()
+
+
+def test_expand_pane_builds_figure_without_live_draw(monkeypatch):
+    # The pop-out/Expand handler must build a figure for the selected model via
+    # timeline.build_timeline_figure and NOT require a live display: we stub Toplevel and the canvas
+    # so no real window is created, and assert build_timeline_figure is invoked for the model.
+    import pandas as pd
+
+    idx = pd.date_range("2017-10-09 18:00:00", periods=4, freq="10s")
+    frame = pd.DataFrame({"lstmae_score": [1.0, 2.0, 3.0, 4.0], "label": [0, 0, 1, 1]}, index=idx)
+
+    built = {}
+
+    def fake_build(model, df, thr, mask, *, figure=None, full_attack_mask=None, **kw):
+        built["model"] = model
+        # Return a real figure so the handler's set_xlim/axes[0] works.
+        from matplotlib.figure import Figure
+        f = figure or Figure()
+        f.add_subplot(111).plot([0, 1], [0, 1])
+        return f
+
+    class FakeWidget:
+        def grid(self, **kw):
+            pass
+
+    class FakeCanvas:
+        def __init__(self, fig, master=None):
+            pass
+
+        def get_tk_widget(self):
+            return FakeWidget()
+
+        def draw(self):
+            built["drew"] = True
+
+    class FakeTop:
+        def __init__(self, parent):
+            pass
+
+        def title(self, *a):
+            pass
+
+        def geometry(self, *a):
+            pass
+
+        def columnconfigure(self, *a, **k):
+            pass
+
+        def rowconfigure(self, *a, **k):
+            pass
+
+    monkeypatch.setattr(gui.tk, "Toplevel", FakeTop)
+    monkeypatch.setattr(gui, "FigureCanvasTkAgg", FakeCanvas)
+    monkeypatch.setattr(gui.timeline, "build_timeline_figure", fake_build)
+
+    fake_self = SimpleNamespace(
+        timeline_frame=frame,
+        thresholds={"LSTM-Autoencoder": 2.5},
+        attack_mask=gui.timeline.attack_mask_from_labels(frame),
+        root=object(),
+        set_readonly_text=lambda *a: None,
+        top_text="TOP",
+    )
+    gui.UserGUI.expand_pane(fake_self, SimpleNamespace(get=lambda: "LSTM-Autoencoder"))
+    assert built["model"] == "LSTM-Autoencoder"
+    assert built.get("drew") is True
+
+
 def test_proactive_worker_handles_backend_down():
     scheduled = {}
     fake_self = SimpleNamespace(

@@ -237,7 +237,9 @@ def build_timeline_figure(
             label="score")
     ax.axhline(threshold, color="#d1491c", linewidth=1.0, linestyle="--", label="threshold")
     if playhead_x is not None:
-        ax.axvline(playhead_x, color="#2a2a2a", linewidth=1.0, label="playhead")
+        # Draw the playhead line but keep it OUT of the legend (label="_nolegend_"), so the legend
+        # stays: score, threshold, model alert, actual attack. The sweeping line itself is unchanged.
+        ax.axvline(playhead_x, color="#2a2a2a", linewidth=1.0, label="_nolegend_")
 
     ax.set_title(model_name, fontsize=9)
     ax.set_ylabel("score", fontsize=7)

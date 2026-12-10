@@ -208,11 +208,19 @@ def test_build_figure_with_playhead_draws_vline():
     frame = _four_model_fixture()
     mask = timeline.attack_mask_from_labels(frame)
     playhead = frame.index[3]
+    no_ph = timeline.build_timeline_figure(
+        "LSTM-Autoencoder", frame, threshold=13.0, attack_mask=mask)
     fig = timeline.build_timeline_figure(
         "LSTM-Autoencoder", frame, threshold=13.0, attack_mask=mask, playhead_x=playhead)
-    # A labelled playhead vertical line is present alongside score/threshold/attack lines.
     labels = [ln.get_label() for ln in fig.axes[0].lines]
-    assert "playhead" in labels and "score" in labels and "threshold" in labels
+    # The playhead still draws an extra vertical line (one more line than without it)...
+    assert len(fig.axes[0].lines) == len(no_ph.axes[0].lines) + 1
+    # ...but it is NOT in the legend; the legend keeps only score/threshold (+ amber/attack).
+    assert "playhead" not in labels
+    assert "score" in labels and "threshold" in labels
+    legend = fig.axes[0].get_legend()
+    legend_labels = {t.get_text() for t in legend.get_texts()} if legend else set()
+    assert "playhead" not in legend_labels
 
 
 def test_attack_mask_matches_labels():

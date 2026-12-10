@@ -64,6 +64,20 @@ DEFAULT_BOTTOM_MODEL = "LSTM-Autoencoder"
 CHAT_SIZES = {"Small": 8, "Medium": 10, "Large": 13}
 DEFAULT_CHAT_SIZE = "Medium"
 
+# Chart-size dropdown: label -> (figsize, dpi) for EACH of the two stacked timeline panes. The old
+# build hardcoded a tiny (5, 1.4) ~140px-tall figure that the user could never read; these options
+# are all far taller, and the grid rows now expand (see right_panel) so the canvas actually fills
+# its cell. "Large" is the out-of-the-box default so the graphs are big immediately. Changing the
+# dropdown calls Figure.set_size_inches + redraws both panes, preserving the shared x-axis and the
+# amber/red markers and any in-progress replay playhead.
+CHART_SIZES = {
+    "Small": ((7.0, 2.4), 100),
+    "Medium": ((9.0, 3.2), 100),
+    "Large": ((11.0, 4.2), 100),
+    "X-Large": ((13.0, 5.4), 110),
+}
+DEFAULT_CHART_SIZE = "Large"
+
 
 def parse_llm_bold_segments(text):
     """Split an LLM reply into (segment_text, is_bold) runs for rendering real bold in the chat pane.
@@ -184,7 +198,10 @@ class UserGUI:
     def __init__(self, root):
         self.root = root
         self.root.title("Anormalies Detection Tool")
-        self.root.geometry("1010x690")
+        # The two stacked timeline panes need real estate to be readable, so the window opens large.
+        # macOS does not honour Tk's state('zoomed'), so we use a big explicit geometry (resizable,
+        # so the operator can grow it further and the now-expanding graph rows absorb the space).
+        self.root.geometry("1400x980")
 
         self.root.columnconfigure(0, weight=1)
         self.root.columnconfigure(1, weight=1)
@@ -247,9 +264,12 @@ class UserGUI:
         right_panel = ttk.Frame(self.root, padding=10)
         right_panel.grid(row=0, column=1, sticky="nsew")
         right_panel.columnconfigure(0, weight=1)
-        right_panel.rowconfigure(0, weight=0)
-        right_panel.rowconfigure(1, weight=0)
-        right_panel.rowconfigure(2, weight=1)
+        right_panel.rowconfigure(0, weight=0)       # button bar: fixed height
+        # Bias vertical space toward the GRAPHS (weight 3) over the chat (weight 2) so the two
+        # stacked panes dominate the right column; the chat stays usable but smaller. The graph row
+        # was previously weight 0, which let the chat absorb all extra height and starved the graphs.
+        right_panel.rowconfigure(1, weight=3)       # graph area: gets the majority of the height
+        right_panel.rowconfigure(2, weight=2)       # chat area: smaller but still usable
 
         btn_frame = ttk.Frame(right_panel)
         btn_frame.grid(row=0, column=0, sticky="nsew", pady=(0,5))
@@ -274,19 +294,28 @@ class UserGUI:
         self.speed_box.grid(row=0, column=6, padx=1)
         self.speed_box.bind("<<ComboboxSelected>>", self.on_speed_change)
 
-        # Graphs
+        # Graphs. The two canvas rows (1 and 3) now carry weight so they GROW with the window; the
+        # title/control rows (0 and 2) stay fixed. The canvases grid with sticky="nsew" so they fill
+        # the expanded cell. graph_frame itself is sticky="nsew" within the (weighted) right_panel
+        # row so the whole graph area expands.
         graph_frame = ttk.Frame(right_panel)
         graph_frame.grid(row=1, column=0, columnspan=2, sticky="nsew")
         graph_frame.columnconfigure(0, weight=1)
         graph_frame.columnconfigure(1, weight=1)
-        graph_frame.rowconfigure(1, weight=0)
-        graph_frame.rowconfigure(3, weight=0)
+        graph_frame.rowconfigure(0, weight=0)   # top pane title/controls: fixed
+        graph_frame.rowconfigure(1, weight=1)   # top canvas: expands
+        graph_frame.rowconfigure(2, weight=0)   # bottom pane title/controls: fixed
+        graph_frame.rowconfigure(3, weight=1)   # bottom canvas: expands
+
+        # Default per-pane figure size from the chart-size dropdown (Large out of the box).
+        (chart_w, chart_h), chart_dpi = CHART_SIZES[DEFAULT_CHART_SIZE]
 
         # Each pane has its own detector dropdown; the pane title binds to the selected model so it
-        # is never mislabeled. Default pairing: Ridge on top, LSTM-AE on bottom.
+        # is never mislabeled. Default pairing: Ridge on top, LSTM-AE on bottom. Each row also holds
+        # a chart-size dropdown (top row) and per-pane Expand button (pops the pane out big).
         model_names = list(timeline.MODEL_COLUMNS)
         top_row = ttk.Frame(graph_frame)
-        top_row.grid(row=0, column=0, columnspan=2, pady=(0,5))
+        top_row.grid(row=0, column=0, columnspan=2, pady=(0,5), sticky="ew")
         self.top_model_var = tk.StringVar(value=DEFAULT_TOP_MODEL)
         self.top_title = ttk.Label(top_row, textvariable=self.top_model_var, font=("Sans", 12, "bold"))
         self.top_title.grid(row=0, column=0, padx=(0,8))
@@ -294,16 +323,31 @@ class UserGUI:
                                           values=model_names, width=16, state="readonly")
         self.top_model_box.grid(row=0, column=1)
         self.top_model_box.bind("<<ComboboxSelected>>", self.on_detector_change)
-        self.iforest_fig = Figure(figsize=(5, 1.4), dpi=100)
+        # Chart-size dropdown lives on the top control row; it scales BOTH panes' figure size.
+        ttk.Label(top_row, text="Chart").grid(row=0, column=2, sticky="e", padx=(12, 2))
+        self.chart_size_var = tk.StringVar(value=DEFAULT_CHART_SIZE)
+        self.chart_size_box = ttk.Combobox(top_row, textvariable=self.chart_size_var,
+                                           values=list(CHART_SIZES), width=8, state="readonly")
+        self.chart_size_box.grid(row=0, column=3)
+        self.chart_size_box.bind("<<ComboboxSelected>>", self.on_chart_size_change)
+        ttk.Button(top_row, text="Expand",
+                   command=lambda: self.expand_pane(self.top_model_var)).grid(
+            row=0, column=4, padx=(8, 0))
+
+        self.iforest_fig = Figure(figsize=(chart_w, chart_h), dpi=chart_dpi)
         self.iforest_canvas = FigureCanvasTkAgg(self.iforest_fig, master=graph_frame)
-        self.iforest_canvas.get_tk_widget().grid(row=1, column=0, columnspan=2, pady=(0,10))
+        self.iforest_canvas.get_tk_widget().grid(row=1, column=0, columnspan=2, pady=(0,10),
+                                                 sticky="nsew")
         # Click-to-select: map a click on this pane to the nearest alert/attack (see on_graph_click).
         self.iforest_canvas.mpl_connect(
             "button_press_event",
             lambda event: self.on_graph_click(event, self.top_model_var))
+        # Double-click the pane to pop it out big in its own resizable window (robust fallback).
+        self.iforest_canvas.get_tk_widget().bind(
+            "<Double-Button-1>", lambda event: self.expand_pane(self.top_model_var))
 
         bottom_row = ttk.Frame(graph_frame)
-        bottom_row.grid(row=2, column=0, columnspan=2, pady=(0,5))
+        bottom_row.grid(row=2, column=0, columnspan=2, pady=(0,5), sticky="ew")
         self.bottom_model_var = tk.StringVar(value=DEFAULT_BOTTOM_MODEL)
         self.bottom_title = ttk.Label(bottom_row, textvariable=self.bottom_model_var,
                                       font=("Sans", 12, "bold"))
@@ -312,12 +356,19 @@ class UserGUI:
                                              values=model_names, width=16, state="readonly")
         self.bottom_model_box.grid(row=0, column=1)
         self.bottom_model_box.bind("<<ComboboxSelected>>", self.on_detector_change)
-        self.lstmae_fig = Figure(figsize=(5, 1.4), dpi=100)
+        ttk.Button(bottom_row, text="Expand",
+                   command=lambda: self.expand_pane(self.bottom_model_var)).grid(
+            row=0, column=2, padx=(12, 0))
+
+        self.lstmae_fig = Figure(figsize=(chart_w, chart_h), dpi=chart_dpi)
         self.lstmae_canvas = FigureCanvasTkAgg(self.lstmae_fig, master=graph_frame)
-        self.lstmae_canvas.get_tk_widget().grid(row=3, column=0, columnspan=2, pady=(0,10))
+        self.lstmae_canvas.get_tk_widget().grid(row=3, column=0, columnspan=2, pady=(0,10),
+                                                sticky="nsew")
         self.lstmae_canvas.mpl_connect(
             "button_press_event",
             lambda event: self.on_graph_click(event, self.bottom_model_var))
+        self.lstmae_canvas.get_tk_widget().bind(
+            "<Double-Button-1>", lambda event: self.expand_pane(self.bottom_model_var))
 
         # Chatbot
         chat_frame = ttk.Frame(right_panel)
@@ -343,7 +394,9 @@ class UserGUI:
 
         chat_pt = CHAT_SIZES[DEFAULT_CHAT_SIZE]
         # wrap="word" so long LLM replies wrap within the pane instead of overflowing horizontally.
-        self.chat_history = tk.Text(chat_frame, height=20, state="disabled", bg="#bfbfbf",
+        # A modest requested height (the grid weight, not this number, governs the final size) keeps
+        # the chat from forcing the graphs small on first layout.
+        self.chat_history = tk.Text(chat_frame, height=8, state="disabled", bg="#bfbfbf",
                                     font=("Sans", chat_pt), wrap="word")
         self.chat_history.grid(row=1, column=0, columnspan=2, sticky="nsew")
         self.chat_history.tag_configure("user", foreground="#298032")
@@ -458,6 +511,56 @@ class UserGUI:
             self._draw_panes(playhead_x=ts, reveal_upto=max(idx, 0))
         else:
             self._draw_panes()
+
+    def on_chart_size_change(self, event=None):
+        # Scale BOTH timeline figures to the chosen chart size and redraw. The grid rows already
+        # expand, so a bigger figure both requests more space and fills the (growing) cell. The
+        # redraw preserves the shared x-axis and the amber/red markers; if a replay is mid-sweep the
+        # playhead position is kept so the resized panes stay at the same revealed point.
+        (chart_w, chart_h), chart_dpi = CHART_SIZES.get(
+            self.chart_size_var.get(), CHART_SIZES[DEFAULT_CHART_SIZE])
+        for fig, canvas, _ in self._panes():
+            fig.set_dpi(chart_dpi)
+            fig.set_size_inches(chart_w, chart_h, forward=True)
+        if self.timeline_frame is None:
+            # Nothing drawn yet: just redraw the (empty) canvases at the new size.
+            for _, canvas, _ in self._panes():
+                canvas.draw()
+            return
+        if self.replay_controller is not None and self.replay_mode == "animated":
+            idx = self.replay_controller.index
+            ts = self.timeline_frame.index[idx] if idx >= 0 else None
+            self._draw_panes(playhead_x=ts, reveal_upto=max(idx, 0))
+        else:
+            self._draw_panes()
+
+    def expand_pane(self, model_var):
+        # Pop a single pane out into a large, resizable matplotlib-in-Tk Toplevel window so the
+        # operator can always view a graph at full size regardless of the main layout. Reuses
+        # timeline.build_timeline_figure for the selected model (same amber bands + red dotted attack
+        # lines + threshold), on the shared x-axis. Needs the timeline loaded (Run Detector/Start).
+        if self.timeline_frame is None or self.thresholds is None:
+            self.set_readonly_text(
+                self.top_text, "Load the timelines first (Run Detector or Start) to expand a chart.")
+            return
+        model = model_var.get()
+        threshold = self.thresholds.get(model)
+        if threshold is None:
+            return
+        win = tk.Toplevel(self.root)
+        win.title(f"{model} — timeline")
+        win.geometry("1200x700")
+        win.columnconfigure(0, weight=1)
+        win.rowconfigure(0, weight=1)
+        fig = Figure(figsize=(12, 6.5), dpi=100)
+        timeline.build_timeline_figure(
+            model, self.timeline_frame, float(threshold), self.attack_mask,
+            figure=fig, full_attack_mask=self.attack_mask)
+        x_min, x_max = timeline.shared_time_range(self.timeline_frame)
+        fig.axes[0].set_xlim(x_min, x_max)
+        canvas = FigureCanvasTkAgg(fig, master=win)
+        canvas.get_tk_widget().grid(row=0, column=0, sticky="nsew")
+        canvas.draw()
 
     def on_speed_change(self, event=None):
         speed = SPEED_CHOICES.get(self.speed_var.get(), 1.0)

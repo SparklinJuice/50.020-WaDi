@@ -37,6 +37,18 @@ The button row drives the detector view and the replay:
   **Ridge** (top) + **LSTM-Autoencoder** (bottom). Selectable models: **Isolation Forest**,
   **LSTM-Autoencoder**, **Forecaster** (lstmfc), **Ridge** (sensorreg), and **Ensemble** (the
   OR-vote ensemble, see [Graph panes](#graph-panes--full-test-set-score-timelines)).
+- **Chart size** (dropdown: `Small` / `Medium` / `Large` / `X-Large`, default `Large`) — scales
+  **both** graph panes' figure size live. The options map to per-pane figure sizes of
+  `Small` 7.0×2.4in, `Medium` 9.0×3.2in, `Large` 11.0×4.2in (the default) and `X-Large` 13.0×5.4in
+  at 110 dpi (others 100 dpi). Changing it calls `Figure.set_size_inches` and redraws both panes,
+  preserving the shared x-axis, the amber/red markers and any in-progress replay playhead. The graph
+  rows **expand** with the window (the right column is weighted so the graphs get the majority of the
+  vertical space over the chat), so the panes are large out of the box and grow when you enlarge the
+  window. The app opens at **1400×980** and is resizable.
+- **Expand / pop-out a single pane** — each pane has an **Expand** button (and a **double-click** on
+  the pane itself) that opens that model's timeline in a large, resizable separate window
+  (1200×700), reusing the same amber-bands / red-dotted-attacks / threshold rendering on the shared
+  x-axis. This guarantees a full-size view of any graph regardless of the main layout.
 - **Chat Text size** (dropdown: `Small` / `Medium` / `Large`, default `Medium`) — changes the
   Chatbot history and input font size live.
 
@@ -71,7 +83,9 @@ detections prominent and ground truth a subtle reference:
   line is a model alert outside any labelled attack; a red dotted line with no amber band around it
   is an attack the model missed.
 
-A small legend on each pane labels amber (model alert) vs red dotted (actual attack). All panes use
+A small legend on each pane lists only **score**, **threshold**, **model alert** (amber) and
+**actual attack** (red dotted); the sweeping replay playhead line is still drawn but is deliberately
+left out of the legend. All panes use
 the **same x-axis range** so the curves line up directly — the data is held as one shared
 time-indexed frame (a DataFrame with a timestamp index, one score column per model, and the label
 column), which the replay reveals incrementally behind a sweeping playhead. **Clear** empties both
