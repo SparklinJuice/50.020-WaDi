@@ -64,19 +64,25 @@ DEFAULT_BOTTOM_MODEL = "LSTM-Autoencoder"
 CHAT_SIZES = {"Small": 8, "Medium": 10, "Large": 13}
 DEFAULT_CHAT_SIZE = "Medium"
 
-# Chart-size dropdown: label -> (figsize, dpi) for EACH of the two stacked timeline panes. The old
-# build hardcoded a tiny (5, 1.4) ~140px-tall figure that the user could never read; these options
-# are all far taller, and the grid rows now expand (see right_panel) so the canvas actually fills
-# its cell. "Large" is the out-of-the-box default so the graphs are big immediately. Changing the
-# dropdown calls Figure.set_size_inches + redraws both panes, preserving the shared x-axis and the
-# amber/red markers and any in-progress replay playhead.
+# Chart-size dropdown: label -> (figsize, dpi) for EACH of the two stacked timeline panes. The
+# figsize is DECOUPLED from the Tk layout: the canvases fill their weighted grid cells via
+# sticky="nsew" (see right_panel/graph_frame), so the final on-screen size is governed by the grid,
+# not by these inches. We keep the inches MODEST (and never push them back onto the Tk widget with
+# forward=True) so a big chart size can never force the graph rows past their weight share and
+# squeeze the chat pane off the window (BUG 1). The chart size still changes the figure's internal
+# scale (axes/font proportions and the rendered resolution via dpi) and is applied with a clean
+# fig.clear() + single rebuild + draw_idle() so nothing doubles (BUG 3). "Large" is the default.
 CHART_SIZES = {
-    "Small": ((7.0, 2.4), 100),
-    "Medium": ((9.0, 3.2), 100),
-    "Large": ((11.0, 4.2), 100),
-    "X-Large": ((13.0, 5.4), 110),
+    "Small": ((6.0, 2.0), 100),
+    "Medium": ((6.5, 2.4), 100),
+    "Large": ((7.0, 2.8), 100),
+    "X-Large": ((7.5, 3.2), 110),
 }
 DEFAULT_CHART_SIZE = "Large"
+# Minimum chat-history height in text rows. The chat pane must ALWAYS stay usable (history + input)
+# no matter how tall the graphs get, so the history Text keeps this many rows as a hard floor (its
+# row also gets a grid minsize), i.e. the chat can never be squeezed to a 1px sliver (BUG 1).
+CHAT_MIN_ROWS = 8
 
 
 def parse_llm_bold_segments(text):
@@ -370,12 +376,16 @@ class UserGUI:
         self.lstmae_canvas.get_tk_widget().bind(
             "<Double-Button-1>", lambda event: self.expand_pane(self.bottom_model_var))
 
-        # Chatbot
+        # Chatbot. The chat pane must stay visible and usable at EVERY chart size (BUG 1), so its
+        # right_panel row gets a minsize floor (roughly CHAT_MIN_ROWS of chat text + the header and
+        # input rows) and the history row inside the frame also gets a minsize. Combined with the
+        # decoupled, modest figure inches, the graphs can no longer push the chat off the window.
+        right_panel.rowconfigure(2, minsize=220)
         chat_frame = ttk.Frame(right_panel)
         chat_frame.grid(row=2, column=0, sticky="nsew")
         chat_frame.columnconfigure(0, weight=1)
         chat_frame.rowconfigure(0, weight=0)
-        chat_frame.rowconfigure(1, weight=1)
+        chat_frame.rowconfigure(1, weight=1, minsize=150)   # history: never collapses to a sliver
         chat_frame.rowconfigure(2, weight=0)
 
         chat_header = ttk.Frame(chat_frame)
@@ -394,9 +404,9 @@ class UserGUI:
 
         chat_pt = CHAT_SIZES[DEFAULT_CHAT_SIZE]
         # wrap="word" so long LLM replies wrap within the pane instead of overflowing horizontally.
-        # A modest requested height (the grid weight, not this number, governs the final size) keeps
-        # the chat from forcing the graphs small on first layout.
-        self.chat_history = tk.Text(chat_frame, height=8, state="disabled", bg="#bfbfbf",
+        # height=CHAT_MIN_ROWS is a hard floor so the history is always at least ~8 rows tall and can
+        # never be crushed to a sliver by the graphs (BUG 1); the grid weight/minsize let it grow.
+        self.chat_history = tk.Text(chat_frame, height=CHAT_MIN_ROWS, state="disabled", bg="#bfbfbf",
                                     font=("Sans", chat_pt), wrap="word")
         self.chat_history.grid(row=1, column=0, columnspan=2, sticky="nsew")
         self.chat_history.tag_configure("user", foreground="#298032")
@@ -484,6 +494,8 @@ class UserGUI:
         for fig, canvas, model_var in self._panes():
             model = model_var.get()
             threshold = float(self.thresholds[model])
+            # Clean rebuild: drop ALL prior axes first so a redraw/resize can never stack a second
+            # axes on top of the old one (BUG 3), then build exactly one axes for this pane.
             fig.clear()
             # Red dotted actual-attack lines use the FULL ground-truth mask (reference overlay); the
             # amber model-alert bands reveal only up to the playhead (from `view`'s scores).
@@ -491,7 +503,10 @@ class UserGUI:
                 model, view, threshold, mask, figure=fig, playhead_x=playhead_x,
                 full_attack_mask=self.attack_mask)
             fig.axes[0].set_xlim(x_min, x_max)
-            canvas.draw()
+            # Update the SAME canvas in place (never recreate it, so the click binding persists);
+            # draw_idle coalesces redraws and avoids the stale double-blit the old forward=True path
+            # caused on resize.
+            canvas.draw_idle()
 
     def _report_timeline_missing(self):
         self.set_readonly_text(
@@ -513,19 +528,33 @@ class UserGUI:
             self._draw_panes()
 
     def on_chart_size_change(self, event=None):
-        # Scale BOTH timeline figures to the chosen chart size and redraw. The grid rows already
-        # expand, so a bigger figure both requests more space and fills the (growing) cell. The
-        # redraw preserves the shared x-axis and the amber/red markers; if a replay is mid-sweep the
-        # playhead position is kept so the resized panes stay at the same revealed point.
+        # Scale BOTH timeline figures' internal size to the chosen chart size and cleanly redraw.
+        #
+        # BUG 3 fix: the resize is DETERMINISTIC. We set the figure dpi/inches and then rebuild each
+        # pane through the single clear()+rebuild path (_draw_panes), which does fig.clear() before
+        # adding exactly one axes, so no axes/canvas pile up (the old code used set_size_inches(...,
+        # forward=True), which pushed the new pixel size onto the Tk widget and triggered a resize
+        # redraw of the STALE axes before _draw_panes ran — leaving the previous plot blitted under
+        # the new one, i.e. the "doubled" graphs). We never create a new canvas and never call
+        # forward=True; the same FigureCanvasTkAgg is updated in place via draw_idle().
+        #
+        # BUG 1 fix: the inches are modest and NOT forwarded to the Tk widget, so a bigger chart size
+        # changes only the figure's internal scale/resolution, never the Tk cell size — the chat pane
+        # keeps its minsize and stays visible at every chart size.
+        #
+        # BUG 2: because the same canvas is kept (never replaced) and the axes are rebuilt cleanly on
+        # the SAME x-range, the persistent button_press_event binding keeps mapping clicks correctly
+        # after a resize.
         (chart_w, chart_h), chart_dpi = CHART_SIZES.get(
             self.chart_size_var.get(), CHART_SIZES[DEFAULT_CHART_SIZE])
-        for fig, canvas, _ in self._panes():
+        for fig, _canvas, _ in self._panes():
             fig.set_dpi(chart_dpi)
-            fig.set_size_inches(chart_w, chart_h, forward=True)
+            fig.set_size_inches(chart_w, chart_h, forward=False)
         if self.timeline_frame is None:
-            # Nothing drawn yet: just redraw the (empty) canvases at the new size.
-            for _, canvas, _ in self._panes():
-                canvas.draw()
+            # Nothing drawn yet: clear and redraw the (empty) canvases at the new size.
+            for fig, canvas, _ in self._panes():
+                fig.clear()
+                canvas.draw_idle()
             return
         if self.replay_controller is not None and self.replay_mode == "animated":
             idx = self.replay_controller.index
@@ -859,7 +888,7 @@ class UserGUI:
             (self.lstmae_fig, self.lstmae_canvas),
         ):
             fig.clear()
-            canvas.draw()
+            canvas.draw_idle()
 
     def set_readonly_text(self, text_widget, content):
         text_widget.config(state="normal")

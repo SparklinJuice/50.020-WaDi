@@ -365,12 +365,14 @@ def test_route_graph_click_none_reports_quiet():
     assert "No alert/attack near here" in status["text"]
 
 
-def test_chart_sizes_default_is_large_and_much_bigger_than_old():
-    # The default chart size must be clearly larger than the old hardcoded (5, 1.4) figure: the old
-    # height was 1.4in; every option here is far taller, and the default (Large) is large.
+def test_chart_sizes_default_is_large_and_bigger_than_old():
+    # The figure inches are intentionally DECOUPLED from the Tk layout (the canvas fills its
+    # weighted grid cell), so the on-screen graph is governed by the grid, not these inches. The
+    # inches are kept modest so a big chart size can never force the chat pane off the window
+    # (BUG 1). The default is still Large and every option is taller than the old (5, 1.4) pane.
     assert gui.DEFAULT_CHART_SIZE == "Large"
     (w, h), dpi = gui.CHART_SIZES[gui.DEFAULT_CHART_SIZE]
-    assert h >= 4.0 and w >= 10.0  # much bigger than the old 1.4in-tall, 5in-wide pane
+    assert h > 1.4 and w >= 5.0  # taller than the old 1.4in-tall pane, but modest (not layout-driving)
     assert dpi >= 100
 
 
@@ -387,7 +389,9 @@ def test_chart_sizes_mapping_is_distinct_and_monotonically_larger():
 
 def test_on_chart_size_change_resizes_both_figures():
     # Driving the handler must call set_size_inches/set_dpi on BOTH panes' figures to the selected
-    # size, then redraw — no real Tk widgets or display needed.
+    # size, clear each figure, then redraw via draw_idle — no real Tk widgets or display needed. The
+    # resize must NOT forward the new pixel size onto the Tk widget (BUG 1/3): set_size_inches is
+    # called with forward=False.
     recorded = []
 
     class FakeFig:
@@ -395,24 +399,30 @@ def test_on_chart_size_change_resizes_both_figures():
             recorded.append(("dpi", dpi))
 
         def set_size_inches(self, w, h, forward=False):
-            recorded.append(("size", w, h))
+            recorded.append(("size", w, h, forward))
+
+        def clear(self):
+            recorded.append(("clear",))
 
     class FakeCanvas:
-        def draw(self):
+        def draw_idle(self):
             recorded.append(("draw",))
 
     f1, f2 = FakeFig(), FakeFig()
     c1, c2 = FakeCanvas(), FakeCanvas()
     fake_self = SimpleNamespace(
         chart_size_var=SimpleNamespace(get=lambda: "X-Large"),
-        timeline_frame=None,  # nothing drawn yet -> just redraw empty canvases
+        timeline_frame=None,  # nothing drawn yet -> just clear + redraw empty canvases
         _panes=lambda: ((f1, c1, None), (f2, c2, None)),
     )
     gui.UserGUI.on_chart_size_change(fake_self)
     (w, h), dpi = gui.CHART_SIZES["X-Large"]
-    assert recorded.count(("size", w, h)) == 2
+    assert recorded.count(("size", w, h, False)) == 2
     assert recorded.count(("dpi", dpi)) == 2
+    assert recorded.count(("clear",)) == 2
     assert recorded.count(("draw",)) == 2
+    # The resize must never forward inches onto the Tk widget (forward is the last tuple element).
+    assert all(entry[-1] is False for entry in recorded if entry[0] == "size")
 
 
 def test_graph_rows_have_expanding_weight():
@@ -506,6 +516,115 @@ def test_expand_pane_builds_figure_without_live_draw(monkeypatch):
     gui.UserGUI.expand_pane(fake_self, SimpleNamespace(get=lambda: "LSTM-Autoencoder"))
     assert built["model"] == "LSTM-Autoencoder"
     assert built.get("drew") is True
+
+
+def _resize_fixture_self():
+    # Build a stub UserGUI with two REAL matplotlib figures/canvases and a small aligned frame so
+    # the real _draw_panes / on_chart_size_change code paths run headlessly (Agg), no Tk loop.
+    import pandas as pd
+    from matplotlib.figure import Figure
+
+    idx = pd.date_range("2017-10-09 18:00:00", periods=20, freq="10s")
+    frame = pd.DataFrame(
+        {"sensorreg_score": [0.1] * 10 + [0.9] * 10,
+         "lstmae_score": [0.1] * 10 + [0.9] * 10,
+         "label": [0] * 10 + [1] * 10},
+        index=idx,
+    )
+
+    class FakeCanvas:
+        def __init__(self, fig):
+            self.fig = fig
+
+        def draw_idle(self):
+            pass
+
+        def draw(self):
+            pass
+
+    f1, f2 = Figure(figsize=(7.0, 2.8)), Figure(figsize=(7.0, 2.8))
+    c1, c2 = FakeCanvas(f1), FakeCanvas(f2)
+    top_var = SimpleNamespace(get=lambda: "Ridge")
+    bot_var = SimpleNamespace(get=lambda: "LSTM-Autoencoder")
+    fake_self = SimpleNamespace(
+        timeline_frame=frame,
+        thresholds={"Ridge": 0.5, "LSTM-Autoencoder": 0.5},
+        attack_mask=gui.timeline.attack_mask_from_labels(frame),
+        iforest_fig=f1, iforest_canvas=c1,
+        lstmae_fig=f2, lstmae_canvas=c2,
+        top_model_var=top_var, bottom_model_var=bot_var,
+        replay_controller=None, replay_mode=None,
+        chart_size_var=SimpleNamespace(get=lambda: "Small"),
+    )
+    fake_self._panes = lambda: (
+        (f1, c1, top_var), (f2, c2, bot_var))
+    fake_self._draw_panes = lambda *a, **k: gui.UserGUI._draw_panes(fake_self, *a, **k)
+    return fake_self, f1, f2
+
+
+def test_resize_produces_exactly_one_axes_per_pane():
+    # BUG 3: a chart-size change must leave exactly ONE axes per figure (a clean clear()+rebuild),
+    # never stacking a second axes/canvas (the "doubled plots" glitch).
+    fake_self, f1, f2 = _resize_fixture_self()
+    fake_self._draw_panes()
+    assert len(f1.axes) == 1 and len(f2.axes) == 1
+    # Resize several times; still exactly one axes each (no pile-up across repeated resizes).
+    for size in ("Small", "X-Large", "Medium", "X-Large", "Small"):
+        fake_self.chart_size_var = SimpleNamespace(get=lambda s=size: s)
+        gui.UserGUI.on_chart_size_change(fake_self)
+        assert len(f1.axes) == 1, f"top pane doubled at {size}: {len(f1.axes)} axes"
+        assert len(f2.axes) == 1, f"bottom pane doubled at {size}: {len(f2.axes)} axes"
+
+
+def test_classify_click_maps_correctly_after_figure_size_change():
+    # BUG 2: changing the figure inches must not move the data x-range, so a click x that resolves to
+    # a given alert before the resize still resolves to the SAME alert after it. classify_click is
+    # pure (works on the frame, not the figure), so we assert it is stable across a set_size_inches.
+    import pandas as pd
+
+    idx = pd.date_range("2017-10-09 18:00:00", periods=20, freq="10s")
+    frame = pd.DataFrame(
+        {"sensorreg_score": [0.1] * 10 + [0.9] * 10, "label": [0] * 10 + [1] * 10},
+        index=idx,
+    )
+    click_ts = idx[10]  # the first window that crosses the 0.5 threshold (rising edge)
+    before = gui.timeline.classify_click(frame, "Ridge", 0.5, click_ts)
+    assert before["kind"] == "alert"
+
+    # Simulate the resize's effect on the figures (inches/dpi change) via the real handler, then
+    # re-classify the SAME click timestamp: the data x-range is unchanged, so the result matches.
+    fake_self, _f1, _f2 = _resize_fixture_self()
+    fake_self._draw_panes()
+    fake_self.chart_size_var = SimpleNamespace(get=lambda: "X-Large")
+    gui.UserGUI.on_chart_size_change(fake_self)
+    after = gui.timeline.classify_click(frame, "Ridge", 0.5, click_ts)
+    assert after["kind"] == "alert"
+    assert after["crossing"]["timestamp"] == before["crossing"]["timestamp"]
+    assert after["alert_index"] == before["alert_index"]
+
+
+def test_chat_pane_cannot_be_sized_to_zero():
+    # BUG 1: the chat history must keep a non-trivial minimum height so the graphs can never crush
+    # the chat pane to a sliver. Construct the GUI headlessly (skip if no display) and assert the
+    # chat Text keeps at least CHAT_MIN_ROWS rows and its frame row carries a minsize.
+    assert gui.CHAT_MIN_ROWS >= 8
+    try:
+        import tkinter as tk
+        root = tk.Tk()
+    except Exception as exc:  # noqa: BLE001 - no display available in CI
+        pytest.skip(f"no Tk display: {exc}")
+    try:
+        app = gui.UserGUI(root)
+        root.update_idletasks()
+        assert int(app.chat_history.cget("height")) >= 8
+        chat_frame = app.chat_history.master
+        # The history row inside the chat frame has a minsize floor so it never collapses.
+        assert int(chat_frame.rowconfigure(1)["minsize"]) >= 1
+        # The right_panel chat row also has a minsize floor.
+        right_panel = chat_frame.master
+        assert int(right_panel.rowconfigure(2)["minsize"]) >= 1
+    finally:
+        root.destroy()
 
 
 def test_proactive_worker_handles_backend_down():

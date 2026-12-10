@@ -37,20 +37,28 @@ The button row drives the detector view and the replay:
   **Ridge** (top) + **LSTM-Autoencoder** (bottom). Selectable models: **Isolation Forest**,
   **LSTM-Autoencoder**, **Forecaster** (lstmfc), **Ridge** (sensorreg), and **Ensemble** (the
   OR-vote ensemble, see [Graph panes](#graph-panes--full-test-set-score-timelines)).
-- **Chart size** (dropdown: `Small` / `Medium` / `Large` / `X-Large`, default `Large`) — scales
-  **both** graph panes' figure size live. The options map to per-pane figure sizes of
-  `Small` 7.0×2.4in, `Medium` 9.0×3.2in, `Large` 11.0×4.2in (the default) and `X-Large` 13.0×5.4in
-  at 110 dpi (others 100 dpi). Changing it calls `Figure.set_size_inches` and redraws both panes,
-  preserving the shared x-axis, the amber/red markers and any in-progress replay playhead. The graph
-  rows **expand** with the window (the right column is weighted so the graphs get the majority of the
-  vertical space over the chat), so the panes are large out of the box and grow when you enlarge the
-  window. The app opens at **1400×980** and is resizable.
+- **Chart size** (dropdown: `Small` / `Medium` / `Large` / `X-Large`, default `Large`) — changes
+  **both** graph panes' internal figure scale/resolution live. The figure **inches are decoupled
+  from the Tk layout**: each canvas fills its weighted grid cell (`sticky="nsew"`), so the on-screen
+  graph size is governed by the window/grid, not by the figure inches. The inches are kept **modest**
+  and are **not** forwarded to the Tk widget (`set_size_inches(..., forward=False)`), so a bigger
+  chart size can never force the graph rows past their weight share and squeeze the **chat pane** off
+  the window. Changing the dropdown does a clean `fig.clear()` + single rebuild + `draw_idle()` on
+  the **same** canvas (never a new canvas, never a stacked axes), preserving the shared x-axis, the
+  amber/red markers and any in-progress replay playhead — so resizing never doubles or glitches the
+  plots. The graph rows **expand** with the window (the right column is weighted so the graphs get
+  the majority of the vertical space over the chat), so the panes are large out of the box and grow
+  when you enlarge the window. The app opens at **1400×980** and is resizable.
 - **Expand / pop-out a single pane** — each pane has an **Expand** button (and a **double-click** on
   the pane itself) that opens that model's timeline in a large, resizable separate window
   (1200×700), reusing the same amber-bands / red-dotted-attacks / threshold rendering on the shared
   x-axis. This guarantees a full-size view of any graph regardless of the main layout.
 - **Chat Text size** (dropdown: `Small` / `Medium` / `Large`, default `Medium`) — changes the
   Chatbot history and input font size live.
+
+The **Chatbot pane stays visible and usable at every chart size.** Its history Text keeps a hard
+floor of **8 rows** and its grid row carries a `minsize`, so the graphs can never crush the chat to
+a sliver regardless of the chosen chart size (including `X-Large`).
 
 ## Graph panes — full-test-set score timelines
 
