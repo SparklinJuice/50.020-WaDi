@@ -15,6 +15,9 @@ if str(LSTMAE) not in sys.path:
 load_dotenv(ROOT / ".env")
 
 EXPERIMENT = os.getenv("DEMO_EXPERIMENT", "lstm_ae_unsupervised_v3")
+# The default (no DEMO_SEED) loads the in-place headline checkpoint, which is a consistent
+# checkpoint/threshold pair since the seed-42 retrain. DEMO_SEED stays as an optional lever to point
+# the demo at an alternate artifacts/<exp>_seed<N>/ run; it is not needed for the headline demo.
 DEMO_SEED = int(os.getenv("DEMO_SEED")) if os.getenv("DEMO_SEED") else None
 DEVICE = os.getenv("DEMO_DEVICE", "cpu")
 DB_PATH = Path(os.getenv("DEMO_DB", str(LSTMAE / "demo" / "demo.sqlite")))

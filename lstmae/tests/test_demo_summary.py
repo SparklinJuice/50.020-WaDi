@@ -50,10 +50,10 @@ def test_sensorreg_episodes_match_real_artifact(built):
 def test_lstmae_episodes_match_and_caveat_present(built):
     ev = _eval("lstmae/artifacts/lstm_ae_unsupervised_v3/evaluation.json")
     rec = next(m for m in built["models"] if m["experiment"] == "lstm_ae_unsupervised_v3")
-    assert rec["episodes"]["detected"] == ev["episodes"]["detected"] == 7
-    # LSTM-AE is honestly labelled 99th-percentile / single-seed.
-    assert rec["threshold"] == "99th percentile"
-    assert "caveat" in rec and "single-seed" in rec["caveat"]
+    assert rec["episodes"]["detected"] == ev["episodes"]["detected"] == 9
+    # LSTM-AE is now at the shared 95th percentile; the honest note is that it is a single seed-42 run.
+    assert rec["threshold"] == "95th percentile"
+    assert "caveat" in rec and "seed-42" in rec["caveat"]
 
 
 def test_all_strong_models_included(built):

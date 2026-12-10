@@ -116,6 +116,8 @@ def main(argv: list[str] | None = None) -> dict:
     parser.add_argument("--max-epochs", type=int, default=None)
     parser.add_argument("--batch-size", type=int, default=None)
     parser.add_argument("--seed", type=int, default=None)
+    parser.add_argument("--threshold-param", type=float, default=None,
+                        help="override the freeze percentile/param (default: the config value)")
     args = parser.parse_args(argv)
 
     root = args.root.resolve()
@@ -128,7 +130,12 @@ def main(argv: list[str] | None = None) -> dict:
     cfg = dict(DEFAULTS)
     cfg["max_epochs"] = experiment.max_epochs
     cfg.update(experiment.config_overrides())  # v3: STEPs 0, 2, 3, 5 (empty for v1/v2)
-    for key, value in (("max_epochs", args.max_epochs), ("batch_size", args.batch_size), ("seed", args.seed)):
+    for key, value in (
+        ("max_epochs", args.max_epochs),
+        ("batch_size", args.batch_size),
+        ("seed", args.seed),
+        ("threshold_param", args.threshold_param),
+    ):
         if value is not None:
             cfg[key] = value
     set_seeds(cfg["seed"])

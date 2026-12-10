@@ -13,7 +13,7 @@
       152.816865,
       208.982642
     ],
-    "normal_error_p99": 1.919053,
+    "normal_error_p99": 2.028096,
     "state_codes": null
   },
   {
@@ -30,7 +30,7 @@
       0.507888,
       0.769457
     ],
-    "normal_error_p99": 1.958671,
+    "normal_error_p99": 2.239007,
     "state_codes": null
   },
   {
@@ -47,7 +47,7 @@
       11.428683,
       11.894
     ],
-    "normal_error_p99": 4.897054,
+    "normal_error_p99": 4.338024,
     "state_codes": null
   },
   {
@@ -64,7 +64,7 @@
       463.88423,
       524.19831
     ],
-    "normal_error_p99": 12.1741,
+    "normal_error_p99": 8.399069,
     "state_codes": null
   },
   {
@@ -81,7 +81,7 @@
       0.215211,
       0.401919
     ],
-    "normal_error_p99": 2.142943,
+    "normal_error_p99": 1.030579,
     "state_codes": null
   },
   {
@@ -98,7 +98,7 @@
       0.001014,
       1.97114
     ],
-    "normal_error_p99": 1.124014,
+    "normal_error_p99": 0.63897,
     "state_codes": null
   },
   {
@@ -115,7 +115,7 @@
       40.392428,
       70.113364
     ],
-    "normal_error_p99": 0.427725,
+    "normal_error_p99": 0.817675,
     "state_codes": null
   },
   {
@@ -133,7 +133,7 @@
       "CLOSED",
       "OPEN"
     ],
-    "normal_error_p99": 1.201635,
+    "normal_error_p99": 0.80816,
     "state_codes": {
       "0": "MOVING",
       "1": "CLOSED",
@@ -155,7 +155,7 @@
       "CLOSED",
       "OPEN"
     ],
-    "normal_error_p99": 1.423678,
+    "normal_error_p99": 3.403804,
     "state_codes": {
       "0": "MOVING",
       "1": "CLOSED",
@@ -176,7 +176,7 @@
       "OFF",
       "ON"
     ],
-    "normal_error_p99": 0.273066,
+    "normal_error_p99": 0.190891,
     "state_codes": {
       "1": "OFF",
       "2": "ON"
@@ -196,7 +196,7 @@
       "OFF",
       "ON"
     ],
-    "normal_error_p99": 0.273303,
+    "normal_error_p99": 0.190477,
     "state_codes": {
       "1": "OFF",
       "2": "ON"
@@ -216,7 +216,7 @@
       "OFF",
       "ON"
     ],
-    "normal_error_p99": 0.093137,
+    "normal_error_p99": 0.130423,
     "state_codes": {
       "1": "OFF",
       "2": "ON"
@@ -236,7 +236,7 @@
       2062.910682,
       2619.328883
     ],
-    "normal_error_p99": 0.662327,
+    "normal_error_p99": 0.672681,
     "state_codes": null
   },
   {
@@ -253,7 +253,7 @@
       11.592287,
       100.0
     ],
-    "normal_error_p99": 2.469047,
+    "normal_error_p99": 0.972582,
     "state_codes": null
   },
   {
@@ -270,7 +270,7 @@
       0.017249,
       0.5002
     ],
-    "normal_error_p99": 1.897883,
+    "normal_error_p99": 1.608943,
     "state_codes": null
   },
   {
@@ -287,7 +287,7 @@
       11.684424,
       100.0
     ],
-    "normal_error_p99": 3.322287,
+    "normal_error_p99": 2.41079,
     "state_codes": null
   },
   {
@@ -304,7 +304,7 @@
       0.017249,
       0.490384
     ],
-    "normal_error_p99": 1.352551,
+    "normal_error_p99": 1.230152,
     "state_codes": null
   },
   {
@@ -321,7 +321,7 @@
       9.070801,
       100.0
     ],
-    "normal_error_p99": 0.898581,
+    "normal_error_p99": 0.869737,
     "state_codes": null
   },
   {
@@ -338,7 +338,7 @@
       0.017249,
       0.511012
     ],
-    "normal_error_p99": 0.645177,
+    "normal_error_p99": 0.561123,
     "state_codes": null
   },
   {
@@ -355,7 +355,7 @@
       9.98341,
       99.999999
     ],
-    "normal_error_p99": 3.367494,
+    "normal_error_p99": 3.566713,
     "state_codes": null
   },
   {
@@ -372,7 +372,7 @@
       0.017249,
       0.508528
     ],
-    "normal_error_p99": 5.1881,
+    "normal_error_p99": 3.791487,
     "state_codes": null
   },
   {
@@ -389,7 +389,7 @@
       7.767318,
       99.999999
     ],
-    "normal_error_p99": 1.267456,
+    "normal_error_p99": 0.941191,
     "state_codes": null
   },
   {
@@ -406,7 +406,7 @@
       0.017249,
       0.498785
     ],
-    "normal_error_p99": 1.521665,
+    "normal_error_p99": 1.917625,
     "state_codes": null
   },
   {
@@ -423,7 +423,7 @@
       8.773483,
       99.999999
     ],
-    "normal_error_p99": 3.511552,
+    "normal_error_p99": 0.83832,
     "state_codes": null
   },
   {
@@ -440,7 +440,7 @@
       0.017249,
       0.467552
     ],
-    "normal_error_p99": 2.750266,
+    "normal_error_p99": 1.980348,
     "state_codes": null
   },
   {
@@ -457,7 +457,7 @@
       0.0,
       2.281996
     ],
-    "normal_error_p99": 0.428239,
+    "normal_error_p99": 0.634153,
     "state_codes": null
   },
   {
@@ -474,7 +474,7 @@
       0.0,
       0.80997
     ],
-    "normal_error_p99": 0.592603,
+    "normal_error_p99": 0.447861,
     "state_codes": null
   },
   {
@@ -491,7 +491,7 @@
       0.0,
       2.010638
     ],
-    "normal_error_p99": 0.731229,
+    "normal_error_p99": 0.546856,
     "state_codes": null
   },
   {
@@ -508,7 +508,7 @@
       0.017249,
       0.498856
     ],
-    "normal_error_p99": 1.898199,
+    "normal_error_p99": 1.613883,
     "state_codes": null
   },
   {
@@ -525,7 +525,7 @@
       0.017249,
       0.490364
     ],
-    "normal_error_p99": 1.353882,
+    "normal_error_p99": 1.22802,
     "state_codes": null
   },
   {
@@ -542,7 +542,7 @@
       0.017249,
       0.509884
     ],
-    "normal_error_p99": 0.655544,
+    "normal_error_p99": 0.561401,
     "state_codes": null
   },
   {
@@ -559,7 +559,7 @@
       0.017249,
       0.508703
     ],
-    "normal_error_p99": 5.162097,
+    "normal_error_p99": 3.778943,
     "state_codes": null
   },
   {
@@ -576,7 +576,7 @@
       0.017249,
       0.499272
     ],
-    "normal_error_p99": 1.523599,
+    "normal_error_p99": 1.922842,
     "state_codes": null
   },
   {
@@ -593,7 +593,7 @@
       0.017249,
       0.467118
     ],
-    "normal_error_p99": 2.735491,
+    "normal_error_p99": 1.981615,
     "state_codes": null
   },
   {
@@ -610,7 +610,7 @@
       "NORMAL",
       "ALARM"
     ],
-    "normal_error_p99": 0.248242,
+    "normal_error_p99": 0.147684,
     "state_codes": {
       "0": "NORMAL",
       "1": "ALARM"
@@ -630,7 +630,7 @@
       "NORMAL",
       "ALARM"
     ],
-    "normal_error_p99": 0.149955,
+    "normal_error_p99": 0.150902,
     "state_codes": {
       "0": "NORMAL",
       "1": "ALARM"
@@ -650,7 +650,7 @@
       "NORMAL",
       "ALARM"
     ],
-    "normal_error_p99": 0.144245,
+    "normal_error_p99": 0.149775,
     "state_codes": {
       "0": "NORMAL",
       "1": "ALARM"
@@ -670,7 +670,7 @@
       "NORMAL",
       "ALARM"
     ],
-    "normal_error_p99": 0.050006,
+    "normal_error_p99": 0.102509,
     "state_codes": {
       "0": "NORMAL",
       "1": "ALARM"
@@ -690,7 +690,7 @@
       "NORMAL",
       "ALARM"
     ],
-    "normal_error_p99": 0.105929,
+    "normal_error_p99": 0.126906,
     "state_codes": {
       "0": "NORMAL",
       "1": "ALARM"
@@ -710,7 +710,7 @@
       "NORMAL",
       "ALARM"
     ],
-    "normal_error_p99": 4.5e-05,
+    "normal_error_p99": 3.9e-05,
     "state_codes": {
       "0": "NORMAL",
       "1": "ALARM"
@@ -730,7 +730,7 @@
       "NORMAL",
       "ALARM"
     ],
-    "normal_error_p99": 0.464733,
+    "normal_error_p99": 0.149941,
     "state_codes": {
       "0": "NORMAL",
       "1": "ALARM"
@@ -750,7 +750,7 @@
       "NORMAL",
       "ALARM"
     ],
-    "normal_error_p99": 0.180142,
+    "normal_error_p99": 0.176249,
     "state_codes": {
       "0": "NORMAL",
       "1": "ALARM"
@@ -770,7 +770,7 @@
       "NORMAL",
       "ALARM"
     ],
-    "normal_error_p99": 0.199982,
+    "normal_error_p99": 0.199862,
     "state_codes": {
       "0": "NORMAL",
       "1": "ALARM"
@@ -790,7 +790,7 @@
       "NORMAL",
       "ALARM"
     ],
-    "normal_error_p99": 0.040993,
+    "normal_error_p99": 0.072226,
     "state_codes": {
       "0": "NORMAL",
       "1": "ALARM"
@@ -810,7 +810,7 @@
       "NORMAL",
       "ALARM"
     ],
-    "normal_error_p99": 0.313885,
+    "normal_error_p99": 0.397144,
     "state_codes": {
       "0": "NORMAL",
       "1": "ALARM"
@@ -830,7 +830,7 @@
       "NORMAL",
       "ALARM"
     ],
-    "normal_error_p99": 0.055221,
+    "normal_error_p99": 0.031646,
     "state_codes": {
       "0": "NORMAL",
       "1": "ALARM"
@@ -850,7 +850,7 @@
       68.687115,
       71.249372
     ],
-    "normal_error_p99": 4.07107,
+    "normal_error_p99": 1.810395,
     "state_codes": null
   },
   {
@@ -867,7 +867,7 @@
       68.849255,
       81.671542
     ],
-    "normal_error_p99": 0.314291,
+    "normal_error_p99": 0.280579,
     "state_codes": null
   },
   {
@@ -884,7 +884,7 @@
       -0.0,
       85.885251
     ],
-    "normal_error_p99": 2.145249,
+    "normal_error_p99": 2.08792,
     "state_codes": null
   },
   {
@@ -901,7 +901,7 @@
       -0.0,
       91.667798
     ],
-    "normal_error_p99": 2.176967,
+    "normal_error_p99": 3.89846,
     "state_codes": null
   },
   {
@@ -918,7 +918,7 @@
       0.0,
       100.000004
     ],
-    "normal_error_p99": 5.528583,
+    "normal_error_p99": 5.27935,
     "state_codes": null
   },
   {
@@ -935,7 +935,7 @@
       0.0,
       79.277562
     ],
-    "normal_error_p99": 3.685517,
+    "normal_error_p99": 3.829681,
     "state_codes": null
   },
   {
@@ -952,7 +952,7 @@
       -0.0,
       80.615918
     ],
-    "normal_error_p99": 3.751646,
+    "normal_error_p99": 2.425687,
     "state_codes": null
   },
   {
@@ -969,7 +969,7 @@
       -1e-06,
       100.000002
     ],
-    "normal_error_p99": 2.625089,
+    "normal_error_p99": 3.014133,
     "state_codes": null
   },
   {
@@ -987,7 +987,7 @@
       "CLOSED",
       "OPEN"
     ],
-    "normal_error_p99": 0.490134,
+    "normal_error_p99": 0.692726,
     "state_codes": {
       "0": "MOVING",
       "1": "CLOSED",
@@ -1009,7 +1009,7 @@
       "CLOSED",
       "OPEN"
     ],
-    "normal_error_p99": 0.821284,
+    "normal_error_p99": 1.083025,
     "state_codes": {
       "0": "MOVING",
       "1": "CLOSED",
@@ -1031,7 +1031,7 @@
       "CLOSED",
       "OPEN"
     ],
-    "normal_error_p99": 2.257615,
+    "normal_error_p99": 1.101359,
     "state_codes": {
       "0": "MOVING",
       "1": "CLOSED",
@@ -1053,7 +1053,7 @@
       "CLOSED",
       "OPEN"
     ],
-    "normal_error_p99": 3.92977,
+    "normal_error_p99": 3.242152,
     "state_codes": {
       "0": "MOVING",
       "1": "CLOSED",
@@ -1075,7 +1075,7 @@
       "CLOSED",
       "OPEN"
     ],
-    "normal_error_p99": 1.038917,
+    "normal_error_p99": 0.840017,
     "state_codes": {
       "0": "MOVING",
       "1": "CLOSED",
@@ -1096,7 +1096,7 @@
       "CLOSED",
       "OPEN"
     ],
-    "normal_error_p99": 0.999967,
+    "normal_error_p99": 0.997834,
     "state_codes": {
       "1": "CLOSED",
       "2": "OPEN"
@@ -1117,7 +1117,7 @@
       "CLOSED",
       "OPEN"
     ],
-    "normal_error_p99": 1.31132,
+    "normal_error_p99": 1.324862,
     "state_codes": {
       "0": "MOVING",
       "1": "CLOSED",
@@ -1139,7 +1139,7 @@
       "CLOSED",
       "OPEN"
     ],
-    "normal_error_p99": 3.452085,
+    "normal_error_p99": 1.533515,
     "state_codes": {
       "0": "MOVING",
       "1": "CLOSED",
@@ -1160,7 +1160,7 @@
       -0.016207,
       26.233874
     ],
-    "normal_error_p99": 0.399728,
+    "normal_error_p99": 0.413836,
     "state_codes": null
   },
   {
@@ -1177,7 +1177,7 @@
       "OFF",
       "ON"
     ],
-    "normal_error_p99": 0.083159,
+    "normal_error_p99": 0.081488,
     "state_codes": {
       "1": "OFF",
       "2": "ON"
@@ -1197,7 +1197,7 @@
       -0.010098,
       0.0377
     ],
-    "normal_error_p99": 0.440772,
+    "normal_error_p99": 0.40212,
     "state_codes": null
   },
   {
@@ -1214,7 +1214,7 @@
       22.071097,
       50.0
     ],
-    "normal_error_p99": 0.244685,
+    "normal_error_p99": 0.228099,
     "state_codes": null
   },
   {
@@ -1231,7 +1231,7 @@
       0.014329,
       1.703723
     ],
-    "normal_error_p99": 0.494887,
+    "normal_error_p99": 0.509332,
     "state_codes": null
   },
   {
@@ -1248,7 +1248,7 @@
       147.52916,
       155.583537
     ],
-    "normal_error_p99": 0.769576,
+    "normal_error_p99": 0.82886,
     "state_codes": null
   },
   {
@@ -1265,7 +1265,7 @@
       63.781121,
       95.788619
     ],
-    "normal_error_p99": 0.724362,
+    "normal_error_p99": 0.747854,
     "state_codes": null
   },
   {
@@ -1282,7 +1282,7 @@
       0.014327,
       1.704067
     ],
-    "normal_error_p99": 0.486144,
+    "normal_error_p99": 0.545077,
     "state_codes": null
   },
   {
@@ -1299,7 +1299,7 @@
       0.15625,
       0.208008
     ],
-    "normal_error_p99": 2.091069,
+    "normal_error_p99": 2.238824,
     "state_codes": null
   },
   {
@@ -1316,7 +1316,7 @@
       8.3125,
       8.75
     ],
-    "normal_error_p99": 1.913389,
+    "normal_error_p99": 2.039425,
     "state_codes": null
   },
   {
@@ -1333,7 +1333,7 @@
       476.167727,
       501.348872
     ],
-    "normal_error_p99": 2.060375,
+    "normal_error_p99": 2.400589,
     "state_codes": null
   },
   {
@@ -1350,7 +1350,7 @@
       0.164063,
       0.232422
     ],
-    "normal_error_p99": 2.850635,
+    "normal_error_p99": 3.186392,
     "state_codes": null
   },
   {
@@ -1367,7 +1367,7 @@
       8.775609,
       9.390493
     ],
-    "normal_error_p99": 3.130499,
+    "normal_error_p99": 1.949647,
     "state_codes": null
   },
   {
@@ -1384,7 +1384,7 @@
       8.260512,
       8.710879
     ],
-    "normal_error_p99": 1.068456,
+    "normal_error_p99": 1.243529,
     "state_codes": null
   },
   {
@@ -1401,7 +1401,7 @@
       477.314115,
       506.527854
     ],
-    "normal_error_p99": 5.333296,
+    "normal_error_p99": 2.704547,
     "state_codes": null
   },
   {
@@ -1418,7 +1418,7 @@
       -0.000359,
       8279.099576
     ],
-    "normal_error_p99": 0.36634,
+    "normal_error_p99": 3.545802,
     "state_codes": null
   },
   {
@@ -1435,7 +1435,7 @@
       0.0,
       26.511237
     ],
-    "normal_error_p99": 3.731496,
+    "normal_error_p99": 4.477722,
     "state_codes": null
   },
   {
@@ -1452,7 +1452,7 @@
       -482.226652,
       1498.918438
     ],
-    "normal_error_p99": 3.861393,
+    "normal_error_p99": 4.450078,
     "state_codes": null
   },
   {
@@ -1469,7 +1469,7 @@
       0.207466,
       0.871753
     ],
-    "normal_error_p99": 3.620269,
+    "normal_error_p99": 3.09383,
     "state_codes": null
   },
   {
@@ -1486,7 +1486,7 @@
       0.001234,
       0.803546
     ],
-    "normal_error_p99": 6.595172,
+    "normal_error_p99": 5.136527,
     "state_codes": null
   },
   {
@@ -1503,7 +1503,7 @@
       64.143837,
       68.342377
     ],
-    "normal_error_p99": 0.664189,
+    "normal_error_p99": 1.687191,
     "state_codes": null
   },
   {
@@ -1520,7 +1520,7 @@
       59.230241,
       84.560613
     ],
-    "normal_error_p99": 0.90746,
+    "normal_error_p99": 0.961781,
     "state_codes": null
   },
   {
@@ -1537,7 +1537,7 @@
       0.0,
       2.1
     ],
-    "normal_error_p99": 1.513874,
+    "normal_error_p99": 1.310093,
     "state_codes": null
   }
 ]

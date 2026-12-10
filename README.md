@@ -42,22 +42,21 @@ For more information/download dataset : https://www.sutd.edu.sg/itrust/itrust-la
 
 ## Results
 
-Window-level metrics on the held-out test set (~17.3k windows, unsupervised). Thresholds are frozen on
-normal validation scores only: the Ridge and LSTM-Forecaster detectors at the 95th percentile (see
-`sensorreg/` and `lstmfc/`), the rest at the 99th:
+Window-level metrics on the held-out test set (~17.3k windows, unsupervised). Every detector's
+threshold is frozen on normal validation scores only, all at the 95th percentile (4-block block-max):
 
 | Model | ROC-AUC | PR-AUC | Precision | Recall | F1 | FPR |
 |---|---|---|---|---|---|---|
 | Isolation Forest (baseline) | 0.73 | 0.21 | 0.24 | 0.03 | 0.05 | 0.01 |
-| LSTM-AE (v3, 3-seed mean) | 0.74 | 0.34 | 0.61 | 0.19 | 0.27 | 0.01 |
+| LSTM-AE (v3, 95th pct) | 0.70 | 0.26 | 0.30 | 0.36 | 0.33 | 0.07 |
 | LSTM-Forecaster (95th pct) | 0.76 | 0.25 | 0.30 | 0.36 | 0.33 | 0.07 |
 | Per-sensor Ridge (95th pct) | 0.76 | 0.39 | 0.40 | 0.53 | 0.46 | 0.06 |
 
-Every model beats the Isolation Forest baseline, which barely fires (recall 0.03). LSTM-AE keeps the
-best precision; the forecaster and Ridge tie for the best ranking (ROC-AUC 0.76). Thresholded at the
-95th percentile the Ridge detector leads on recall and F1, catching 9 of 14 attack episodes at a 0.06
-false-positive rate; the forecaster, re-frozen the same way, now catches 9 of 14 too (up from 7) at a
-comparable 0.07 FPR. The 99th percentile was far too conservative for both.
+Every model beats the Isolation Forest baseline, which barely fires (recall 0.03). The forecaster and
+Ridge lead on ranking (ROC-AUC 0.76). At the shared 95th percentile the Ridge detector leads on recall
+and F1, catching 9 of 14 attack episodes at a 0.06 false-positive rate; the LSTM-AE (retrained from
+scratch, single seed-42 run) and the forecaster each catch 9 of 14 too. All four thresholds now sit at
+the 95th percentile, so the rows are directly comparable.
 
 ### Isolation Forest baseline outputs
 

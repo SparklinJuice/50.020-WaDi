@@ -38,12 +38,12 @@ ATTACK_DESCRIPTIONS_CSV = "data_exploration/wadi_attack_descriptions.csv"
 # The experiment whose ui/alerts.json the GUI shows by default (matches config.EXPERIMENT).
 DEFAULT_ALERTS_EXPERIMENT = "lstm_ae_unsupervised_v3"
 
-# Models whose frozen threshold is NOT the shared 95th percentile need an honest caveat. The LSTM-AE
-# v3 headline metrics are at the 99th percentile and single-seed (the p95 re-freeze is a known
-# deferred item), so we label them rather than silently comparing them against the p95 models.
+# Every detector is now frozen at the shared 95th percentile. The LSTM-AE headline is a single fresh
+# seed-42 run (retrained from scratch for a consistent checkpoint/threshold pair), not a 3-seed mean,
+# so we keep that one honest note.
 _LSTMAE_CAVEAT = (
-    "LSTM-AE metrics are at the 99th-percentile threshold and single-seed (its p95 re-freeze is a "
-    "known deferred item); Ridge and the forecaster use the 95th percentile."
+    "LSTM-AE metrics are a single fresh seed-42 run (not a multi-seed mean); it is frozen at the "
+    "95th percentile, the same as Ridge and the forecaster."
 )
 
 

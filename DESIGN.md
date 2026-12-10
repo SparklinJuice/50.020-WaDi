@@ -73,20 +73,19 @@ Grounded in the detector's actual output (top sensors, residuals, actuator state
 
 ## Headline results
 
-| Model | Episodes | F1 |
-|---|---|---|
-| Isolation Forest | 3/14 | 0.05 |
-| LSTM-AE (99th pct) | 7/14 | 0.36 |
-| LSTM-Forecaster (95th) | 9/14 | 0.33 |
-| **Ridge (95th)** | **9/14** | **0.46** |
-| Ensemble OR-vote | **10/14** | 0.44 |
+| Model                  | Episodes        | F1             |
+| ---------------------- | --------------- | -------------- |
+| Isolation Forest       | 3/14            | 0.05           |
+| LSTM-AE (95th pct)     | 9/14            | 0.33           |
+| LSTM-Forecaster (95th) | 9/14            | 0.33           |
+| **Ridge (95th)** | **9/14**  | **0.46** |
+| Ensemble OR-vote       | **10/14** | 0.44           |
 
-Best-balanced: per-sensor Ridge. Most attacks caught: ensemble OR-vote.
+Every detector is frozen at the 95th percentile. The LSTM-AE headline is a single fresh seed-42 run (retrained from scratch for a consistent checkpoint/threshold pair), not the original or a 3-seed mean. Best-balanced: per-sensor Ridge. Most attacks caught: ensemble OR-vote.
 
 ---
 
 ## Known caveats
 
-- The live-demo LSTM-AE is a reproduced single-seed checkpoint (catches 4/14), weaker than the headline table (7/14) — cite the table, not the live replay, for LSTM-AE numbers.
-- The LSTM-AE headline row remains at the 99th percentile; its original checkpoint was lost, so an honest 95th re-freeze needs a retrain (pending).
-- The ensemble's LSTM-AE member uses single-seed scores, not the 3-seed-mean headline.
+- The LSTM-AE headline is a single fresh seed-42 run, not a multi-seed mean; the live demo loads this same in-place checkpoint, so the replay and the headline table now agree.
+- The ensemble's LSTM-AE member still uses its earlier single-seed scores, which pre-date this retrain.
