@@ -295,6 +295,76 @@ def test_on_chat_size_change_reconfigures_fonts():
     assert all(kw["font"] == ("Sans", large, "bold") for _, kw in calls["history_tags"])
 
 
+def test_detail_pane_configured_with_black_fg():
+    # Task C: the detail/context Text widget must render BLACK text on its grey background. Construct
+    # the GUI headlessly (skip if no display) and inspect the widget's fg config.
+    try:
+        import tkinter as tk
+        root = tk.Tk()
+    except Exception as exc:  # noqa: BLE001 - no display available in CI
+        pytest.skip(f"no Tk display: {exc}")
+    try:
+        app = gui.UserGUI(root)
+        root.update_idletasks()
+        fg = str(app.bottom_text.cget("fg"))
+        assert fg in ("black", "#000000")
+    finally:
+        root.destroy()
+
+
+def _tk_var(value):
+    # Minimal StringVar-like stub so the click handler can read the pane's selected model Tk-free.
+    return SimpleNamespace(get=lambda: value)
+
+
+def test_route_graph_click_alert_selects_and_explains():
+    # Task B: a click classified as an existing replay alert must select its listbox row (which runs
+    # the existing on_item_select -> detail + proactive-chat flow). No network, no real Tk.
+    selected = {}
+    status = {}
+    crossing = {"index": 2, "timestamp": "2017-10-09 18:00:20", "model": "Ridge",
+                "score": 5.0, "threshold": 3.3, "severity": 1.5, "label": 1}
+    fake_self = SimpleNamespace(
+        timeline_frame=object(),
+        top_sensors={},
+        alert_contexts={0: {"model": "Ridge", "peak_timestamp": "2017-10-09 18:00:20"}},
+        _select_alert_index=lambda idx: selected.update(idx=idx),
+        set_readonly_text=lambda widget, text: status.update(text=text),
+        top_text="TOP",
+    )
+    # Reuse the real (Tk-free) lookup so the test exercises the actual matching logic.
+    fake_self._listbox_index_for_timestamp = (
+        lambda ts, m: gui.UserGUI._listbox_index_for_timestamp(fake_self, ts, m))
+    result = {"kind": "alert", "alert_index": 0, "crossing": crossing, "model": "Ridge",
+              "in_attack": True}
+    gui.UserGUI._route_graph_click(fake_self, result, "Ridge")
+    assert selected["idx"] == 0
+    assert "correct detection" in status["text"]
+
+
+def test_route_graph_click_missed_attack_reports_honestly():
+    status = {}
+    fake_self = SimpleNamespace(
+        timeline_frame=object(),
+        set_readonly_text=lambda widget, text: status.update(text=text),
+        top_text="TOP",
+    )
+    result = {"kind": "missed_attack", "timestamp": "2017-10-09 18:00:20", "model": "Ridge"}
+    gui.UserGUI._route_graph_click(fake_self, result, "Ridge")
+    assert "NOT detected by Ridge (missed)" in status["text"]
+
+
+def test_route_graph_click_none_reports_quiet():
+    status = {}
+    fake_self = SimpleNamespace(
+        timeline_frame=object(),
+        set_readonly_text=lambda widget, text: status.update(text=text),
+        top_text="TOP",
+    )
+    gui.UserGUI._route_graph_click(fake_self, {"kind": "none"}, "Ridge")
+    assert "No alert/attack near here" in status["text"]
+
+
 def test_proactive_worker_handles_backend_down():
     scheduled = {}
     fake_self = SimpleNamespace(

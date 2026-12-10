@@ -125,10 +125,17 @@ def attack_mask_from_labels(timeline_df: pd.DataFrame) -> pd.Series:
     return timeline_df["label"].astype(int) == 1
 
 
-def _shade_attack_spans(ax, index: pd.DatetimeIndex, attack_mask: pd.Series) -> int:
-    """Shade each contiguous run of attack windows on ``ax``. Returns the number of spans shaded."""
-    mask = attack_mask.to_numpy().astype(bool)
-    spans = 0
+# Amber/orange shade used for a pane's OWN model-alert bands. Deliberately distinct from the red
+# used for ground-truth attacks, with a modest alpha so the score line stays readable on top.
+MODEL_ALERT_COLOR = "#f0a000"
+MODEL_ALERT_ALPHA = 0.30
+# Ground-truth attacks are drawn as red dotted vertical reference lines (not a shaded fill).
+ATTACK_LINE_COLOR = "red"
+
+
+def _contiguous_runs(mask) -> list[tuple[int, int]]:
+    """Return (start, end) index pairs for each contiguous run of True in a boolean sequence."""
+    runs: list[tuple[int, int]] = []
     n = len(mask)
     i = 0
     while i < n:
@@ -136,13 +143,47 @@ def _shade_attack_spans(ax, index: pd.DatetimeIndex, attack_mask: pd.Series) -> 
             j = i
             while j + 1 < n and mask[j + 1]:
                 j += 1
-            ax.axvspan(index[i], index[j], color="red", alpha=0.15, zorder=0,
-                       label="attack" if spans == 0 else None)
-            spans += 1
+            runs.append((i, j))
             i = j + 1
         else:
             i += 1
-    return spans
+    return runs
+
+
+def alert_mask_for_model(timeline_df: pd.DataFrame, model_name: str, threshold: float) -> pd.Series:
+    """Boolean mask of windows where a model scored at/above its own threshold (its alert regions).
+
+    Unlike ``detect_threshold_crossings`` (rising edges only), this marks EVERY window that is in an
+    alert state, so contiguous runs can be shaded as the model's detection bands.
+    """
+    column = model_column(model_name)
+    if column not in timeline_df.columns:
+        raise KeyError(f"Timeline is missing the {column!r} column for {model_name!r}")
+    return timeline_df[column].astype(float) >= float(threshold)
+
+
+def _shade_model_alert_spans(ax, index: pd.DatetimeIndex, alert_mask: pd.Series) -> int:
+    """Shade each contiguous run of this pane's model-alert windows in amber. Returns span count."""
+    mask = alert_mask.to_numpy().astype(bool)
+    runs = _contiguous_runs(mask)
+    for k, (i, j) in enumerate(runs):
+        ax.axvspan(index[i], index[j], color=MODEL_ALERT_COLOR, alpha=MODEL_ALERT_ALPHA, zorder=0,
+                   label="model alert" if k == 0 else None)
+    return len(runs)
+
+
+def _draw_attack_lines(ax, full_index: pd.DatetimeIndex, attack_mask: pd.Series) -> int:
+    """Draw a red dotted vertical line at the ONSET of each ground-truth attack run on ``ax``.
+
+    Ground truth is model-independent, so this is drawn from the FULL attack mask over the full
+    axis (a reference overlay) rather than only up to a replay playhead. Returns the number of lines
+    drawn (one per attack region onset)."""
+    mask = attack_mask.to_numpy().astype(bool)
+    runs = _contiguous_runs(mask)
+    for k, (i, _j) in enumerate(runs):
+        ax.axvline(full_index[i], color=ATTACK_LINE_COLOR, linewidth=1.0, linestyle=":",
+                   zorder=1, label="actual attack" if k == 0 else None)
+    return len(runs)
 
 
 def build_timeline_figure(
@@ -153,12 +194,23 @@ def build_timeline_figure(
     *,
     figure: Figure | None = None,
     playhead_x=None,
+    full_attack_mask: pd.Series | None = None,
 ) -> Figure:
     """Build the full-test-set score timeline for one model as a matplotlib Figure.
 
-    Pure and Tk-free so both the GUI canvas and the unit tests can call it. Draws exactly one score
-    line (no per-point markers, to stay responsive for ~17k windows), the model's own frozen
-    threshold as a horizontal line, and the ground-truth attack regions shaded from the label column.
+    Pure and Tk-free so both the GUI canvas and the unit tests can call it. Marker semantics:
+      - exactly one score line (no per-point markers, to stay responsive for ~17k windows);
+      - the model's own frozen threshold as a dashed horizontal line;
+      - this pane's MODEL-ALERT regions shaded in AMBER (every contiguous run of windows where this
+        model scored at/above its own threshold) — the prominent detection marker, per pane;
+      - the ground-truth ACTUAL ATTACK regions drawn as RED DOTTED vertical reference lines (at each
+        attack onset), model-independent and the same on every pane.
+
+    ``attack_mask`` is the mask over the (possibly playhead-truncated) ``timeline_df`` view and is
+    kept for API compatibility; the amber alert bands are computed from the view's scores so they
+    reveal along with the playhead. ``full_attack_mask`` (optional) is the ground-truth mask over
+    the FULL timeline, used to draw the red dotted attack lines across the whole axis as a static
+    reference; when omitted it falls back to ``attack_mask`` (the revealed portion).
 
     When ``playhead_x`` is given (a timestamp), a vertical playhead line is drawn there so the replay
     sweep is visible; the caller still fixes the x-axis to the full range so the playhead advances
@@ -173,10 +225,17 @@ def build_timeline_figure(
     ax = fig.add_subplot(111)
 
     index = timeline_df.index
+    # Amber model-alert bands: shade this pane's own detection regions from the revealed scores.
+    alert_mask = pd.Series(timeline_df[column].astype(float) >= float(threshold), index=index)
+    _shade_model_alert_spans(ax, index, alert_mask)
+    # Red dotted actual-attack lines: ground truth over the full axis (reference overlay).
+    gt_mask = full_attack_mask if full_attack_mask is not None else attack_mask
+    gt_index = gt_mask.index if hasattr(gt_mask, "index") else index
+    _draw_attack_lines(ax, gt_index, gt_mask)
+
     ax.plot(index, timeline_df[column].to_numpy(), linewidth=0.6, color="#1f3b8c",
             label="score")
     ax.axhline(threshold, color="#d1491c", linewidth=1.0, linestyle="--", label="threshold")
-    _shade_attack_spans(ax, index, attack_mask)
     if playhead_x is not None:
         ax.axvline(playhead_x, color="#2a2a2a", linewidth=1.0, label="playhead")
 
@@ -184,6 +243,8 @@ def build_timeline_figure(
     ax.set_ylabel("score", fontsize=7)
     ax.tick_params(labelsize=6)
     ax.margins(x=0)
+    # Compact legend so amber=model alerts and red dotted=actual attacks are clearly labelled.
+    ax.legend(loc="upper right", fontsize=5, framealpha=0.6, ncol=2)
     fig.tight_layout()
     return fig
 
@@ -240,6 +301,103 @@ def detect_threshold_crossings(
             })
         prev_above = above
     return crossings
+
+
+def classify_click(
+    timeline_df: pd.DataFrame,
+    model_name: str,
+    threshold: float,
+    click_timestamp,
+    *,
+    tolerance=None,
+) -> dict:
+    """Map a graph click (a timestamp) to the nearest EVENT on this pane and classify it.
+
+    Pure and Tk-free: given the aligned frame, the pane's model + frozen threshold and the click's
+    x-position as a timestamp, decide what the user clicked. Returns a dict with a ``kind`` of:
+
+      - ``"alert"``       : the click is on/near one of this model's threshold crossings (an amber
+                            alert region). Carries ``crossing`` (the crossing record), its 0-based
+                            ``alert_index`` among this model's crossings, and ``in_attack`` (True
+                            when the crossing window is a ground-truth attack — a correct detection).
+      - ``"missed_attack"``: the click is on/near a ground-truth attack ONSET where this model did
+                            NOT alert anywhere in that attack region (a missed attack). Carries
+                            ``timestamp`` (the attack onset) and ``model``.
+      - ``"none"``        : no alert or attack is within ``tolerance`` of the click.
+
+    When the click is near BOTH an alert and an attack onset, the nearer one wins; ties prefer the
+    alert (actionable selection). ``tolerance`` is a ``pd.Timedelta`` (or anything
+    ``pd.Timedelta`` accepts) bounding how far an event may be from the click to snap to it; it
+    defaults to five median sampling steps of the frame's index (a reasonable snap window for the
+    10-second WaDi cadence), or is unbounded when the index has fewer than two rows.
+    """
+    column = model_column(model_name)
+    if column not in timeline_df.columns:
+        raise KeyError(f"Timeline is missing the {column!r} column for {model_name!r}")
+
+    index = timeline_df.index
+    click_ts = pd.Timestamp(click_timestamp)
+    if tolerance is None:
+        if len(index) >= 2:
+            step = pd.Series(index).diff().dropna().median()
+            tol = step * 5
+        else:
+            tol = None
+    else:
+        tol = pd.Timedelta(tolerance)
+
+    # Nearest model crossing (amber alert) to the click.
+    crossings = detect_threshold_crossings(timeline_df, model_name, float(threshold))
+    nearest_alert = None
+    nearest_alert_gap = None
+    for k, crossing in enumerate(crossings):
+        gap = abs(pd.Timestamp(crossing["timestamp"]) - click_ts)
+        if nearest_alert_gap is None or gap < nearest_alert_gap:
+            nearest_alert_gap = gap
+            nearest_alert = (k, crossing)
+
+    # Nearest ground-truth attack-region onset to the click.
+    attack_mask = attack_mask_from_labels(timeline_df).to_numpy().astype(bool)
+    runs = _contiguous_runs(attack_mask)
+    nearest_attack = None
+    nearest_attack_gap = None
+    for (i, j) in runs:
+        gap = abs(pd.Timestamp(index[i]) - click_ts)
+        if nearest_attack_gap is None or gap < nearest_attack_gap:
+            nearest_attack_gap = gap
+            nearest_attack = (i, j)
+
+    within = lambda gap: gap is not None and (tol is None or gap <= tol)
+    alert_ok = nearest_alert is not None and within(nearest_alert_gap)
+    attack_ok = nearest_attack is not None and within(nearest_attack_gap)
+
+    # Prefer the alert when it is at least as near as the attack (actionable selection; ties->alert).
+    if alert_ok and (not attack_ok or nearest_alert_gap <= nearest_attack_gap):
+        k, crossing = nearest_alert
+        return {
+            "kind": "alert",
+            "alert_index": k,
+            "crossing": crossing,
+            "model": model_name,
+            "in_attack": int(crossing.get("label") or 0) == 1,
+        }
+    if attack_ok:
+        i, j = nearest_attack
+        # Did this model alert anywhere inside this attack region? If so, select that crossing as a
+        # correct detection; otherwise report an honest missed attack.
+        run_start, run_end = index[i], index[j]
+        for k, crossing in enumerate(crossings):
+            cts = pd.Timestamp(crossing["timestamp"])
+            if run_start <= cts <= run_end:
+                return {
+                    "kind": "alert",
+                    "alert_index": k,
+                    "crossing": crossing,
+                    "model": model_name,
+                    "in_attack": True,
+                }
+        return {"kind": "missed_attack", "timestamp": index[i], "model": model_name}
+    return {"kind": "none"}
 
 
 def _lookup_top_sensors(top_sensors: dict | None, timestamp, model_name: str) -> list[dict]:

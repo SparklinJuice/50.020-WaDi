@@ -7,6 +7,7 @@ import urllib.error
 import urllib.request
 import tkinter as tk
 from tkinter import ttk
+import pandas as pd
 from matplotlib.figure import Figure
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 
@@ -236,7 +237,10 @@ class UserGUI:
         scrollbar.grid(row=0, column=1, sticky="ns")
         self.middle_listbox.config(yscrollcommand=scrollbar.set)
 
-        self.bottom_text = tk.Text(main_panel, height=6, state="disabled", bg="#bfbfbf")
+        # Detail/context pane: black text on the grey background so the selected alert's JSON is
+        # legible (the rest of the dark theme is unchanged).
+        self.bottom_text = tk.Text(main_panel, height=6, state="disabled", bg="#bfbfbf",
+                                   fg="black")
         self.bottom_text.grid(row=2, column=0, sticky="nsew")
 
     def right_panel(self):
@@ -293,6 +297,10 @@ class UserGUI:
         self.iforest_fig = Figure(figsize=(5, 1.4), dpi=100)
         self.iforest_canvas = FigureCanvasTkAgg(self.iforest_fig, master=graph_frame)
         self.iforest_canvas.get_tk_widget().grid(row=1, column=0, columnspan=2, pady=(0,10))
+        # Click-to-select: map a click on this pane to the nearest alert/attack (see on_graph_click).
+        self.iforest_canvas.mpl_connect(
+            "button_press_event",
+            lambda event: self.on_graph_click(event, self.top_model_var))
 
         bottom_row = ttk.Frame(graph_frame)
         bottom_row.grid(row=2, column=0, columnspan=2, pady=(0,5))
@@ -307,6 +315,9 @@ class UserGUI:
         self.lstmae_fig = Figure(figsize=(5, 1.4), dpi=100)
         self.lstmae_canvas = FigureCanvasTkAgg(self.lstmae_fig, master=graph_frame)
         self.lstmae_canvas.get_tk_widget().grid(row=3, column=0, columnspan=2, pady=(0,10))
+        self.lstmae_canvas.mpl_connect(
+            "button_press_event",
+            lambda event: self.on_graph_click(event, self.bottom_model_var))
 
         # Chatbot
         chat_frame = ttk.Frame(right_panel)
@@ -421,8 +432,11 @@ class UserGUI:
             model = model_var.get()
             threshold = float(self.thresholds[model])
             fig.clear()
+            # Red dotted actual-attack lines use the FULL ground-truth mask (reference overlay); the
+            # amber model-alert bands reveal only up to the playhead (from `view`'s scores).
             timeline.build_timeline_figure(
-                model, view, threshold, mask, figure=fig, playhead_x=playhead_x)
+                model, view, threshold, mask, figure=fig, playhead_x=playhead_x,
+                full_attack_mask=self.attack_mask)
             fig.axes[0].set_xlim(x_min, x_max)
             canvas.draw()
 
@@ -755,6 +769,77 @@ class UserGUI:
         for alert in self.alerts_data:
             self.middle_listbox.insert(alert["alert_id"], "Alert " + str(alert["alert_id"]) + ": " + str(alert["llm_context"]["duration_s"]))
         self.set_readonly_text(self.top_text, str(len(self.alerts_data)) + " Alerts discovered!")
+
+    # --- Graph click-to-select ---
+    def on_graph_click(self, event, model_var):
+        # Tk-side handler for a matplotlib click on a pane. It only converts the click x-position to
+        # a timestamp and routes to the pure timeline.classify_click; all event logic is Tk-free and
+        # unit-tested. Needs the aligned frame loaded (Run Detector or Start) and a model threshold.
+        if event.inaxes is None or event.xdata is None:
+            return
+        if self.timeline_frame is None or self.thresholds is None:
+            self.set_readonly_text(self.top_text, "Load the timelines first (Run Detector or Start).")
+            return
+        model = model_var.get()
+        threshold = self.thresholds.get(model)
+        if threshold is None:
+            return
+        try:
+            # matplotlib datetime axes use matplotlib float ordinals; convert back to a timestamp.
+            import matplotlib.dates as mdates
+            click_ts = pd.Timestamp(mdates.num2date(event.xdata)).tz_localize(None)
+        except Exception:  # noqa: BLE001 - a bad/empty axis click must not crash the UI
+            return
+        result = timeline.classify_click(
+            self.timeline_frame, model, float(threshold), click_ts)
+        self._route_graph_click(result, model)
+
+    def _route_graph_click(self, result, model):
+        # Act on a classified graph click: select a matching replay alert (highlight + detail +
+        # proactive chat), or report an honest missed/absent-event status. Never fabricates an alert.
+        kind = result.get("kind")
+        if kind == "alert":
+            crossing = result["crossing"]
+            idx = self._listbox_index_for_timestamp(crossing["timestamp"], model)
+            if idx is not None:
+                self._select_alert_index(idx)
+                note = " (correct detection)" if result.get("in_attack") else ""
+                self.set_readonly_text(
+                    self.top_text,
+                    f"Selected Alert {idx}: {model} @ {crossing['timestamp']}{note}")
+            else:
+                # The crossing exists in the data but is not in the current alert list (e.g. no
+                # replay run yet): show its context honestly without inventing a list entry.
+                context = timeline.build_alert_context(
+                    self.timeline_frame, crossing, model, self.top_sensors)
+                self.selected_context = context
+                self.set_readonly_text(self.bottom_text, json.dumps(context, indent=1))
+                self.set_readonly_text(
+                    self.top_text,
+                    f"{model} alert @ {crossing['timestamp']} "
+                    f"(run Start to list it; showing its context)")
+                self._trigger_proactive_chat(context)
+        elif kind == "missed_attack":
+            self.set_readonly_text(
+                self.top_text,
+                f"Actual attack at {result['timestamp']} — NOT detected by {model} (missed)")
+        else:
+            self.set_readonly_text(self.top_text, "No alert/attack near here.")
+
+    def _listbox_index_for_timestamp(self, timestamp, model):
+        # Find the replay-alert listbox index whose stored context matches this model + timestamp.
+        target = str(timestamp)
+        for idx, context in self.alert_contexts.items():
+            if context.get("model") == model and context.get("peak_timestamp") == target:
+                return idx
+        return None
+
+    def _select_alert_index(self, idx):
+        # Programmatically select a listbox row and run the same flow as a user click on it.
+        self.middle_listbox.selection_clear(0, tk.END)
+        self.middle_listbox.selection_set(idx)
+        self.middle_listbox.see(idx)
+        self.on_item_select(None)
 
     def on_item_select(self, event):
         select = self.middle_listbox.curselection()

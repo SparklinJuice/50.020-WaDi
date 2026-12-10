@@ -90,8 +90,9 @@ def test_committed_artifact_has_ensemble_column_and_threshold():
     mask = timeline.attack_mask_from_labels(frame)
     fig = timeline.build_timeline_figure(
         "Ensemble", frame, float(thresholds["Ensemble"]), mask)
-    # A score line + a threshold line.
-    assert len(fig.axes[0].lines) == 2
+    # A score line + a threshold line are always present; red dotted attack lines add more lines.
+    labels = [ln.get_label() for ln in fig.axes[0].lines]
+    assert "score" in labels and "threshold" in labels
 
 
 def test_top_sensors_companion_populates_attribution_for_err_models():
@@ -209,8 +210,9 @@ def test_build_figure_with_playhead_draws_vline():
     playhead = frame.index[3]
     fig = timeline.build_timeline_figure(
         "LSTM-Autoencoder", frame, threshold=13.0, attack_mask=mask, playhead_x=playhead)
-    # score + threshold + playhead = 3 lines.
-    assert len(fig.axes[0].lines) == 3
+    # A labelled playhead vertical line is present alongside score/threshold/attack lines.
+    labels = [ln.get_label() for ln in fig.axes[0].lines]
+    assert "playhead" in labels and "score" in labels and "threshold" in labels
 
 
 def test_attack_mask_matches_labels():
@@ -220,27 +222,67 @@ def test_attack_mask_matches_labels():
 
 
 @pytest.mark.parametrize("model_name", ["Isolation Forest", "LSTM-Autoencoder"])
-def test_build_figure_has_score_threshold_and_attack_shading(model_name):
+def test_build_figure_marks_model_alerts_amber_and_attacks_dotted(model_name):
+    # New marker semantics: amber shaded bands mark THIS model's alert regions (score >= threshold),
+    # and ground-truth attacks are RED DOTTED vertical lines (not a shaded fill).
     frame = _fixture_frame()
     mask = timeline.attack_mask_from_labels(frame)
     fig = timeline.build_timeline_figure(model_name, frame, threshold=0.5, attack_mask=mask)
     assert isinstance(fig, Figure)
     ax = fig.axes[0]
 
-    # Exactly one score line, drawn without per-point markers (responsive for ~17k windows).
-    assert len(ax.lines) == 2  # score line + threshold line
-    score_line = ax.lines[0]
+    # The score line carries no per-point markers and spans every window.
+    lines_by_label = {ln.get_label(): ln for ln in ax.lines}
+    score_line = lines_by_label["score"]
     assert score_line.get_marker() in ("", "None", None)
     assert len(score_line.get_xdata()) == len(frame)
 
     # A horizontal threshold line at the given level.
-    threshold_line = ax.lines[1]
-    ydata = threshold_line.get_ydata()
-    assert all(abs(y - 0.5) < 1e-9 for y in ydata)
+    threshold_line = lines_by_label["threshold"]
+    assert all(abs(y - 0.5) < 1e-9 for y in threshold_line.get_ydata())
 
-    # Two shaded attack spans (the two contiguous label==1 runs in the fixture).
-    spans = [p for p in ax.patches]
-    assert len(spans) == 2
+    # Amber model-alert bands: the patches are the model's own alert regions (score >= threshold),
+    # not the ground-truth label runs. The fixture scores are all above 0.5 here, so one band.
+    alert_mask = timeline.alert_mask_for_model(frame, model_name, 0.5)
+    expected_bands = len(timeline._contiguous_runs(alert_mask.to_numpy().astype(bool)))
+    spans = ax.patches
+    assert len(spans) == expected_bands >= 1
+    from matplotlib.colors import to_rgb
+    assert to_rgb(spans[0].get_facecolor()) == to_rgb(timeline.MODEL_ALERT_COLOR)
+
+    # Red dotted attack lines: one per ground-truth attack onset (two runs in the fixture).
+    attack_lines = [ln for ln in ax.lines if ln.get_linestyle() == ":"]
+    assert len(attack_lines) == 2
+    for ln in attack_lines:
+        from matplotlib.colors import to_rgba
+        assert to_rgba(ln.get_color())[:3] == to_rgba(timeline.ATTACK_LINE_COLOR)[:3]
+
+
+def test_build_figure_amber_bands_reveal_up_to_playhead():
+    # The amber alert bands come from the REVEALED view's scores, so a truncated view (replay sweep)
+    # shows fewer/narrower bands than the full frame — the bands reveal with the playhead.
+    frame = _four_model_fixture()  # LSTM-AE score 20 at idx2, 18 at idx3 -> one alert run [2,3]
+    full_mask = timeline.attack_mask_from_labels(frame)
+    full = timeline.build_timeline_figure(
+        "LSTM-Autoencoder", frame, threshold=13.0, attack_mask=full_mask)
+    assert len(full.axes[0].patches) == 1  # the [2,3] alert run
+
+    # Reveal only up to index 2: the alert run is just starting, still one (narrower) band.
+    view = frame.iloc[:3]
+    view_mask = timeline.attack_mask_from_labels(view)
+    revealed = timeline.build_timeline_figure(
+        "LSTM-Autoencoder", view, threshold=13.0, attack_mask=view_mask,
+        playhead_x=view.index[-1], full_attack_mask=full_mask)
+    assert len(revealed.axes[0].patches) == 1
+    # Reveal only up to index 1 (before the alert): no amber band yet.
+    pre = frame.iloc[:2]
+    pre_fig = timeline.build_timeline_figure(
+        "LSTM-Autoencoder", pre, threshold=13.0,
+        attack_mask=timeline.attack_mask_from_labels(pre),
+        playhead_x=pre.index[-1], full_attack_mask=full_mask)
+    assert len(pre_fig.axes[0].patches) == 0
+    # The red dotted attack lines still mark the FULL ground truth even in the truncated view.
+    assert len([ln for ln in pre_fig.axes[0].lines if ln.get_linestyle() == ":"]) == 1
 
 
 def test_both_panes_share_the_same_x_axis():
@@ -265,3 +307,65 @@ def test_unknown_model_raises():
     mask = timeline.attack_mask_from_labels(frame)
     with pytest.raises(KeyError):
         timeline.build_timeline_figure("Nope", frame, threshold=0.5, attack_mask=mask)
+
+
+# --- Task B: pure click -> nearest-event classification ---
+
+def _click_fixture():
+    # LSTM-AE alerts at idx2 (score 20 >= 13), which is inside the attack run [2,3]: a detection.
+    # The attack run [6,6] (idx6, score 25 also alerts) is a second detection. Indices 10..13 are a
+    # genuinely quiet tail (no attack onset, no alert) so a click there snaps to nothing.
+    ts = pd.date_range("2017-10-09 18:00:00", periods=14, freq="10s")
+    return pd.DataFrame(
+        {
+            "label": [0, 0, 1, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0],
+            "lstmae_score": [1.0, 1.1, 20.0, 18.0, 2.0, 1.5, 25.0, 1.2, 1.3, 1.1,
+                             1.0, 1.0, 1.0, 1.0],
+            # Ridge never crosses 3.3 so it has NO alerts; used for the "missed attack" case.
+            "sensorreg_score": [0.5] * 14,
+        },
+        index=pd.DatetimeIndex(ts, name="timestamp"),
+    )
+
+
+def test_classify_click_near_model_alert_returns_that_alert():
+    frame = _click_fixture()
+    # Click right on the LSTM-AE alert at index 2.
+    result = timeline.classify_click(frame, "LSTM-Autoencoder", 13.0, frame.index[2])
+    assert result["kind"] == "alert"
+    assert result["crossing"]["index"] == 2
+    assert result["alert_index"] == 0
+    assert result["in_attack"] is True  # the crossing window is a ground-truth attack (correct)
+
+
+def test_classify_click_near_missed_attack_returns_missed():
+    frame = _click_fixture()
+    # Ridge never alerts, so clicking near the attack onset at index 2 is a missed attack.
+    result = timeline.classify_click(frame, "Ridge", 3.3415044283999262, frame.index[2])
+    assert result["kind"] == "missed_attack"
+    assert pd.Timestamp(result["timestamp"]) == frame.index[2]
+    assert result["model"] == "Ridge"
+
+
+def test_classify_click_quiet_region_returns_none():
+    frame = _click_fixture()
+    # The quiet tail (index 13) is >50s from the nearest attack onset (idx6) -> nothing to snap to.
+    result = timeline.classify_click(frame, "Ridge", 3.3415044283999262, frame.index[13])
+    assert result["kind"] == "none"
+
+
+def test_classify_click_in_attack_region_with_detection_selects_alert():
+    frame = _click_fixture()
+    # LSTM-AE DID alert inside the attack run, so even a click on the attack onset selects the
+    # detecting alert (correct detection), not a missed-attack message.
+    result = timeline.classify_click(frame, "LSTM-Autoencoder", 13.0, frame.index[6])
+    assert result["kind"] == "alert"
+    assert result["in_attack"] is True
+    assert result["crossing"]["index"] == 6
+
+
+def test_alert_mask_for_model_marks_all_alert_windows():
+    frame = _click_fixture()
+    mask = timeline.alert_mask_for_model(frame, "LSTM-Autoencoder", 13.0)
+    # Windows 2, 3 and 6 are at/above threshold; the rest are below.
+    assert [i for i, v in enumerate(mask.tolist()) if v] == [2, 3, 6]

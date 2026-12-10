@@ -4,6 +4,10 @@
 end for the project. It shows the detector's alerts in a list with per-alert detail, two matplotlib
 graph panes, and a **Chatbot** pane that talks to an LLM analyst about the selected alert.
 
+The bottom-left **detail/context pane** (the grey box that shows the selected alert's JSON context)
+renders its text in **black** on the grey background so it is legible; the rest of the dark theme is
+unchanged.
+
 The GUI reads alerts from the **static export** produced by `lstmae/export_ui_outputs.py`
 (`lstmae/artifacts/<experiment>/ui/alerts.json`), so it runs without the live detector. The chat
 pane, however, calls the FastAPI backend's `POST /api/chat`, so **the backend must be running for
@@ -52,13 +56,45 @@ on a **shared, timestamp-aligned time axis**. The five selectable models are:
   therefore steps between 0 and 3 rather than being continuous; this is the honest rendering of a
   discrete vote.
 
-Each pane shows that model's score over the full test timeline, its own **frozen threshold** as a
-dashed horizontal line (from the model's `threshold.json`), and the ground-truth **attack regions
-shaded** in red (from the window labels), so detections above the threshold inside a shaded span are
-obvious. All panes use the **same x-axis range** so the curves line up directly — the data is held
-as one shared time-indexed frame (a DataFrame with a timestamp index, one score column per model,
-and the label column), which the replay reveals incrementally behind a sweeping playhead.
-**Clear** empties both panes and stops any running replay.
+Each pane shows that model's score over the full test timeline and its own **frozen threshold** as a
+dashed horizontal line (from the model's `threshold.json`). The two marker overlays make model
+detections prominent and ground truth a subtle reference:
+
+- **Amber bands = model alerts (this pane's model).** Every contiguous run of windows where *this
+  pane's* selected model scored at/above its own threshold is shaded **amber/orange**
+  (`#f0a000`, modest alpha). These are the model's own detection regions, so they are **per-pane**
+  (each pane shades its own model) and reveal along with the playhead during the replay sweep.
+- **Red dotted lines = actual attacks (ground truth).** Each ground-truth attack region
+  (`label == 1`) is marked by a **red dotted vertical line** at its onset. Ground truth is
+  model-independent, so these lines are the **same on every pane** and are drawn across the full
+  axis as a static reference (not revealed by the playhead). An amber band with no nearby red dotted
+  line is a model alert outside any labelled attack; a red dotted line with no amber band around it
+  is an attack the model missed.
+
+A small legend on each pane labels amber (model alert) vs red dotted (actual attack). All panes use
+the **same x-axis range** so the curves line up directly — the data is held as one shared
+time-indexed frame (a DataFrame with a timestamp index, one score column per model, and the label
+column), which the replay reveals incrementally behind a sweeping playhead. **Clear** empties both
+panes and stops any running replay.
+
+### Click-to-select on the graphs
+
+Click anywhere on either pane to jump to the nearest event on that pane's model (snapping within a
+short time tolerance of the click):
+
+- Click on/near an **amber model alert** → that alert is **selected** (highlighted in the alert
+  list, its context shown in the detail pane with real top sensors where available, and the proactive
+  LLM explanation fired — the same flow as clicking the list row), so you get the alert number plus
+  LLM help straight from the graph.
+- Click on/near a **red dotted actual-attack line the model missed** → an honest status such as
+  `Actual attack at <timestamp> — NOT detected by <model> (missed)`. If the model *did* alert inside
+  that attack region, the detecting alert is selected instead and noted as a correct detection. The
+  GUI never fabricates an alert that does not exist in the data.
+- Click in a quiet region far from any event → a brief `No alert/attack near here.` status.
+
+The click handler only converts the click x-position to a timestamp and calls a pure, Tk-free
+classifier (`timeline.classify_click`), so the event logic is unit-tested headless; the LLM call
+still runs on the daemon-thread + `root.after` path and never blocks the Tk loop.
 
 ## Replay modes (Start / Pause / Stop)
 
@@ -202,4 +238,9 @@ opt-in); that the committed artifact has a score column + threshold for every se
 including the Ensemble; that the top-sensor companion populates real attribution for LSTM-AE /
 Forecaster / Ridge and stays empty for Isolation Forest; and that the Chatbot's bold-parsing tags
 the triage line and markdown `**bold**` without showing literal asterisks while the chat-size
-dropdown reconfigures the fonts.
+dropdown reconfigures the fonts. They also assert the new marker semantics (amber bands mark the
+model's own alert regions and reveal up to the playhead, while ground-truth attacks are red dotted
+vertical lines), the pure click→nearest-event classifier (`classify_click`: a click near a model
+alert returns that alert, a click near a missed attack returns a `missed_attack` classification, a
+click in a quiet region returns none) and that the graph-click handler routes to the existing
+selection + proactive-chat path, and that the detail pane's text colour is black.
