@@ -1,66 +1,127 @@
 # 50.020-WaDi
-SUTD Final Group Project for Network Security on WaDi iTRUST dataset 
+SUTD Final Group Project for Network Security — anomaly detection on the WaDi iTRUST dataset.
 
-# Anomaly Detection for Attacks on Water Distribution System (WaDi) using Machine Learning Models (LSTM-AE, Isolation Forest)
-    This project aims to build a system consisting of 
-    1. a ML/DL model that detects anomalies in WaDi dataset 
-    2. an LLM that inteprets anomaly outputs into operator language. 
-   
-            model -> LLM -> understandable context
+## Overview
 
-### Unsupervised Machine Learning Models of Choice
-1. #### Isolation Forest (Baseline)
-    Lightweight ML model to detect anomalies or outliers in data
+We built an unsupervised attack detection pipeline for a water distribution testbed. Models are trained on normal operation only and scored against two days of labelled cyberattacks. A downstream LLM layer then translates alerts into plain-language explanations for a plant operator.
 
-2. #### LSTM-AE (Long Short-Term Memory + AutoEncoder)
-    DL (DeepLearning) model designed for sequential and time-series data
+```
+detector models → anomaly scores → threshold → alert → LLM explanation
+```
 
+## Setup
 
------ 
+Requires Python 3.10+. Install all dependencies from the repo root:
 
-### Characteristics of dataset (WaDi.A2) 
-1. 16 days of continuous operation: 14 under normal operation & 2 days with attack scenarios
-2. Data from all the 123 sensors and actuators
-3. Attack Scenarios: Derived from the attack models developed by iTRUST research team. The attack model considers the intent space of a CPS as an attack model. 15 attacks were launched during the 2 days.
-4. Unstable readings from A1 dataset have been cleaned 
- 
+```bash
+pip install -r requirements.txt
+```
 
-For more information/download dataset : https://www.sutd.edu.sg/itrust/itrust-labs/datasets/dataset-characteristics/wadi/
+PyTorch is included in `requirements.txt`. If you need a CUDA build instead of the default CPU one, install it separately first following the instructions at https://pytorch.org/get-started/locally/ before running the above.
 
-## To Run 
-> Note: Please request to download dataset from iTRUST website, and put A2 dataset into this folder to run notebooks.  
-> > File Name: [**WADI.A2_19 Nov 2019**]
-> 
-> Place 'WADI_14days_new.csv' and 'WADI_attackdataLABLE.csv' into 'dataset' folder. These two files have been .gitignore -d
+## Dataset (WaDi A2)
 
-## Repository layout
-- `dataset/` – raw iTRUST CSVs (gitignored)
-- `data_exploration/` – `exploration.ipynb` (run from this folder) and its outputs: feature config, sensor summary, attack catalogue/descriptions
-- `lstmae/` – preprocessing, LSTM-AE model, train/evaluate/UI-export scripts, tests, specs, artifacts. Run from inside `lstmae/`, e.g. `python preprocess.py`, `python train_lstm_autoencoder.py`, `python -m pytest`
-- `iforest/` – Isolation Forest baseline and stagewise scripts, tests, artifacts. Run from inside `iforest/`, e.g. `python baseline_iforest.py`, `python -m pytest`
-- `lstmfc/` – LSTM forecaster model, train/evaluate scripts, tests, specs, artifacts. Run from inside `lstmfc/`, e.g. `python train_lstm_forecaster.py`, `python -m pytest`
+The dataset is **not included** in this repository. It is owned and distributed by the iTrust Centre for Research in Cyber Security at SUTD; we did not create it.
+
+- 16 days total: 14 days of normal operation and 2 days with 15 attack scenarios
+- 123 sensors and actuators at 1 Hz
+- Unstable readings from the original A1 dataset have been cleaned out
+- 14 labelled attack episodes (A1–A14) in the test file
+
+Request access and download from the iTRUST website: https://www.sutd.edu.sg/itrust/itrust-labs/datasets/dataset-characteristics/wadi/
+
+Once downloaded, place `WADI_14days_new.csv` and `WADI_attackdataLABLE.csv` into the `dataset/` folder (both are gitignored).
+
+## Models
+
+| Model | Description |
+|---|---|
+| Isolation Forest | Baseline. Per-window summary statistics fed into a random forest of isolation trees. |
+| Stagewise Isolation Forest | One forest per sensor group (stages 1, 2, 2A/2B, 3, plant-wide); final score = max across groups. |
+| LSTM-AE | Encoder-decoder LSTM trained to reconstruct normal windows. Score = reconstruction error (v3 with per-sensor normalisation, clipping, and smoothing). |
+| LSTM Forecaster | Stacked LSTM that predicts the next 10-second step. Score = prediction error using the same v3 stack. |
+| Per-sensor Ridge | One Ridge regression per sensor predicting from all others. Fast to train; exploits cross-sensor correlations. |
+| Ensemble | Combines Ridge, LSTM-AE v3 and Forecaster via OR-vote or weighted-average scoring. |
 
 ## Results
 
-Window-level metrics on the held-out test set (~17.3k windows, unsupervised). Every detector's
-threshold is frozen on normal validation scores only, all at the 95th percentile (4-block block-max):
+Window-level metrics on the held-out test set (~17.3k windows). Thresholds are set from normal validation scores only. Note that the forecaster, Ridge and weighted-average ensemble use the **95th percentile** threshold; the forests and committed LSTM-AE use the **99th** — so recall and attacks-caught are not directly comparable across those groups. AUROC and PR-AUC are threshold-free.
 
-| Model | ROC-AUC | PR-AUC | Precision | Recall | F1 | FPR |
-|---|---|---|---|---|---|---|
-| Isolation Forest (baseline) | 0.73 | 0.21 | 0.24 | 0.03 | 0.05 | 0.01 |
-| LSTM-AE (v3, 95th pct) | 0.70 | 0.26 | 0.30 | 0.36 | 0.33 | 0.07 |
-| LSTM-Forecaster (95th pct) | 0.76 | 0.25 | 0.30 | 0.36 | 0.33 | 0.07 |
-| Per-sensor Ridge (95th pct) | 0.76 | 0.39 | 0.40 | 0.53 | 0.46 | 0.06 |
+| Model | Threshold | ROC-AUC | PR-AUC | Precision | Recall | F1 | FPR | Attacks caught |
+|---|---|---|---|---|---|---|---|---|
+| Isolation Forest (unsupervised) | 99th | 0.73 | 0.21 | 0.25 | 0.03 | 0.05 | 0.007 | 3/14 |
+| Isolation Forest (attack-informed) | 99th | 0.74 | 0.23 | 0.28 | 0.03 | 0.05 | 0.006 | 3/14 |
+| Stagewise Forest (unsupervised) | 99th | 0.57 | 0.09 | 0.08 | 0.38 | 0.13 | 0.344 | 12/14 |
+| Stagewise Forest (attack-informed) | 99th | 0.74 | 0.21 | 0.37 | 0.10 | 0.16 | 0.014 | 10/14 |
+| LSTM-AE v3 (committed run) | 99th | 0.72 | 0.30 | 0.46 | 0.29 | 0.36 | 0.027 | 7/14 |
+| LSTM Forecaster v3 | 95th | 0.76 | 0.25 | 0.30 | 0.36 | 0.33 | 0.068 | 9/14 |
+| Per-sensor Ridge | 95th† | 0.76 | 0.39 | 0.40 | 0.53 | 0.46 | 0.064 | 9/14 |
+| Ensemble OR-vote | 95th | — | — | 0.35 | 0.57 | 0.44 | 0.084 | 10/14 |
+| Ensemble weighted average | 95th | 0.77 | 0.37 | 0.28 | 0.58 | 0.37 | 0.122 | 10/14 |
 
-Every model beats the Isolation Forest baseline, which barely fires (recall 0.03). The forecaster and
-Ridge lead on ranking (ROC-AUC 0.76). At the shared 95th percentile the Ridge detector leads on recall
-and F1, catching 9 of 14 attack episodes at a 0.06 false-positive rate; the LSTM-AE (retrained from
-scratch, single seed-42 run) and the forecaster each catch 9 of 14 too. All four thresholds now sit at
-the 95th percentile, so the rows are directly comparable.
+† Ridge@95 is optimistic: the 95th-percentile threshold was chosen after the 99th-percentile result was seen. Use AUROC/PR-AUC for a fair comparison.
 
-### Isolation Forest baseline outputs
+The stagewise unsupervised run has a 34% false-alarm rate because the faulty sensor `2B_AIT_002_PV` dominates the 2A/2B group. The attack-informed variant drops that sensor and is more usable.
 
-`iforest/baseline_iforest.py` writes one row per window to `iforest/artifacts/iforest_*/val_scores.csv`
-and `test_scores.csv`, with columns `timestamp,label,score,segment_id`. Isolation Forest
-does not reconstruct features, so these files intentionally have no `err_<feature>`
-columns; the existing UI continues to use the LSTM-AE exports.
+## Repository layout
+
+```
+dataset/            raw iTRUST CSVs (gitignored)
+data_exploration/   exploration.ipynb, project_overview.ipynb, feature config, sensor summary, attack catalogue
+lstmae/             LSTM autoencoder — preprocess.py, train, evaluate, demo server, tests, specs, artifacts
+lstmfc/             LSTM forecaster  — train, evaluate, tests, specs, artifacts
+sensorreg/          Per-sensor Ridge — train, evaluate, tests, specs, artifacts
+iforest/            Isolation Forest (baseline + stagewise) — scripts, tests, artifacts
+ensemble/           Ensemble builder (OR-vote, weighted average) — build_ensemble.py, tests, artifacts
+gui/                Desktop GUI and timeline replay — user-gui.py, replay.py, timeline.py, tests
+```
+
+Each module is run from inside its own folder. Run `python -m pytest -q` there to execute its tests.
+
+## Quick start
+
+```bash
+# 1. preprocessing (run once; outputs go into lstmae/data/ and are shared by other models)
+cd lstmae
+python preprocess.py                       # attack-informed data (84 features)
+python preprocess.py --mode unsupervised   # unsupervised data (85 features)
+
+# 2. train and evaluate each model
+python train_lstm_autoencoder.py    --experiment lstm_ae_unsupervised_v3
+python evaluate_lstm_autoencoder.py --experiment lstm_ae_unsupervised_v3
+
+cd ../lstmfc
+python train_lstm_forecaster.py    --experiment lstm_fc_unsupervised_v3
+python evaluate_lstm_forecaster.py --experiment lstm_fc_unsupervised_v3
+
+cd ../sensorreg
+python train_sensor_regressor.py    --experiment sensorreg_unsupervised_v1
+python evaluate_sensor_regressor.py --experiment sensorreg_unsupervised_v1
+
+cd ../iforest
+python baseline_iforest.py  --experiment iforest_unsupervised
+python iforest_stagewise.py --experiment iforest_unsupervised
+
+cd ../ensemble
+python build_ensemble.py --experiment ensemble_or_vote
+python build_ensemble.py --experiment ensemble_weighted_avg
+```
+
+## Demo and GUI
+
+Put `OPENROUTER_API_KEY` in `.env` at the repo root (optional — a canned template reply is used without it).
+
+```bash
+# alert demo with seed-selectable LSTM-AE
+cd lstmae
+DEMO_EXPERIMENT=lstm_ae_unsupervised_v3 DEMO_SEED=1 uvicorn demo.server:app
+
+# desktop GUI (timeline, sensor graphs, chatbot)
+python gui/user-gui.py
+```
+
+## Notes on reproducibility
+
+- Deep model results vary by seed and hardware. The committed LSTM-AE v3 run caught 7/14 attacks; other seeds caught 2–4. Report a range, not a single number.
+- The train/val/test split is strictly time-ordered; no shuffling. Thresholds are frozen on validation data before the test set is ever read.
+- `2B_AIT_002_PV` is excluded in attack-informed experiments because it shows a persistent sensor fault from 15:49 on 10 Oct. That decision was made by looking at the attack file, so attack-informed results are slightly test-informed.
